@@ -8,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
+    <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
     <title>Be One Tech - Painel Pastoral</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
@@ -235,15 +236,7 @@
             
             <div class="form-group">
                 <label>Ministérios Envolvidos</label>
-                <div class="dept-pills" id="deptPillsContainer">
-                    <div class="dept-pill active" onclick="toggleDeptPill(this)" data-dept="TODOS">TODOS</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="LOUVOR">LOUVOR</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="COMUNICAÇÃO">COMUNICAÇÃO</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="SALT">SALT</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="27+">27+</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="JOIN">JOIN</div>
-                    <div class="dept-pill" onclick="toggleDeptPill(this)" data-dept="KIDS">KIDS</div>
-                </div>
+                <div class="dept-pills" id="deptPillsContainer"></div>
             </div>
 
             <button class="btn-salvar" onclick="salvarEvento()"><i class="fas fa-check"></i> Agendar e Notificar</button>
@@ -318,15 +311,14 @@
     const getHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}` } : {};
     const postHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 
-    // 👉 COMUNICAÇÃO ATUALIZADA AQUI!
-    const DEPARTAMENTOS_CONFIG = {
-        "LOUVOR": { cor: "#FF3300", icone: "fa-music" }, "COMUNICAÇÃO": { cor: "#a855f7", icone: "fa-camera" },
-        "SALT": { cor: "#3b82f6", icone: "fa-users" }, "27+": { cor: "#10b981", icone: "fa-plus-circle" },
-        "JOIN": { cor: "#6366f1", icone: "fa-handshake" }, "KIDS": { cor: "#facc15", icone: "fa-child" }
-    };
+    // Ministérios das unidades, do catálogo em /unidades.js
+    const MINISTERIOS = Object.fromEntries(ministeriosDasUnidades().map(c => {
+        const x = configDe(c);
+        return [c, { cor: x.cor, icone: x.icone, rotulo: x.unidadeNome + ' · ' + x.nome }];
+    }));
 
     let escalasGlobais = []; let membrosGlobais = []; let faltasGlobais = []; let eventosAgrupados = {}; 
-    let contagemDeptReal = { "LOUVOR":0, "COMUNICAÇÃO":0, "SALT":0, "27+":0, "JOIN":0, "KIDS":0 };
+    let contagemDeptReal = {};
     let mesExibicao = new Date().getMonth(); let anoExibicao = new Date().getFullYear();
     let eventoAbertoChave = null; 
 
@@ -351,10 +343,26 @@
         return area && area.toUpperCase() !== 'GERAL' ? `Membro - ${area}` : 'Membro Geral';
     }
 
+    function montarPillsDeMinisterios() {
+        const box = document.getElementById('deptPillsContainer');
+        UNIDADES.filter(u => u.chave !== 'FRONTLINE').forEach(u => {
+            [[u.chave + ':*', u.nome + ' · todos']].concat(u.ministerios.map(m => [u.chave + ':' + m.chave, u.nome + ' · ' + m.nome]))
+                .forEach(([chave, rotulo]) => {
+                    const pill = document.createElement('div');
+                    pill.className = 'dept-pill' + (chave === 'BEONE:*' ? ' active' : '');
+                    pill.dataset.dept = chave;
+                    pill.textContent = rotulo;
+                    pill.onclick = () => toggleDeptPill(pill);
+                    box.append(pill);
+                });
+        });
+    }
+    montarPillsDeMinisterios();
+
     async function inicializarDashboard() {
         renderizarMinisteriosVazios(); 
         try {
-            const promessasMembros = Object.keys(DEPARTAMENTOS_CONFIG).map(async d => {
+            const promessasMembros = Object.keys(MINISTERIOS).map(async d => {
                 try {
                     const r = await fetch(`/api/membros?departamento=${encodeURIComponent(d)}`, { headers: getHeaders });
                     if(r.ok) {
@@ -382,11 +390,11 @@
 
     function renderizarMinisteriosVazios() {
         const container = document.getElementById('linhaMinisterios'); container.innerHTML = '';
-        Object.keys(DEPARTAMENTOS_CONFIG).forEach(dept => {
-            const cfg = DEPARTAMENTOS_CONFIG[dept]; const div = document.createElement('div');
+        Object.keys(MINISTERIOS).forEach(dept => {
+            const cfg = MINISTERIOS[dept]; const div = document.createElement('div');
             div.className = 'min-card'; div.style.setProperty('--min-color', cfg.cor);
             div.onclick = () => { localStorage.setItem('departamentoAtual', dept); localStorage.setItem('corAtual', cfg.cor); window.location.href = 'inicio.html'; };
-            div.innerHTML = `<div class="min-header"><span>${dept}</span><i class="fas ${cfg.icone}"></i></div><h3 class="min-value" id="count-${dept}">0</h3><p class="min-desc">voluntários totais</p>`;
+            div.innerHTML = `<div class="min-header"><span>${cfg.rotulo}</span><i class="fas ${cfg.icone}"></i></div><h3 class="min-value" id="count-${dept}">0</h3><p class="min-desc">voluntários totais</p>`;
             container.appendChild(div);
         });
     }
@@ -396,7 +404,7 @@
         if(document.getElementById('kpiTotal')) document.getElementById('kpiTotal').innerText = membrosGlobais.length;
         if(document.getElementById('kpiLideres')) document.getElementById('kpiLideres').innerText = membrosGlobais.filter(m => ['LIDER', 'PASTOR', 'DEV', 'ADMIN'].includes(String(m.cargo).toUpperCase())).length;
 
-        Object.keys(DEPARTAMENTOS_CONFIG).forEach(dept => {
+        Object.keys(MINISTERIOS).forEach(dept => {
             const el = document.getElementById(`count-${dept}`);
             if(el) el.innerText = contagemDeptReal[dept] || 0;
         });
@@ -560,8 +568,8 @@
         let html = '';
 
         if (evento.tipo === 'CULTO') {
-            Object.keys(DEPARTAMENTOS_CONFIG).forEach(dept => {
-                const cfg = DEPARTAMENTOS_CONFIG[dept];
+            Object.keys(MINISTERIOS).forEach(dept => {
+                const cfg = MINISTERIOS[dept];
                 const escalaDoDepto = evento.escalas.find(e => e.departamento === dept);
                 if(!escalaDoDepto) return; 
 
@@ -676,11 +684,13 @@
 
     function toggleDeptPill(elemento) {
         const dept = elemento.dataset.dept;
-        if (dept === 'TODOS') {
-            document.querySelectorAll('.dept-pill').forEach(el => el.classList.remove('active'));
-            elemento.classList.add('active');
+        const daUnidade = `.dept-pill[data-dept^="${unidadeDe(dept)}:"]`;
+        if (dept.endsWith(':*')) {
+            const ligar = !elemento.classList.contains('active');
+            document.querySelectorAll(daUnidade).forEach(el => el.classList.remove('active'));
+            elemento.classList.toggle('active', ligar);
         } else {
-            document.querySelector('.dept-pill[data-dept="TODOS"]').classList.remove('active');
+            document.querySelector(`.dept-pill[data-dept="${unidadeDe(dept)}:*"]`).classList.remove('active');
             elemento.classList.toggle('active');
         }
     }
@@ -700,11 +710,12 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Agendando...'; btn.disabled = true;
 
         try {
-            let deptsParaCriar = deptsSelecionados.includes('TODOS') ? Object.keys(DEPARTAMENTOS_CONFIG) : deptsSelecionados;
+            // "BEONE:*" = todos os ministérios daquela unidade (um culto da Be One não cria escala na Base)
+            let deptsParaCriar = [...new Set(deptsSelecionados.flatMap(d => d.endsWith(':*') ? Object.keys(MINISTERIOS).filter(c => unidadeDe(c) === unidadeDe(d)) : [d]))];
             const chamadas = deptsParaCriar.map(d => fetch('/api/escalas', { method: 'POST', headers: postHeaders, body: JSON.stringify({ titulo: tituloBase, data: dataStr, departamento: d, equipe: "", repertorio: "", confirmacoes: "{}" }) }));
             await Promise.all(chamadas);
             fecharModal('modalNovoEvento'); document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = '';
-            document.querySelectorAll('.dept-pill').forEach(el => el.classList.remove('active')); document.querySelector('.dept-pill[data-dept="TODOS"]').classList.add('active');
+            document.querySelectorAll('.dept-pill').forEach(el => el.classList.remove('active')); document.querySelector('.dept-pill[data-dept="BEONE:*"]').classList.add('active');
             inicializarDashboard(); 
         } catch (e) { alert('Erro ao salvar.'); } 
         finally { btn.innerHTML = "<i class='fas fa-check'></i> Agendar e Notificar"; btn.disabled = false; }

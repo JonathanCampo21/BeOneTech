@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script src="/unidades.js"></script>
     <script src="auth.js"></script>
     <style>
         .funcoes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 15px 0; }
@@ -140,16 +141,8 @@
     if (!user) { window.location.href = 'index.html'; }
 
     const cargoUser = String(user.cargo).toUpperCase().trim();
-    const deptAtual = localStorage.getItem('departamentoAtual') || 'LOUVOR';
+    const deptAtual = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
 
-    const FUNCOES_POR_DEPARTAMENTO = {
-        "LOUVOR": ["Vocal", "Violão", "Guitarra", "Baixo", "Bateria", "Teclado", "Ministro", "Diretor Musical"],
-        "COMUNICAÇÃO": ["Fotografia", "Storymaker", "Transmissão", "Camera transmissão"],
-        "SALT": ["Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula"],
-        "27+": ["Organização", "Apoio", "Conselheiro"],
-        "JOIN": ["Líder", "Coordenador", "Boas Vindas"],
-        "KIDS": ["Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"]
-    };
 
     let funcoesSelecionadas = [];
     let membrosDB = [];
@@ -177,8 +170,7 @@
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) {
             isChefiaLocal = true;
         } else if (cargoUser === 'LIDER') {
-            const mochila = user.liderDe || "";
-            if (mochila.includes(deptAtual)) {
+            if (ehLiderDe({ liderDe: user.liderDe }, deptAtual)) {
                 isChefiaLocal = true;
             }
         }
@@ -189,7 +181,7 @@
     }
 
     function carregarOpcoesFuncoes() {
-        const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || ["Membro Ativo", "Voluntário", "Apoio"];
+        const listaFuncoesArea = configDe(deptAtual).funcoes.length ? configDe(deptAtual).funcoes : ["Membro Ativo", "Voluntário", "Apoio"];
         document.getElementById('listaFuncoes').innerHTML = listaFuncoesArea.map(f => `
             <div class="funcao-checkbox" data-funcao="${f}" onclick="toggleFuncao(this, '${f}')">${f}</div>
         `).join('');
@@ -251,7 +243,7 @@
         
         let isChefiaLocal = false;
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) isChefiaLocal = true;
-        else if (cargoUser === 'LIDER' && (user.liderDe || "").includes(deptAtual)) isChefiaLocal = true;
+        else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) isChefiaLocal = true;
 
         let filtrados = membrosDB.filter(m => {
             const ehConvidado = String(m.cargo || '').toUpperCase() === 'CONVIDADO';
@@ -267,8 +259,7 @@
             let cargoStr = (m.cargo || 'MEMBRO').toUpperCase();
             
             if (cargoStr === 'LIDER') {
-                const mochila = m.liderDe || "";
-                if (!mochila.includes(deptAtual)) cargoStr = 'MEMBRO';
+                if (!ehLiderDe({ liderDe: m.liderDe }, deptAtual)) cargoStr = 'MEMBRO';
             }
             
             // O servidor já devolve em m.funcao só as funções deste ministério
@@ -314,12 +305,12 @@
         inputWhats.disabled = false;
         
         let éLiderAqui = false;
-        if (m.cargo === 'LIDER' && (m.liderDe || "").includes(deptAtual)) {
+        if (m.cargo === 'LIDER' && ehLiderDe(m, deptAtual)) {
             éLiderAqui = true;
         }
         document.getElementById('cargoMembro').value = m.cargo === 'CONVIDADO' ? 'CONVIDADO' : (éLiderAqui ? 'LIDER' : 'MEMBRO');
 
-        const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
+        const listaFuncoesArea = configDe(deptAtual).funcoes;
         funcoesSelecionadas = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(f => listaFuncoesArea.includes(f)) : [];
         
         document.querySelectorAll('.funcao-checkbox').forEach(el => {
@@ -362,7 +353,7 @@
 
             let mochilaDeLider = [];
             if (baseMembro && baseMembro.liderDe) {
-                mochilaDeLider = baseMembro.liderDe.split(',').map(s=>s.trim()).filter(Boolean);
+                mochilaDeLider = lideranca(baseMembro);
             }
 
             if (cargoSelecionado === 'LIDER') {
@@ -395,7 +386,7 @@
                 } else {
                     if (!depts.includes(deptAtual)) depts.push(deptAtual);
                     // Mantém funções deste ministério que não estão no catálogo (ex.: vindas da migração)
-                    const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
+                    const listaFuncoesArea = configDe(deptAtual).funcoes;
                     const foraDoCatalogo = idMembroSendoEditado && baseMembro.funcao
                         ? baseMembro.funcao.split(',').map(f => f.trim()).filter(f => f && !listaFuncoesArea.includes(f)) : [];
                     funcaoDesteDepto = [...foraDoCatalogo, ...funcoesSelecionadas].join(', ');
@@ -443,7 +434,7 @@
         if (deptsRestantes.length > 0) {
             if (confirm(`O irmão ${nomeMembro} atua em outros ministérios. Deseja apenas REMOVER o acesso dele ao ${deptAtual}?`)) {
                 
-                let mochilaDeLider = membro.liderDe ? membro.liderDe.split(',').map(s=>s.trim()).filter(Boolean) : [];
+                let mochilaDeLider = lideranca(membro);
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
                 let cargoFinal = membro.cargo;
                 if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER') cargoFinal = 'MEMBRO';

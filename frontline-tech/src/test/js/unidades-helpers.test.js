@@ -7,10 +7,10 @@ const vm = require('vm');
 const m = (chave, funcoes = ['A']) => ({ chave, nome: chave, icone: 'fa-x', funcoes });
 const window = {
   UNIDADES: [
-    { chave: 'FRONTLINE', nome: 'Frontline', marca: 'marca-frontline',
+    { chave: 'FRONTLINE', nome: 'Frontline', marca: 'marca-frontline', cor: '#2546e0',
       ministerios: ['LOUVOR', 'COMUNICAÇÃO', 'KIDS', 'TECNICA'].map(c => m(c, [])) },
-    { chave: 'BEONE', nome: 'Be One', marca: 'marca-beone', ministerios: [m('LOUVOR'), m('COMUNICAÇÃO'), m('KIDS')] },
-    { chave: 'BASE', nome: 'Base', marca: 'marca-base', ministerios: [m('LOUVOR'), m('COMUNICAÇÃO'), m('TECNICA')] },
+    { chave: 'BEONE', nome: 'Be One', marca: 'marca-beone', cor: '#f6d77a', ministerios: [m('LOUVOR'), m('COMUNICAÇÃO'), m('KIDS')] },
+    { chave: 'BASE', nome: 'Base', marca: 'marca-base', cor: '#ff6fd0', ministerios: [m('LOUVOR'), m('COMUNICAÇÃO'), m('TECNICA')] },
   ],
 };
 const ctx = vm.createContext({ window });
@@ -42,6 +42,9 @@ assert.deepStrictEqual(h.cardsDoPortal({ departamentos: ['LOUVOR'] }), ['BEONE:L
 assert.deepStrictEqual(h.cardsDoPortal({ departamentos: [], liderDe: 'FRONTLINE:TECNICA' }),
   ['FRONTLINE:TECNICA', 'BASE:TECNICA']);
 assert.strictEqual(h.cardsDoPortal({ cargo: 'DEV' }).length, 4 + 3 + 3);
+// convidado (vitrine) vê tudo, mas não lidera nada
+assert.strictEqual(h.cardsDoPortal({ cargo: 'CONVIDADO' }).length, 10);
+assert.strictEqual(h.ehLiderDe({ cargo: 'CONVIDADO' }, 'BEONE:LOUVOR'), false);
 
 // config de chave desconhecida não quebra a página
 const x = h.configDe('BEONE:XYZ');
@@ -53,5 +56,11 @@ assert.strictEqual(y.chave, 'BEONE:LOUVOR');
 assert.strictEqual(y.unidadeNome, 'Be One');
 assert.strictEqual(y.marca, 'marca-beone');
 assert.deepStrictEqual(y.funcoes, ['A']);
+assert.strictEqual(y.cor, '#f6d77a');
+assert.strictEqual(h.configDe('BASE:TECNICA').cor, '#ff6fd0');
+
+// todos os ministérios das unidades (sem o Frontline), para buscas gerais
+assert.deepStrictEqual(Array.from(h.ministeriosDasUnidades()),
+  ['BEONE:LOUVOR', 'BEONE:COMUNICAÇÃO', 'BEONE:KIDS', 'BASE:LOUVOR', 'BASE:COMUNICAÇÃO', 'BASE:TECNICA']);
 
 console.log('ok');

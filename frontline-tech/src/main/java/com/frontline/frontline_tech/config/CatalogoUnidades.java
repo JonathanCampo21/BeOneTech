@@ -7,7 +7,8 @@ public final class CatalogoUnidades {
 
     public record Ministerio(String chave, String nome, String icone, List<String> funcoes) {}
 
-    public record Unidade(String chave, String nome, String marca, List<Ministerio> ministerios) {}
+    /** cor = destaque da marca (botões, selos); o visual completo vem da classe "marca" no CSS. */
+    public record Unidade(String chave, String nome, String marca, String cor, List<Ministerio> ministerios) {}
 
     private static final Ministerio LOUVOR = new Ministerio("LOUVOR", "Louvor", "fa-music",
             List.of("Vocal", "Violão", "Guitarra", "Baixo", "Bateria", "Teclado", "Ministro", "Diretor Musical"));
@@ -25,14 +26,14 @@ public final class CatalogoUnidades {
     private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
             List.of("Som", "Projeção", "Iluminação", "Transmissão"));
 
-    private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone",
+    private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone", "#f6d77a",
             List.of(LOUVOR, COMUNICACAO, SALT, VINTE_SETE, JOIN, KIDS));
-    private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base",
+    private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base", "#ff6fd0",
             List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT));
 
     /** Ordem: FRONTLINE, BEONE, BASE. O Frontline lidera a união dos ministérios das unidades. */
     public static final List<Unidade> UNIDADES = List.of(
-            new Unidade("FRONTLINE", "Frontline", "marca-frontline", uniao(BEONE, BASE)), BEONE, BASE);
+            new Unidade("FRONTLINE", "Frontline", "marca-frontline", "#2546e0", uniao(BEONE, BASE)), BEONE, BASE);
 
     private CatalogoUnidades() {}
 

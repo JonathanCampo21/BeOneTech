@@ -45,5 +45,6 @@ class CatalogoUnidadesTest {
         String js = new UnidadesController(new ObjectMapper()).script();
         assertTrue(js.startsWith("window.UNIDADES = ["), js.substring(0, Math.min(60, js.length())));
         assertTrue(js.contains("\"marca-base\""));
+        assertTrue(js.contains("\"cor\":\"#ff6fd0\""));
     }
 }

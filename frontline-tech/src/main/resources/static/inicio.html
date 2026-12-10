@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script src="/unidades.js"></script>
     <script src="auth.js"></script>
 
     <style>
@@ -302,7 +303,7 @@
     }
 
     const cargoUser = String(user.cargo).toUpperCase().trim();
-    const deptAtual = localStorage.getItem('departamentoAtual') || 'LOUVOR';
+    const deptAtual = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
     
     const tokenLocal = localStorage.getItem('token');
     const getHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}` } : {};
@@ -314,15 +315,6 @@
     let faltasDoBancoCache = [];
     let estadoChamada = {};
     let faltasDoMesGlobais = [];
-
-    const DEPARTAMENTOS_CONFIG = { 
-        "LOUVOR": { cor: "#FF3300", icone: "fa-music" }, 
-        "COMUNICAÇÃO": { cor: "#a855f7", icone: "fa-camera" }, 
-        "SALT": { cor: "#3b82f6", icone: "fa-users" }, 
-        "27+": { cor: "#10b981", icone: "fa-plus-circle" }, 
-        "JOIN": { cor: "#6366f1", icone: "fa-handshake" }, 
-        "KIDS": { cor: "#facc15", icone: "fa-child" } 
-    };
 
     const DEFAULT_IMG = "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80";
 
@@ -343,7 +335,7 @@
             
             if (roleElem) {
                 let cargoLocal = user.cargo;
-                if (cargoLocal === 'LIDER' && !(user.liderDe || "").includes(deptAtual)) {
+                if (cargoLocal === 'LIDER' && !ehLiderDe(user, deptAtual)) {
                     cargoLocal = 'MEMBRO';
                 }
                 roleElem.innerText = cargoLocal || 'Membro';
@@ -383,9 +375,9 @@
 
             document.getElementById('txtBoasVindas').innerHTML = `Bem-vindo(a), <span class="highlight">${saudacaoNome}</span>`;
 
-            const cfg = DEPARTAMENTOS_CONFIG[deptAtual] || DEPARTAMENTOS_CONFIG['LOUVOR'];
+            const cfg = configDe(deptAtual);
             const badge = document.getElementById('nomeDeptBadge');
-            badge.innerText = deptAtual; badge.style.color = cfg.cor; badge.style.borderColor = cfg.cor;
+            badge.innerText = cfg.unidadeNome + ' · ' + cfg.nome; badge.style.color = cfg.cor; badge.style.borderColor = cfg.cor;
             document.documentElement.style.setProperty('--primary', cfg.cor);
 
             if (['DEV', 'ADMIN', 'PASTOR'].includes(cargoUser)) {
@@ -394,7 +386,7 @@
 
             let isChefiaLocal = false;
             if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) isChefiaLocal = true;
-            else if (cargoUser === 'LIDER' && (user.liderDe || "").includes(deptAtual)) isChefiaLocal = true;
+            else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) isChefiaLocal = true;
 
             if (isChefiaLocal) {
                 document.getElementById('subtxtBoasVindas').innerText = "Aqui está o resumo operacional do ministério neste mês.";
@@ -421,7 +413,7 @@
             
             if(resLouvores.ok) louvoresGlobais = await resLouvores.json();
             
-            const promessasMembros = Object.keys(DEPARTAMENTOS_CONFIG).map(async d => {
+            const promessasMembros = ministeriosDasUnidades().map(async d => {
                 try {
                     const r = await fetch(`/api/membros?departamento=${encodeURIComponent(d)}`, { headers: getHeaders });
                     return r.ok ? await r.json() : [];
@@ -436,7 +428,6 @@
                 todasEscalas = await resEscalas.json();
                 
                 const isAdminOuPastor = ['DEV', 'ADMIN', 'PASTOR', 'CONVIDADO'].includes(cargoUser);
-                const mochilaLider = user.liderDe || "";
 
                 const dataAtual = new Date();
                 dataAtual.setHours(0,0,0,0); 
@@ -453,10 +444,10 @@
                         }
                     }
 
-                    const deptoDaEscala = e.departamento || 'LOUVOR';
+                    const deptoDaEscala = chaveNormalizada(e.departamento || 'LOUVOR');
                     if (deptoDaEscala !== deptAtual) return false;
 
-                    const ehLiderDestaEscala = isAdminOuPastor || (cargoUser === 'LIDER' && mochilaLider.includes(deptoDaEscala));
+                    const ehLiderDestaEscala = isAdminOuPastor || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
                     const ehReuniaoFechada = (e.titulo || '').includes('[LIDERANÇA]');
                     const meuNomeTaNaLista = e.equipe && e.equipe.toUpperCase().includes(user.nome.toUpperCase());
 
@@ -531,7 +522,7 @@
         }
 
         const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-        const configInfo = DEPARTAMENTOS_CONFIG[deptAtual] || DEPARTAMENTOS_CONFIG["LOUVOR"];
+        const configInfo = configDe(deptAtual);
         const cor = configInfo.cor;
         const icone = configInfo.icone || 'fa-users';
         
@@ -560,7 +551,7 @@
         container.innerHTML = `
         <div class="stack-group">
             <div class="stack-header">
-                <h3 style="color: ${cor};"><i class="fas ${icone}"></i> ${deptAtual}</h3>
+                <h3 style="color: ${cor};"><i class="fas ${icone}"></i> ${configInfo.nome}</h3>
                 <button class="btn-toggle-stack" style="display: ${btnVisibility};" onclick="togglePilha(this, 'stack-unico')">${txtBotao}</button>
             </div>
             <div class="stack-cards ${startClass}" id="stack-unico">
@@ -633,11 +624,11 @@
         document.getElementById('modalEscalaTitulo').innerHTML = tituloLimpo;
         document.getElementById('modalEscalaData').innerText = escalaAtualAberta.data ? escalaAtualAberta.data.split('-').reverse().join('/') : 'Sem Data';
 
-        const deptoDaEscala = escalaAtualAberta.departamento || 'LOUVOR';
+        const deptoDaEscala = chaveNormalizada(escalaAtualAberta.departamento || 'LOUVOR');
         const boxRepertorio = document.getElementById('boxRepertorio');
         const gridDetalhes = document.getElementById('gridDetalhesEscala');
         
-        if (deptoDaEscala.toUpperCase() !== 'LOUVOR') {
+        if (ministerioDe(deptoDaEscala) !== 'LOUVOR') {
             if(boxRepertorio) boxRepertorio.style.display = 'none';
             if(gridDetalhes) gridDetalhes.style.gridTemplateColumns = '1fr'; 
         } else {
@@ -682,15 +673,8 @@
                 const c = String(m.cargo).toUpperCase();
                 if (['PASTOR', 'DEV', 'ADMIN'].includes(c)) return true;
                 
-                if (c === 'LIDER') {
-                    let dpts = m.liderDe || "";
-                    if (!dpts) {
-                        if (Array.isArray(m.departamentos)) dpts = m.departamentos.join(',');
-                        else if (m.departamentos) dpts = m.departamentos;
-                        else if (m.departamento) dpts = m.departamento;
-                    }
-                    return dpts.includes(deptoDaEscala);
-                }
+                // ficha antiga de líder sem "líder de": vale o ministério dele
+                if (c === 'LIDER') return ehLiderDe({ liderDe: m.liderDe || (m.departamentos || []).join(',') }, deptoDaEscala);
                 return false;
             });
 
@@ -727,8 +711,7 @@
 
         let meuNomeNaLista = false;
         if (isReuniao) {
-            const mochila = user.liderDe || "";
-            meuNomeNaLista = ['PASTOR', 'DEV', 'ADMIN', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && mochila.includes(deptoDaEscala));
+            meuNomeNaLista = ['PASTOR', 'DEV', 'ADMIN', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
         } else {
             const eqF = agruparEquipe(escalaAtualAberta.equipe);
             meuNomeNaLista = eqF.find(n => n.nome.toUpperCase() === user.nome.toUpperCase()) !== undefined;
@@ -746,7 +729,7 @@
             document.getElementById('rsvpAreaContainer').style.display = 'none';
         }
 
-        const ehChefe = ['DEV', 'ADMIN', 'PASTOR', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && (user.liderDe || "").includes(deptoDaEscala));
+        const ehChefe = ['DEV', 'ADMIN', 'PASTOR', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
         
         if (ehChefe && nomesParaChamada.length > 0) {
             document.getElementById('areaChamadaLider').style.display = 'block';

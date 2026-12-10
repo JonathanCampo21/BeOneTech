@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script src="/unidades.js"></script>
     <script src="auth.js"></script>
 
     <style>
@@ -274,7 +275,7 @@
 
     const user = JSON.parse(localStorage.getItem('usuario')) || {nome: 'Visitante', cargo: 'MEMBRO'};
     const cargoUser = String(user.cargo).toUpperCase().trim();
-    const deptAtual = localStorage.getItem('departamentoAtual') || 'LOUVOR';
+    const deptAtual = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
 
     const tokenLocal = localStorage.getItem('token');
     const getHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}` } : {};
@@ -288,7 +289,6 @@
     const DEFAULT_IMG = "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80";
     
     // 👉 O NOME FOI ALTERADO AQUI!
-    const DEPARTAMENTOS_CONFIG = { "LOUVOR": { cor: "#FF3300" }, "COMUNICAÇÃO": { cor: "#a855f7" }, "SALT": { cor: "#3b82f6" }, "27+": { cor: "#10b981" }, "JOIN": { cor: "#6366f1" }, "KIDS": { cor: "#facc15" } };
 
     function carregarSidebar() {
         if (!user || !user.nome) return;
@@ -300,7 +300,7 @@
         document.getElementById('sidebarUserName').innerText = primeiroNome;
         
         let cargoExibicao = cargoUser;
-        if (cargoUser === 'LIDER' && !(user.liderDe || "").includes(deptAtual)) cargoExibicao = 'MEMBRO';
+        if (cargoUser === 'LIDER' && !ehLiderDe(user, deptAtual)) cargoExibicao = 'MEMBRO';
         document.getElementById('sidebarUserRole').innerText = cargoExibicao || 'Membro';
     }
 
@@ -334,9 +334,9 @@
     }
 
     function ajustarAcessos() {
-        const cfg = DEPARTAMENTOS_CONFIG[deptAtual] || { cor: "#10b981" };
+        const cfg = configDe(deptAtual);
         document.documentElement.style.setProperty('--primary', cfg.cor);
-        document.getElementById('nomeDeptBadge').innerText = deptAtual;
+        document.getElementById('nomeDeptBadge').innerText = cfg.unidadeNome + ' · ' + cfg.nome;
         document.getElementById('nomeDeptBadge').style.color = cfg.cor;
         document.getElementById('nomeDeptBadge').style.borderColor = cfg.cor;
 
@@ -348,7 +348,7 @@
         let isChefiaLocal = false;
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) {
             isChefiaLocal = true;
-        } else if (cargoUser === 'LIDER' && (user.liderDe || "").includes(deptAtual)) {
+        } else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) {
             isChefiaLocal = true;
         }
 
@@ -356,7 +356,7 @@
             document.querySelectorAll('.boss-only').forEach(el => el.classList.remove('boss-only'));
         }
 
-        if (deptAtual.toUpperCase() !== 'LOUVOR') {
+        if (ministerioDe(deptAtual) !== 'LOUVOR') {
             const boxBuilder = document.getElementById('boxBuilderRepertorio');
             if(boxBuilder) boxBuilder.style.display = 'none';
             const gridBuilder = document.getElementById('gridConstrutor');
@@ -599,7 +599,7 @@
             container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">Nenhuma escala oficial agendada para este mês.</p>'; return;
         }
 
-        const showRep = deptAtual.toUpperCase() === 'LOUVOR';
+        const showRep = ministerioDe(deptAtual) === 'LOUVOR';
         const gridCols = showRep ? '1fr 1fr' : '1fr';
 
         container.innerHTML = escalasDoMes.map(e => {
@@ -661,7 +661,7 @@
         } else { htmlEquipe = 'Ninguém escalado.'; }
         document.getElementById('modalEscalaEquipeStatus').innerHTML = htmlEquipe;
 
-        if (deptAtual.toUpperCase() === 'LOUVOR') {
+        if (ministerioDe(deptAtual) === 'LOUVOR') {
             let htmlRepertorio = '';
             if (escala.repertorio) {
                 const linhasMusicas = escala.repertorio.split('\n').filter(Boolean);
@@ -750,7 +750,7 @@
     async function baixarPdfMensal() {
         let isChefiaLocal = false;
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) isChefiaLocal = true;
-        else if (cargoUser === 'LIDER' && (user.liderDe || "").includes(deptAtual)) isChefiaLocal = true;
+        else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) isChefiaLocal = true;
         
         if (!isChefiaLocal) {
             alert("Acesso Restrito: Apenas a liderança do ministério pode gerar o relatório mensal.");
@@ -768,7 +768,7 @@
                 const blob = await res.blob();
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = `escala-${deptAtual}-mensal-${mesFormatado}.pdf`;
+                a.href = url; a.download = `escala-${deptAtual.replace(':', '-')}-mensal-${mesFormatado}.pdf`;
                 document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
             } else { alert("Nenhuma escala encontrada para este mês ou erro no servidor."); }
         } catch (e) { alert("Erro de conexão ao gerar o PDF mensal."); }
@@ -782,7 +782,7 @@
                 const blob = await res.blob();
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = `escala-${deptAtual}-culto-${id}.pdf`; 
+                a.href = url; a.download = `escala-${deptAtual.replace(':', '-')}-culto-${id}.pdf`; 
                 document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
             } else { alert("O servidor recusou a emissão do PDF."); }
         } catch (e) { alert("Erro de conexão ao tentar gerar o PDF."); }

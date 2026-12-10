@@ -73,43 +73,30 @@ document.addEventListener("DOMContentLoaded", () => {
 // ---> LÓGICA CAMALEÃO: MULTI-DEPARTAMENTOS E BLINDAGEM DE CORES <---
 // ====================================================================
 document.addEventListener("DOMContentLoaded", () => {
-    const departamentoAtual = localStorage.getItem('departamentoAtual') || 'LOUVOR';
-    
-    // 👉 TRAVA DE CORES: Força a cor correta brilhante e ignora o cache antigo do navegador
-    const DEPARTAMENTOS_CORES = {
-        "LOUVOR": "#FF3300",
-        "COMUNICAÇÃO": "#a855f7",
-        "SALT": "#3b82f6",
-        "27+": "#10b981",
-        "JOIN": "#6366f1",
-        "KIDS": "#facc15"
-    };
-    
-    // Pega a cor oficial do dicionário acima
-    const corCorreta = DEPARTAMENTOS_CORES[departamentoAtual] || '#FF3300';
-    
-    // Atualiza a memória do navegador do usuário na marra pra ele nunca mais usar cor velha
-    localStorage.setItem('corAtual', corCorreta); 
-    
+    // Catálogo e regras vêm de /unidades.js (configDe, cardsDoPortal...)
+    const cfg = configDe(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
     const userLogado = JSON.parse(localStorage.getItem('usuario')) || {};
-
-    // Injeta a cor correta na página
-    document.documentElement.style.setProperty('--primary', corCorreta);
-
     const badgeDept = document.getElementById('nomeDeptBadge');
-    if (badgeDept) {
-        badgeDept.innerText = departamentoAtual;
-        badgeDept.style.color = corCorreta;
+
+    // Página de ministério sem acesso a ele (URL direta, aba antiga de outra unidade): volta ao Portal
+    if (badgeDept && userLogado.nome && !cardsDoPortal(userLogado).includes(cfg.chave)) {
+        window.location.replace('portal.html');
+        return;
     }
 
-    if (departamentoAtual !== 'LOUVOR') {
-        const linksMenu = document.querySelectorAll('.sidebar a');
-        
-        linksMenu.forEach(link => {
+    localStorage.setItem('departamentoAtual', cfg.chave);
+    localStorage.setItem('corAtual', cfg.cor);
+    document.documentElement.style.setProperty('--primary', cfg.cor);
+
+    if (badgeDept) {
+        badgeDept.innerText = cfg.unidadeNome + ' · ' + cfg.nome;
+        badgeDept.style.color = cfg.cor;
+    }
+
+    if (cfg.ministerio !== 'LOUVOR') {
+        document.querySelectorAll('.sidebar a').forEach(link => {
             const textoLink = link.innerText.toUpperCase();
-            if (textoLink.includes('REPERTÓRIO') || textoLink.includes('SUGESTÕES')) {
-                link.style.display = 'none';
-            }
+            if (textoLink.includes('REPERTÓRIO') || textoLink.includes('SUGESTÕES')) link.style.display = 'none';
         });
     }
 });
@@ -122,7 +109,7 @@ function sairSistema() {
     
     if (user.cargo === 'PASTOR') {
         window.location.href = 'painel_pastor.html';
-    } else if (['DEV', 'ADMIN', 'CONVIDADO'].includes(user.cargo) || (user.departamentos && user.departamentos.length > 1)) {
+    } else if (cardsDoPortal(user).length > 1) {
         window.location.href = 'portal.html';
     } else {
         localStorage.clear();

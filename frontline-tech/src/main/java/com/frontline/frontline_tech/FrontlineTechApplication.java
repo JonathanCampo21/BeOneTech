@@ -23,8 +23,8 @@ public class FrontlineTechApplication {
 				admin.setNome("Admin");
 				admin.setSenha("123");
 				admin.setCargo("LIDER");
-				admin.setDepartamentos(new java.util.ArrayList<>(java.util.List.of("LOUVOR")));
-				admin.setLiderDe("LOUVOR");
+				admin.setDepartamentos(new java.util.ArrayList<>(java.util.List.of("BEONE:LOUVOR")));
+				admin.setLiderDe("BEONE:LOUVOR");
 				admin.definirFuncoes("LOUVOR", "Diretor Musical");
 				admin.setWhatsapp("24999999999");
 				repository.save(admin);

@@ -8,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
+    <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
     <title>Be One Tech - Login</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
@@ -93,15 +94,6 @@
 
 <script>
 
-    const DEPARTAMENTOS_CONFIG = {
-        "LOUVOR": { cor: "#FF3300" },
-        "COMUNICAÇÃO": { cor: "#a855f7" },
-        "SALT": { cor: "#3b82f6" },
-        "27+": { cor: "#10b981" },
-        "JOIN": { cor: "#6366f1" },
-        "KIDS": { cor: "#facc15" }
-    };
-
     async function fazerLogin() {
         const usuarioInput = document.getElementById('usuario').value.trim();
         const senhaInput = document.getElementById('senha').value.trim();
@@ -178,23 +170,17 @@
                         // Pastor vai pra tela exclusiva dele
                         window.location.href = 'painel_pastor.html';
                     } 
-                    else if (cargoUser === 'DEV' || cargoUser === 'ADMIN' || cargoUser === 'CONVIDADO') {
-                        // 👉 Chefões e Vitrine (Convidado) vão direto pro Portal! Sem passar por ministério.
-                        window.location.href = 'portal.html';
-                    }
-                    else if (departamentosUser.length > 1) {
-                        // Se for membro ou líder, mas tiver mais de 1 ministério, vai pro Portal escolher
-                        window.location.href = 'portal.html';
-                    } 
                     else {
-                        // Se for membro comum com apenas 1 ministério, joga direto pra tela dele.
-                        const deptUnico = departamentosUser.length === 1 ? departamentosUser[0] : "LOUVOR";
-                        const configCor = DEPARTAMENTOS_CONFIG[deptUnico] ? DEPARTAMENTOS_CONFIG[deptUnico].cor : "#FF3300";
-                        
-                        localStorage.setItem('departamentoAtual', deptUnico);
-                        localStorage.setItem('corAtual', configCor);
-                        
-                        window.location.href = 'inicio.html';
+                        // Um ministério só (unidade ou Frontline): entra direto. Mais de um, ou nenhum: Portal.
+                        const cards = cardsDoPortal(JSON.parse(localStorage.getItem('usuario')));
+                        if (cards.length === 1) {
+                            const cfg = configDe(cards[0]);
+                            localStorage.setItem('departamentoAtual', cfg.chave);
+                            localStorage.setItem('corAtual', cfg.cor);
+                            window.location.href = cfg.unidade === 'FRONTLINE' ? 'frontline.html' : 'inicio.html';
+                        } else {
+                            window.location.href = 'portal.html';
+                        }
                     }
                 }, 300);
 

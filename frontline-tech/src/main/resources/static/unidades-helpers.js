@@ -1,6 +1,7 @@
 // Funções de unidade e liderança. Servido junto com window.UNIDADES em /unidades.js.
 (function () {
   const CHEFIA_GERAL = ['PASTOR', 'DEV', 'ADMIN'];
+  const VEEM_TUDO = CHEFIA_GERAL.concat('CONVIDADO'); // convidado = vitrine só de leitura
 
   function chaveNormalizada(chave) {
     const c = String(chave || '').trim().toUpperCase();
@@ -18,9 +19,9 @@
   function configDe(chave) {
     const c = chaveNormalizada(chave), u = unidade(unidadeDe(c)), min = ministerioDe(c);
     const m = u && u.ministerios.find(x => x.chave === min);
-    if (!m) return { chave: c, unidade: unidadeDe(c), unidadeNome: u ? u.nome : '', marca: 'marca-frontline',
+    if (!m) return { chave: c, unidade: unidadeDe(c), unidadeNome: u ? u.nome : '', marca: 'marca-frontline', cor: '#2546e0',
                      ministerio: min, nome: min, icone: 'fa-users', funcoes: [] };
-    return { chave: c, unidade: u.chave, unidadeNome: u.nome, marca: u.marca,
+    return { chave: c, unidade: u.chave, unidadeNome: u.nome, marca: u.marca, cor: u.cor,
              ministerio: min, nome: m.nome, icone: m.icone, funcoes: m.funcoes };
   }
 
@@ -35,7 +36,7 @@
 
   function cardsDoPortal(user) {
     const todas = (window.UNIDADES || []).flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
-    if (user && CHEFIA_GERAL.includes(user.cargo)) return todas;
+    if (user && VEEM_TUDO.includes(user.cargo)) return todas;
     const meus = new Set(((user && user.departamentos) || []).map(chaveNormalizada));
     lideranca(user).forEach(c => {
       meus.add(c);
@@ -44,5 +45,9 @@
     return todas.filter(c => meus.has(c));
   }
 
-  Object.assign(window, { chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal });
+  const ministeriosDasUnidades = () => (window.UNIDADES || []).filter(u => u.chave !== 'FRONTLINE')
+    .flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
+
+  Object.assign(window, { chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal,
+                          ministeriosDasUnidades });
 })();

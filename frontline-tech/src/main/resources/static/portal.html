@@ -8,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
+    <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
     <title>Be One Tech - Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
@@ -62,148 +63,14 @@
         .dept-grid[hidden] { display: none; }
         p.subtitle { color: var(--text-dim); margin-bottom: 40px; font-size: 16px; }
 
-        .dept-grid {
-            display: flex;
-            width: 100%;
-            height: 450px; 
-            gap: 15px;
-            margin: 0 auto;
-        }
-
-        .dept-card {
-            flex: 1; 
-            position: relative;
-            border-radius: 30px;
-            overflow: hidden;
-            cursor: pointer;
-            background: #0a0a0a;
-            border: 1px solid #222;
-            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1); 
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .dept-card:hover, .dept-card.active {
-            flex: 5; 
-            border-color: var(--card-color);
-            box-shadow: 0 20px 40px -20px var(--card-glow);
-        }
-
-        .bg-image {
-            position: absolute;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            filter: grayscale(100%) brightness(0.3); 
-            transition: all 0.6s ease;
-            z-index: 1;
-        }
-
-        .dept-card:hover .bg-image, .dept-card.active .bg-image {
-            filter: grayscale(0%) brightness(0.7); 
-            transform: scale(1.05); 
-        }
-
-        .vertical-title {
-            position: absolute;
-            top: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            writing-mode: vertical-rl; 
-            text-orientation: mixed;
-            color: #a3a3a3;
-            font-weight: 900;
-            letter-spacing: 6px;
-            font-size: 18px;
-            transition: 0.4s;
-            z-index: 2;
-        }
-
-        .dept-card:hover .vertical-title, .dept-card.active .vertical-title {
-            opacity: 0;
-            transform: translateX(-50%) translateY(-20px);
-        }
-
-        .content {
-            position: absolute;
-            inset: 0;
-            z-index: 3;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            padding: 30px;
-            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 60%);
-        }
-
-        .icon-wrapper {
-            width: 60px; height: 60px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(5px);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px; color: #555;
-            border: 1px solid rgba(255,255,255,0.1);
-            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-            margin: 0 auto; 
-        }
-
-        .dept-card:hover .icon-wrapper, .dept-card.active .icon-wrapper {
-            background: var(--card-color);
-            color: #fff;
-            border-color: transparent;
-            margin: 0; 
-            transform: translateY(-15px);
-        }
-
-        .text-wrapper {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-            white-space: nowrap; 
-            overflow: hidden;
-            text-align: left;
-        }
-
-        .dept-card:hover .text-wrapper, .dept-card.active .text-wrapper {
-            opacity: 1;
-            transform: translateY(0);
-            transition-delay: 0.1s; 
-        }
-
-        .text-wrapper h3 { margin: 0 0 5px 0; font-size: 32px; font-weight: 900; color: #fff; text-shadow: 0 5px 15px rgba(0,0,0,0.8); }
-        .text-wrapper p { margin: 0; color: #ccc; font-size: 15px; }
-
-        .dept-card.disabled { display: none !important; }
-
-        @media (max-width: 800px) {
-            .dept-grid {
-                flex-direction: column; 
-                height: 70vh; 
-                min-height: 450px;
-            }
-            .vertical-title {
-                writing-mode: horizontal-tb; 
-                top: 50%;
-                transform: translate(-50%, -50%);
-                letter-spacing: 4px;
-            }
-            .dept-card:hover .vertical-title, .dept-card.active .vertical-title {
-                transform: translate(-50%, -50%) scale(0.8);
-            }
-            .icon-wrapper {
-                position: absolute;
-                left: 20px;
-                bottom: 50%;
-                transform: translateY(50%);
-                margin: 0;
-                width: 50px; height: 50px; font-size: 20px;
-            }
-            .dept-card:hover .icon-wrapper, .dept-card.active .icon-wrapper {
-                top: 20px; bottom: auto; transform: translateY(0);
-            }
-            .content { padding: 20px; }
-            .text-wrapper h3 { font-size: 24px; }
-        }
+        .dept-grid { display: grid; gap: 28px; text-align: left; }
+        .unidade h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 10px; }
+        .unidade .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+        .card-min { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 14px 16px; border: 1px solid #2a2a2a;
+                    border-radius: 12px; background: #111; color: #fff; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+        .card-min i { color: var(--cor-unidade); width: 20px; text-align: center; }
+        .card-min:hover, .card-min:focus-visible { border-color: var(--cor-unidade); }
+        .card-min:focus-visible { outline: 2px solid var(--cor-unidade); outline-offset: 2px; }
 
         .btn-sair-container {
             margin-top: 40px;
@@ -238,81 +105,7 @@
     <h1 id="tituloPortal">Bem-vindo, <span class="highlight">Visitante</span>!</h1>
     <p class="subtitle">Selecione o ministério que deseja acessar</p>
 
-    <div class="dept-grid" id="gridDepartamentos">
-        
-        <div class="dept-card" id="card-LOUVOR" style="--card-color: #FF3300; --card-glow: rgba(255, 51, 0, 0.5);" onclick="entrarDept('LOUVOR', '#FF3300', this)">
-            <div class="bg-image" style="background-image: url('/img/foto-2.jpg');"></div>
-            <div class="vertical-title">LOUVOR</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-music"></i></div>
-                <div class="text-wrapper">
-                    <h3>LOUVOR</h3>
-                    <p>Equipe de Adoração</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="dept-card" id="card-COMUNICAÇÃO" style="--card-color: #a855f7; --card-glow: rgba(168, 85, 247, 0.5);" onclick="entrarDept('COMUNICAÇÃO', '#a855f7', this)">
-            <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80');"></div>
-            <div class="vertical-title">COMUNICAÇÃO</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-camera"></i></div>
-                <div class="text-wrapper">
-                    <h3>COMUNICAÇÃO</h3>
-                    <p>Mídia e Transmissão</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="dept-card" id="card-SALT" style="--card-color: #3b82f6; --card-glow: rgba(59, 130, 246, 0.5);" onclick="entrarDept('SALT', '#3b82f6', this)">
-            <div class="bg-image" style="background-image: url('/img/foto-salt.jpg');"></div>
-            <div class="vertical-title">SALT</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-users"></i></div>
-                <div class="text-wrapper">
-                    <h3>SALT</h3>
-                    <p>Apoio, Intercessão e Liderança</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="dept-card" id="card-27+" style="--card-color: #10b981; --card-glow: rgba(16, 185, 129, 0.5);" onclick="entrarDept('27+', '#10b981', this)">
-            <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80');"></div>
-            <div class="vertical-title">27+</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-plus-circle"></i></div>
-                <div class="text-wrapper">
-                    <h3>27+</h3>
-                    <p>Organização e Membros</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="dept-card" id="card-JOIN" style="--card-color: #6366f1; --card-glow: rgba(99, 102, 241, 0.5);" onclick="entrarDept('JOIN', '#6366f1', this)">
-            <div class="bg-image" style="background-image: url('/img/foto-join.jpg');"></div>
-            <div class="vertical-title">JOIN</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-handshake"></i></div>
-                <div class="text-wrapper">
-                    <h3>JOIN</h3>
-                    <p>Recepção e Boas-Vindas</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="dept-card" id="card-KIDS" style="--card-color: #facc15; --card-glow: rgba(250, 204, 21, 0.5);" onclick="entrarDept('KIDS', '#facc15', this)">
-            <div class="bg-image" style="background-image: url('/img/foto-kids.jpg');"></div>
-            <div class="vertical-title">KIDS</div>
-            <div class="content">
-                <div class="icon-wrapper"><i class="fas fa-child"></i></div>
-                <div class="text-wrapper">
-                    <h3>KIDS</h3>
-                    <p>Ministério Infantil</p>
-                </div>
-            </div>
-        </div>
-
-    </div>
+    <div class="dept-grid" id="gridDepartamentos"></div>
 
     <p class="portal-vazio" id="portalVazio" hidden>Peça ao líder do seu ministério ou à administração para liberar o seu acesso.</p>
 
@@ -332,60 +125,44 @@
     
     document.querySelector('#tituloPortal .highlight').textContent = primeiroNome;
 
-    const deptsDoUsuario = userLogado.departamentos || [];
-    const cargo = String(userLogado.cargo).toUpperCase().trim();
-
-  if (cargo !== 'DEV' && cargo !== 'ADMIN' && cargo !== 'PASTOR' && cargo !== 'CONVIDADO') {
-        const todosOsCards = document.querySelectorAll('.dept-card');
-        todosOsCards.forEach(card => {
-            const nomeCard = card.id.replace('card-', '');
-            if (!deptsDoUsuario.includes(nomeCard)) {
-                card.classList.add('disabled');
-            }
+    // Cards por unidade: Frontline, Be One, Base (regras em /unidades.js)
+    const cards = cardsDoPortal(userLogado);
+    const grid = document.getElementById('gridDepartamentos');
+    UNIDADES.forEach(u => {
+        const daUnidade = cards.filter(c => unidadeDe(c) === u.chave);
+        if (!daUnidade.length) return;
+        const sec = document.createElement('section');
+        sec.className = 'unidade';
+        sec.style.setProperty('--cor-unidade', u.cor);
+        const h2 = document.createElement('h2');
+        h2.textContent = u.nome;
+        const lista = document.createElement('div');
+        lista.className = 'lista';
+        daUnidade.forEach(chave => {
+            const cfg = configDe(chave);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'card-min';
+            b.innerHTML = `<i class="fas ${cfg.icone}" aria-hidden="true"></i><span></span>`;
+            b.querySelector('span').textContent = cfg.nome;
+            b.onclick = () => entrarDept(chave);
+            lista.append(b);
         });
-    }
+        sec.append(h2, lista);
+        grid.append(sec);
+    });
 
-    if (!document.querySelector('.dept-card:not(.disabled)')) {
-        document.getElementById('gridDepartamentos').hidden = true;
+    if (!cards.length) {
+        grid.hidden = true;
         document.querySelector('.subtitle').textContent = 'Você ainda não está vinculado a nenhum ministério.';
         document.getElementById('portalVazio').hidden = false;
     }
 
-    let isDragging = false;
-    let startY = 0;
-
-    document.addEventListener('touchstart', (e) => {
-        startY = e.touches[0].clientY;
-        isDragging = false;
-    }, { passive: true });
-
-    document.addEventListener('touchmove', (e) => {
-        let moveY = e.touches[0].clientY;
-        if (Math.abs(moveY - startY) > 10) {
-            isDragging = true;
-        }
-    }, { passive: true });
-
-    function entrarDept(nomeDept, corDept, elementoCard) {
-        if (isDragging) return;
-
-        if (window.innerWidth <= 800) {
-            if (!elementoCard.classList.contains('active')) {
-                document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('active'));
-                elementoCard.classList.add('active');
-                return; 
-            }
-        }
-
-        localStorage.setItem('departamentoAtual', nomeDept);
-        localStorage.setItem('corAtual', corDept);
-
-        document.body.style.opacity = '0';
-        document.body.style.transition = '0.4s ease';
-        
-        setTimeout(() => {
-            window.location.href = 'inicio.html';
-        }, 400);
+    function entrarDept(chave) {
+        const cfg = configDe(chave);
+        localStorage.setItem('departamentoAtual', cfg.chave);
+        localStorage.setItem('corAtual', cfg.cor);
+        window.location.href = cfg.unidade === 'FRONTLINE' ? 'frontline.html' : 'inicio.html';
     }
 
     function deslogarSistema() {
