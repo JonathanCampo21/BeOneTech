@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/membros")
@@ -18,24 +19,21 @@ public class MembroController {
     @Autowired
     private MembroRepository membroRepository;
 
-    // 1. LISTAR: Devolve os membros do departamento atual, protegendo os antigos!
+    // 1. LISTAR: só quem está vinculado ao ministério, e só com as funções DESTE ministério.
+    // Sem ministério (visão geral do pastor / gestão de usuários), traz todos com todas as funções.
     @GetMapping
     public List<Membro> listarMembros(@RequestParam(required = false) String departamento) {
         List<Membro> todosOsMembros = membroRepository.findAllByOrderByNomeAsc();
 
-        if (departamento != null && !departamento.trim().isEmpty()) {
-            return todosOsMembros.stream().filter(m -> {
-                // Se a ficha for antiga e a gaveta de departamentos estiver vazia, ele é do Louvor por padrão!
-                if (m.getDepartamentos() == null || m.getDepartamentos().isEmpty()) {
-                    return departamento.equalsIgnoreCase("LOUVOR");
-                }
-                // Se for uma ficha nova, verifica normalmente se a extensão está na lista dele
-                return m.getDepartamentos().contains(departamento);
-            }).toList();
+        if (departamento == null || departamento.trim().isEmpty()) {
+            return todosOsMembros;
         }
-        
-        // Se não passar departamento (Visão Geral do Pastor), traz a listagem completa
-        return todosOsMembros;
+        String dept = departamento.trim();
+        List<Membro> doMinisterio = todosOsMembros.stream()
+                .filter(m -> m.getDepartamentos() != null && m.getDepartamentos().contains(dept))
+                .toList();
+        doMinisterio.forEach(m -> m.escoparFuncaoAo(dept));
+        return doMinisterio;
     }
 
     // 2. SCANNER / BUSCA POR NOME: Usado pelo front-end para verificar duplicidade global
@@ -44,83 +42,65 @@ public class MembroController {
         if (nome == null || nome.trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        
+
         String nomeFormatado = nome.trim();
         Optional<Membro> membroExistenteOpt = membroRepository.findAll().stream()
                 .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nomeFormatado))
                 .findFirst();
-                
+
         return membroExistenteOpt.map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 3. POST INTELLIGENT: Decide dinamicamente entre criar um membro do zero ou apenas vinculá-lo
+    // 3. POST: cria a ficha ou vincula uma ficha existente ao ministério atual.
+    // As funções enviadas valem só para o ministério atual.
     @PostMapping
-    public ResponseEntity<Membro> adicionarMembro(@RequestBody Membro novoMembro, @RequestParam String departamentoAtual) {
+    public ResponseEntity<Membro> adicionarMembro(@RequestBody Membro novoMembro, @RequestParam(required = false) String departamentoAtual) {
         if (novoMembro.getNome() == null || novoMembro.getNome().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
         String nomeFormatado = novoMembro.getNome().trim();
-        
-        // Verifica se este irmão já possui uma ficha cadastrada em qualquer outro ministério
+        String dept = departamentoAtual == null ? "" : departamentoAtual.trim();
+
         Optional<Membro> membroExistenteOpt = membroRepository.findAll().stream()
                 .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nomeFormatado))
                 .findFirst();
 
+        Membro membro;
         if (membroExistenteOpt.isPresent()) {
-            // ---> FLUXO DE VÍNCULO: O irmão já existe no sistema, reaproveitaremos os dados dele!
-            Membro membroExistente = membroExistenteOpt.get();
-            
-            // Instancia a lista caso venha nula do banco por segurança
-            if (membroExistente.getDepartamentos() == null) {
-                membroExistente.setDepartamentos(new ArrayList<>());
-            }
-            
-            // Adiciona o novo departamento se ele já não fizer parte
-            if (!membroExistente.getDepartamentos().contains(departamentoAtual)) {
-                membroExistente.getDepartamentos().add(departamentoAtual);
-            }
-            
-            // Mescla as funções separando por vírgula (Ex: "Som" + "Vocal" vira "Som, Vocal")
-            if (novoMembro.getFuncao() != null && !novoMembro.getFuncao().trim().isEmpty()) {
-                String novaFuncao = novoMembro.getFuncao().trim();
-                if (membroExistente.getFuncao() == null || membroExistente.getFuncao().trim().isEmpty()) {
-                    membroExistente.setFuncao(novaFuncao);
-                } else if (!membroExistente.getFuncao().contains(novaFuncao)) {
-                    membroExistente.setFuncao(membroExistente.getFuncao().trim() + ", " + novaFuncao);
-                }
-            }
-
-            // Atualiza o escopo de liderança, se enviado
+            membro = membroExistenteOpt.get();
             if (novoMembro.getLiderDe() != null) {
-                membroExistente.setLiderDe(novoMembro.getLiderDe());
+                membro.setLiderDe(novoMembro.getLiderDe());
             }
-            
-            Membro membroVinculado = membroRepository.save(membroExistente);
-            return ResponseEntity.ok(membroVinculado);
         } else {
-            // ---> FLUXO DE CADASTRO ZERO: Novo registro na base de dados global
-            novoMembro.setNome(nomeFormatado);
-            
-            if (novoMembro.getDepartamentos() == null) {
-                novoMembro.setDepartamentos(new ArrayList<>());
+            membro = novoMembro;
+            membro.setNome(nomeFormatado);
+            membro.setDepartamentos(new ArrayList<>());
+            membro.setFuncoesPorDepartamento(null);
+            if (membro.getSenha() == null || membro.getSenha().isEmpty()) {
+                membro.setSenha("123");
             }
-            if (!novoMembro.getDepartamentos().contains(departamentoAtual)) {
-                novoMembro.getDepartamentos().add(departamentoAtual);
+            if (membro.getCargo() == null || membro.getCargo().isEmpty()) {
+                membro.setCargo("MEMBRO");
             }
-            
-            // Configurações e travas padrões para novos registros
-            if (novoMembro.getSenha() == null || novoMembro.getSenha().isEmpty()) {
-                novoMembro.setSenha("123"); 
-            }
-            if (novoMembro.getCargo() == null || novoMembro.getCargo().isEmpty()) {
-                novoMembro.setCargo("MEMBRO");
-            }
-            
-            Membro membroSalvo = membroRepository.save(novoMembro);
-            return ResponseEntity.ok(membroSalvo);
         }
+
+        if (membro.getDepartamentos() == null) {
+            membro.setDepartamentos(new ArrayList<>());
+        }
+        if (!dept.isEmpty()) {
+            if (!membro.getDepartamentos().contains(dept)) {
+                membro.getDepartamentos().add(dept);
+            }
+            if (novoMembro.getFuncaoInformada() != null) {
+                membro.definirFuncoes(dept, novoMembro.getFuncaoInformada());
+            }
+        }
+
+        Membro salvo = membroRepository.save(membro);
+        if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
+        return ResponseEntity.ok(salvo);
     }
 
     @DeleteMapping("/{id}")
@@ -128,25 +108,39 @@ public class MembroController {
         membroRepository.deleteById(id);
     }
 
+    // 4. PUT: altera só os campos enviados. "funcao" exige ?departamento= e vale só para esse ministério.
     @PutMapping("/{id}")
-    public ResponseEntity<Membro> atualizarMembro(@PathVariable Long id, @RequestBody Membro membroAtualizado) {
+    public ResponseEntity<Membro> atualizarMembro(@PathVariable Long id, @RequestBody Membro membroAtualizado,
+                                                  @RequestParam(required = false) String departamento) {
+        String dept = departamento == null ? "" : departamento.trim();
         return membroRepository.findById(id)
                 .map(membro -> {
-                    membro.setNome(membroAtualizado.getNome());
-                    membro.setFuncao(membroAtualizado.getFuncao());
-                    membro.setCargo(membroAtualizado.getCargo());
-                    membro.setWhatsapp(membroAtualizado.getWhatsapp());
-                    membro.setDepartamentos(membroAtualizado.getDepartamentos());
-                    membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
-
-                    // ---> NOVO: Preserva a mochila de liderança
-                    membro.setLiderDe(membroAtualizado.getLiderDe());
-
+                    if (membroAtualizado.getNome() != null && !membroAtualizado.getNome().trim().isEmpty()) {
+                        membro.setNome(membroAtualizado.getNome().trim());
+                    }
+                    if (membroAtualizado.getCargo() != null) membro.setCargo(membroAtualizado.getCargo());
+                    if (membroAtualizado.getWhatsapp() != null) membro.setWhatsapp(membroAtualizado.getWhatsapp());
+                    if (membroAtualizado.getFotoPerfil() != null) membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
+                    if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(membroAtualizado.getLiderDe());
                     if (membroAtualizado.getSenha() != null && !membroAtualizado.getSenha().isEmpty()) {
                         membro.setSenha(membroAtualizado.getSenha());
                     }
 
+                    if (membroAtualizado.getDepartamentos() != null) {
+                        List<String> depts = new ArrayList<>(membroAtualizado.getDepartamentos());
+                        membro.setDepartamentos(depts);
+                        // Saiu de um ministério: some a função e a liderança dele lá
+                        membro.getFuncoesPorDepartamento().keySet().retainAll(depts);
+                        membro.setLiderDe(Membro.separar(membro.getLiderDe()).stream()
+                                .filter(depts::contains).collect(Collectors.joining(", ")));
+                    }
+
+                    if (!dept.isEmpty() && membroAtualizado.getFuncaoInformada() != null) {
+                        membro.definirFuncoes(dept, membroAtualizado.getFuncaoInformada());
+                    }
+
                     Membro salvo = membroRepository.save(membro);
+                    if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
                     return ResponseEntity.ok(salvo);
                 })
                 .orElse(ResponseEntity.notFound().build());

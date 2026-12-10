@@ -233,7 +233,7 @@
 
     async function carregarDados() {
         try {
-            const res = await fetch(`/api/membros?departamento=${deptAtual}`);
+            const res = await fetch(`/api/membros?departamento=${encodeURIComponent(deptAtual)}`);
             if (res.ok) {
                 const membros = await res.json();
                 const userAtualizado = membros.find(m => m.nome === user.nome || m.id === user.id);
@@ -298,14 +298,11 @@
         if (!nome) return alert("O nome não pode ficar vazio.");
         if (senha && senha !== confirma) return alert("As senhas digitadas não são iguais!");
 
-        // ATUALIZADO: Preserva as áreas de atuação do membro pra não ser expulso do sistema
+        // Só os dados pessoais: cargo, liderança, ministérios e funções ficam como estão no servidor
         const dadosAtualizados = {
             nome: nome,
             whatsapp: whatsapp,
-            cargo: user.cargo,
-            funcao: user.funcao,
-            fotoPerfil: imagemBase64 || user.fotoPerfil,
-            departamentos: user.departamentos || [deptAtual] 
+            fotoPerfil: imagemBase64 || user.fotoPerfil
         };
 
         if (senha) dadosAtualizados.senha = senha;

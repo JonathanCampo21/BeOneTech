@@ -10,9 +10,19 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Transient;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.Set;
 
 @Entity
 public class Membro {
@@ -22,13 +32,32 @@ public class Membro {
     private Long id;
 
     private String nome;
-    private String funcao;   // Ex: Vocal, Bateria, Câmera
+
+    // Texto antigo com as funções de todos os ministérios misturadas. Só é lido pela MigracaoFuncoes.
+    @JsonIgnore
+    @Column(name = "funcao")
+    private String funcaoLegada;
+
+    // Funções da pessoa em cada ministério. Ex: {"LOUVOR": "Vocal, Violão", "SALT": "Conselheiro"}
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "membro_funcoes", joinColumns = @JoinColumn(name = "membro_id"))
+    @MapKeyColumn(name = "departamento")
+    @Column(name = "funcoes")
+    @Fetch(FetchMode.SELECT) // evita JOIN com a lista de departamentos, que duplicaria os itens dela
+
+    private Map<String, String> funcoesPorDepartamento = new HashMap<>();
+
+    // Campo "funcao" da API: na entrada, as funções enviadas; na saída, as do ministério consultado.
+    @Transient
+    private String funcao;
+
     private String cargo;    // LIDER, PASTOR, MEMBRO
     private String whatsapp; // Número do Zap
     private String senha;    // Campo para armazenar a senha de acesso
 
     // ---> NOVO: MOCHILA DE LIDERANÇA (Diz de quais extensões ele é chefe)
-    private String liderDe = "";
+    // Sem valor padrão: num PUT, null significa "não enviado" e preserva o que está salvo
+    private String liderDe;
 
     // =====================================
     // LISTA DE DEPARTAMENTOS DO MEMBRO
@@ -37,7 +66,7 @@ public class Membro {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "membro_departamentos", joinColumns = @JoinColumn(name = "membro_id"))
     @Column(name = "departamento")
-    private List<String> departamentos = new ArrayList<>();
+    private List<String> departamentos; // null num PUT = não enviado (não apaga os ministérios)
 
     // =====================================
     // CAMPO DO RADAR DE ACESSOS
@@ -59,8 +88,42 @@ public class Membro {
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
 
-    public String getFuncao() { return funcao; }
+    // Sem ministério definido (visão geral), devolve todas as funções sem repetir.
+    public String getFuncao() {
+        if (funcao != null) return funcao;
+        Set<String> todas = new LinkedHashSet<>();
+        funcoesPorDepartamento.values().forEach(f -> todas.addAll(separar(f)));
+        return String.join(", ", todas);
+    }
     public void setFuncao(String funcao) { this.funcao = funcao; }
+
+    // O valor que veio no corpo da requisição (null = não enviado), sem o cálculo do getFuncao().
+    @JsonIgnore
+    public String getFuncaoInformada() { return funcao; }
+
+    // Restringe a resposta da API às funções de um ministério (não é salvo: o campo é @Transient).
+    public void escoparFuncaoAo(String departamento) {
+        this.funcao = funcoesPorDepartamento.getOrDefault(departamento, "");
+    }
+
+    public String getFuncaoLegada() { return funcaoLegada; }
+    public void setFuncaoLegada(String funcaoLegada) { this.funcaoLegada = funcaoLegada; }
+
+    public Map<String, String> getFuncoesPorDepartamento() { return funcoesPorDepartamento; }
+    public void setFuncoesPorDepartamento(Map<String, String> funcoesPorDepartamento) {
+        this.funcoesPorDepartamento = funcoesPorDepartamento == null ? new HashMap<>() : funcoesPorDepartamento;
+    }
+
+    public void definirFuncoes(String departamento, String funcoes) {
+        String limpo = String.join(", ", new LinkedHashSet<>(separar(funcoes)));
+        if (limpo.isEmpty()) funcoesPorDepartamento.remove(departamento);
+        else funcoesPorDepartamento.put(departamento, limpo);
+    }
+
+    public static List<String> separar(String funcoes) {
+        if (funcoes == null) return List.of();
+        return Arrays.stream(funcoes.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
 
     public String getCargo() { return cargo; }
     public void setCargo(String cargo) { this.cargo = cargo; }

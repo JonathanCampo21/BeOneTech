@@ -460,33 +460,8 @@
         membrosFiltrados.sort((a, b) => a.nome.localeCompare(b.nome));
 
         document.getElementById('listaMembros').innerHTML = membrosFiltrados.map(d => {
-            let funcoes = (d.funcao || 'Membro').split(',').map(f => f.trim());
-            
-            funcoes = funcoes.filter(f => {
-                const fLow = f.toLowerCase();
-                let deOutroMinisterio = false;
-                
-                // 👉 O NOME FOI ALTERADO AQUI NO DICIONÁRIO!
-                const palavrasExclusivas = {
-                    "LOUVOR": ["vocal", "ministr", "backing", "voz", "violão", "violao", "guitarra", "baixo", "bateria", "teclado", "baterista", "tecladista", "sax", "percussão", "sanfona", "cantor"],
-                    "COMUNICAÇÃO": ["câmera", "camera", "corte", "transmissão", "transmissao", "foto", "storymaker", "projeção", "projecao", "iluminação", "iluminacao", "som", "áudio", "audio", "switcher", "social media", "led"],
-                    "SALT": ["recepção", "recepcao", "estacionamento", "porta", "segurança", "seguranca", "boas vindas"],
-                    "KIDS": ["berçário", "bercario", "maternal", "professor", "monitor", "tia "],
-                    "JOIN": ["integração", "integracao", "consolidação", "consolidacao"]
-                };
-
-                for (const [nomeDept, palavras] of Object.entries(palavrasExclusivas)) {
-                    if (nomeDept !== deptAtual.toUpperCase()) {
-                        if (palavras.some(palavra => fLow.includes(palavra))) {
-                            deOutroMinisterio = true;
-                            break;
-                        }
-                    }
-                }
-                
-                return !deOutroMinisterio;
-            });
-
+            // O servidor já devolve em d.funcao só as funções deste ministério
+            let funcoes = (d.funcao || '').split(',').map(f => f.trim()).filter(Boolean);
             if (funcoes.length === 0) funcoes = ['Equipe'];
 
             const ausente = faltasDB.some(f => f.data === dataFiltro && (f.nomeMembro||'').trim().toLowerCase() === (d.nome||'').trim().toLowerCase());

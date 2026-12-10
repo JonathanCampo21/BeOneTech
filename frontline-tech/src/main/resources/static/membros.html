@@ -235,7 +235,7 @@
 
     async function carregarMembros() {
         try {
-            const res = await fetch(`/api/membros?departamento=${deptAtual}`);
+            const res = await fetch(`/api/membros?departamento=${encodeURIComponent(deptAtual)}`);
             membrosDB = await res.json();
             renderizarListaMembros(); 
         } catch (e) { document.getElementById('containerMembros').innerHTML = '<p style="color:red; text-align:center;">Erro ao carregar equipe.</p>'; }
@@ -267,9 +267,9 @@
                 if (!mochila.includes(deptAtual)) cargoStr = 'MEMBRO';
             }
             
-            const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
-            let funcoesDesteDepto = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(f => listaFuncoesArea.includes(f)) : [];
-            
+            // O servidor já devolve em m.funcao só as funções deste ministério
+            let funcoesDesteDepto = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(Boolean) : [];
+
             let tagsHtml = funcoesDesteDepto.map(f => `<span class="tag-funcao">${f}</span>`).join('');
             if (tagsHtml === '') tagsHtml = '<span class="tag-funcao" style="color: gray; border-color:#222;">Voluntário Geral</span>';
 
@@ -377,47 +377,28 @@
                 if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER') cargoFinal = 'MEMBRO';
             }
 
-            if (idMembroSendoEditado) {
+            // As funções enviadas valem só para este ministério (?departamento=); as dos outros ficam intactas no servidor.
+            if (idMembroSendoEditado || membroEncontradoNoScanner) {
                 metodo = 'PUT';
-                url = `/api/membros/${idMembroSendoEditado}`;
+                url = `/api/membros/${baseMembro.id}?departamento=${encodeURIComponent(deptAtual)}`;
 
-                let deptsFinais = baseMembro.departamentos || [];
-                if (!Array.isArray(deptsFinais)) deptsFinais = [deptsFinais];
+                let depts = Array.isArray(baseMembro.departamentos) ? [...baseMembro.departamentos] : [];
+                let funcaoDesteDepto = funcaoNovaDesteDepto;
 
-                const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
-                let funcoesOutrosDepts = baseMembro.funcao ? baseMembro.funcao.split(',').map(f => f.trim()).filter(f => !listaFuncoesArea.includes(f)) : [];
-                
-                if(cargoSelecionado === 'CONVIDADO') {
-                    deptsFinais = []; 
-                    funcoesOutrosDepts = []; 
-                } else {
-                    if(funcaoNovaDesteDepto) funcoesOutrosDepts.push(funcaoNovaDesteDepto);
-                }
-
-                payload = { ...baseMembro, whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), funcao: funcoesOutrosDepts.join(', '), departamentos: deptsFinais };
-            } 
-            else if (membroEncontradoNoScanner) {
-                metodo = 'PUT';
-                url = `/api/membros/${membroEncontradoNoScanner.id}`;
-
-                let depts = baseMembro.departamentos || [];
-                if (!Array.isArray(depts)) depts = [depts];
-                
                 if (cargoSelecionado === 'CONVIDADO') {
                     depts = [];
+                    funcaoDesteDepto = '';
                 } else {
-                    if(!depts.includes(deptAtual)) depts.push(deptAtual);
+                    if (!depts.includes(deptAtual)) depts.push(deptAtual);
+                    // Mantém funções deste ministério que não estão no catálogo (ex.: vindas da migração)
+                    const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
+                    const foraDoCatalogo = idMembroSendoEditado && baseMembro.funcao
+                        ? baseMembro.funcao.split(',').map(f => f.trim()).filter(f => f && !listaFuncoesArea.includes(f)) : [];
+                    funcaoDesteDepto = [...foraDoCatalogo, ...funcoesSelecionadas].join(', ');
                 }
 
-                let funcoesGlobais = baseMembro.funcao ? baseMembro.funcao.split(',').map(f => f.trim()) : [];
-                if (cargoSelecionado === 'CONVIDADO') {
-                    funcoesGlobais = [];
-                } else {
-                    funcoesSelecionadas.forEach(f => { if(!funcoesGlobais.includes(f)) funcoesGlobais.push(f); });
-                }
-
-                payload = { ...baseMembro, departamentos: depts, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), funcao: funcoesGlobais.join(', ') };
-            } 
+                payload = { whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), funcao: funcaoDesteDepto, departamentos: depts };
+            }
             else {
                 payload = {
                     nome: nome, whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), 
@@ -458,20 +439,16 @@
         if (deptsRestantes.length > 0) {
             if (confirm(`O irmão ${nomeMembro} atua em outros ministérios. Deseja apenas REMOVER o acesso dele ao ${deptAtual}?`)) {
                 
-                const listaFuncoesArea = FUNCOES_POR_DEPARTAMENTO[deptAtual] || [];
-                let funcoesPreservadas = membro.funcao ? membro.funcao.split(',').map(f => f.trim()).filter(f => !listaFuncoesArea.includes(f)) : [];
-                
                 let mochilaDeLider = membro.liderDe ? membro.liderDe.split(',').map(s=>s.trim()).filter(Boolean) : [];
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
                 let cargoFinal = membro.cargo;
                 if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER') cargoFinal = 'MEMBRO';
 
+                // O servidor apaga as funções e a liderança do ministério que saiu da lista
                 const payloadAtualizado = {
-                    ...membro,
                     departamentos: deptsRestantes,
                     liderDe: mochilaDeLider.join(', '),
-                    cargo: cargoFinal,
-                    funcao: funcoesPreservadas.join(', ')
+                    cargo: cargoFinal
                 };
 
                 const res = await fetch(`/api/membros/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payloadAtualizado) });

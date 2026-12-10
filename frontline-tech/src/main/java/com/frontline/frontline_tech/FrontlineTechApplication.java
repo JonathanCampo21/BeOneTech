@@ -23,7 +23,9 @@ public class FrontlineTechApplication {
 				admin.setNome("Admin");
 				admin.setSenha("123");
 				admin.setCargo("LIDER");
-				admin.setFuncao("Diretor");
+				admin.setDepartamentos(new java.util.ArrayList<>(java.util.List.of("LOUVOR")));
+				admin.setLiderDe("LOUVOR");
+				admin.definirFuncoes("LOUVOR", "Diretor Musical");
 				admin.setWhatsapp("24999999999");
 				repository.save(admin);
 				System.out.println(">>> USUÁRIO MESTRE CRIADO AGORA NO MYSQL!");

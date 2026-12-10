@@ -1,0 +1,140 @@
+package com.frontline.frontline_tech;
+
+import com.frontline.frontline_tech.config.MigracaoFuncoes;
+import com.frontline.frontline_tech.controller.MembroController;
+import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.MembroRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.lang.reflect.Method;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class FuncoesPorMinisterioTest {
+
+    private MembroRepository repo;
+    private MembroController controller;
+
+    @BeforeEach
+    void setUp() {
+        repo = mock(MembroRepository.class);
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        controller = new MembroController();
+        ReflectionTestUtils.setField(controller, "membroRepository", repo);
+    }
+
+    private static Membro membro(long id, String nome, String cargo, String... depts) {
+        Membro m = new Membro();
+        m.setId(id);
+        m.setNome(nome);
+        m.setCargo(cargo);
+        m.setDepartamentos(new ArrayList<>(List.of(depts)));
+        return m;
+    }
+
+    private static boolean migrar(Membro m) throws Exception {
+        Method metodo = MigracaoFuncoes.class.getDeclaredMethod("migrar", Membro.class);
+        metodo.setAccessible(true);
+        return (boolean) metodo.invoke(null, m);
+    }
+
+    @Test
+    void listagemMostraSoQuemTemVinculoESoAsFuncoesDoMinisterio() {
+        Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT");
+        ana.definirFuncoes("LOUVOR", "Vocal");
+        ana.definirFuncoes("SALT", "Conselheiro");
+        Membro convidado = membro(2, "Visitante", "CONVIDADO");
+        Membro pastor = membro(3, "Pr. João", "PASTOR");
+        when(repo.findAllByOrderByNomeAsc()).thenReturn(List.of(ana, convidado, pastor));
+
+        List<Membro> louvor = controller.listarMembros("LOUVOR");
+        assertEquals(List.of("Ana"), louvor.stream().map(Membro::getNome).toList());
+        assertEquals("Vocal", louvor.get(0).getFuncao());
+
+        assertEquals("Conselheiro", controller.listarMembros("SALT").get(0).getFuncao());
+        assertTrue(controller.listarMembros("27+").isEmpty());
+    }
+
+    @Test
+    void editarFuncaoNumMinisterioNaoMexeNoOutro() {
+        Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT");
+        ana.definirFuncoes("LOUVOR", "Vocal");
+        ana.definirFuncoes("SALT", "Conselheiro");
+        when(repo.findById(1L)).thenReturn(Optional.of(ana));
+
+        Membro corpo = new Membro();
+        corpo.setFuncao("Vocal, Violão");
+        corpo.setDepartamentos(List.of("LOUVOR", "SALT"));
+        controller.atualizarMembro(1L, corpo, "LOUVOR");
+
+        assertEquals("Vocal, Violão", ana.getFuncoesPorDepartamento().get("LOUVOR"));
+        assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("SALT"));
+    }
+
+    @Test
+    void salvarPerfilSemLiderancaNaoTiraALideranca() throws Exception {
+        Membro lider = membro(1, "Bia", "LIDER", "LOUVOR");
+        lider.setLiderDe("LOUVOR");
+        lider.definirFuncoes("LOUVOR", "Ministro");
+        when(repo.findById(1L)).thenReturn(Optional.of(lider));
+
+        // O que o Perfil envia (só dados pessoais), desserializado como o Spring faz
+        Membro corpo = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readValue("{\"nome\":\"Bia Souza\",\"whatsapp\":\"24988887777\"}", Membro.class);
+        controller.atualizarMembro(1L, corpo, null);
+
+        assertEquals("LOUVOR", lider.getLiderDe());
+        assertEquals("LIDER", lider.getCargo());
+        assertEquals(List.of("LOUVOR"), lider.getDepartamentos());
+        assertEquals("Ministro", lider.getFuncoesPorDepartamento().get("LOUVOR"));
+    }
+
+    @Test
+    void sairDeUmMinisterioApagaFuncaoELiderancaSoDele() {
+        Membro caio = membro(1, "Caio", "LIDER", "LOUVOR", "JOIN");
+        caio.setLiderDe("LOUVOR, JOIN");
+        caio.definirFuncoes("LOUVOR", "Baixo");
+        caio.definirFuncoes("JOIN", "Coordenador");
+        when(repo.findById(1L)).thenReturn(Optional.of(caio));
+
+        Membro corpo = new Membro();
+        corpo.setDepartamentos(List.of("LOUVOR"));
+        controller.atualizarMembro(1L, corpo, null);
+
+        assertEquals(Map.of("LOUVOR", "Baixo"), caio.getFuncoesPorDepartamento());
+        assertEquals("LOUVOR", caio.getLiderDe());
+    }
+
+    @Test
+    void migracaoDistribuiFuncoesPeloCatalogo() throws Exception {
+        Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT", "JOIN");
+        ana.setFuncaoLegada("Vocal, Conselheiro, Boas Vindas, Algo Novo");
+        assertTrue(migrar(ana));
+
+        assertEquals("Vocal, Algo Novo", ana.getFuncoesPorDepartamento().get("LOUVOR"));
+        assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("SALT"));
+        assertEquals("Boas Vindas", ana.getFuncoesPorDepartamento().get("JOIN"));
+        assertNull(ana.getFuncaoLegada());
+        assertFalse(migrar(ana), "rodar de novo não muda nada");
+    }
+
+    @Test
+    void migracaoLevaFichaAntigaSemMinisterioParaOLouvor() throws Exception {
+        Membro antigo = membro(1, "Davi", "LIDER");
+        antigo.setFuncaoLegada("Diretor Musical, Guitarra");
+        migrar(antigo);
+        assertEquals(List.of("LOUVOR"), antigo.getDepartamentos());
+        assertEquals("LOUVOR", antigo.getLiderDe());
+        assertEquals("Diretor Musical, Guitarra", antigo.getFuncoesPorDepartamento().get("LOUVOR"));
+
+        Membro convidado = membro(2, "Visitante", "CONVIDADO");
+        convidado.setFuncaoLegada("Vocal");
+        migrar(convidado);
+        assertTrue(convidado.getDepartamentos().isEmpty());
+    }
+}
