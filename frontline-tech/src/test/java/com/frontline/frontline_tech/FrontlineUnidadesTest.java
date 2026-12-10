@@ -102,6 +102,20 @@ class FrontlineUnidadesTest {
     }
 
     @Test
+    void vinteESeteSemOMaisVoltaParaVinteESeteMais() {
+        // "+" vira espaço num endereço sem codificação: "27+" chegava como "27"
+        assertEquals("BEONE:27+", com.frontline.frontline_tech.config.CatalogoUnidades.normalizar("BEONE:27"));
+        assertEquals("BEONE:27+", com.frontline.frontline_tech.config.CatalogoUnidades.normalizar("27 "));
+        Membro m = new Membro();
+        m.setNome("Teste");
+        m.setDepartamentos(new ArrayList<>(List.of("BEONE:27")));
+        m.definirFuncoes("BEONE:27", "Organização");
+        assertTrue(MigracaoFuncoes.prefixarUnidade(m));
+        assertEquals(List.of("BEONE:27+"), m.getDepartamentos());
+        assertEquals(Map.of("BEONE:27+", "Organização"), m.getFuncoesPorDepartamento());
+    }
+
+    @Test
     void pdfDeLouvorDaBaseUsaTemplateDeLouvor() {
         assertEquals("template-pdf-louvor", PdfService.templatePara("BASE:LOUVOR"));
         assertEquals("template-pdf-louvor", PdfService.templatePara(null));

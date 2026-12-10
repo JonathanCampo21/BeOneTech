@@ -21,6 +21,8 @@ const h = ctx.window;
 assert.strictEqual(h.chaveNormalizada('LOUVOR'), 'BEONE:LOUVOR');
 assert.strictEqual(h.chaveNormalizada('MIDIA'), 'BEONE:COMUNICAÇÃO');
 assert.strictEqual(h.chaveNormalizada(' base:louvor '), 'BASE:LOUVOR');
+assert.strictEqual(h.chaveNormalizada('BEONE:27'), 'BEONE:27+'); // "+" perdido num endereço sem codificação
+assert.strictEqual(h.chaveNormalizada('27 '), 'BEONE:27+');
 assert.strictEqual(h.chaveNormalizada(null), '');
 assert.strictEqual(h.chaveNormalizada(''), '');
 assert.strictEqual(h.unidadeDe('BASE:TECNICA'), 'BASE');

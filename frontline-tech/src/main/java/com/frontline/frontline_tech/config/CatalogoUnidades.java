@@ -53,7 +53,9 @@ public final class CatalogoUnidades {
         String c = chave == null ? "" : chave.trim().toUpperCase(Locale.ROOT);
         if (c.isEmpty()) return "";
         if (c.equals("MIDIA")) return "BEONE:COMUNICAÇÃO";
-        return c.contains(":") ? c : "BEONE:" + c;
+        c = c.contains(":") ? c : "BEONE:" + c;
+        // "+" vira espaço num endereço sem codificação: "27+" chegava como "27"
+        return c.endsWith(":27") ? c + "+" : c;
     }
 
     public static String ministerioDe(String chave) {

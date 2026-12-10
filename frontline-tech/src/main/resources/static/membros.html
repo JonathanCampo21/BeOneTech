@@ -404,14 +404,18 @@
             }
 
             let paramDept = cargoSelecionado === 'CONVIDADO' ? '' : deptAtual;
-            const finalUrl = (metodo === 'POST') ? `${url}?departamentoAtual=${paramDept}` : url;
+            const finalUrl = (metodo === 'POST') ? `${url}?departamentoAtual=${encodeURIComponent(paramDept)}` : url;
 
             const res = await fetch(finalUrl, { method: metodo, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
             
             if(res.ok) { 
+                const area = configDe(deptAtual).nome;
+                const aviso = idMembroSendoEditado ? `${nome.split(' ')[0]} foi atualizado(a) em ${area}.`
+                    : membroEncontradoNoScanner ? `${nome.split(' ')[0]} agora também serve em ${area}.`
+                    : "Membro criado com sucesso! Entre em contato com o Jonathan Campos para ele cadastrar o membro no sistema.";
                 resetarFormulario(); 
                 carregarMembros(); 
-                alert("Membro criado com sucesso! Entre em contato com o Jonathan Campos para ele cadastrar o membro no sistema.");
+                alert(aviso);
             } else {
                 const txt = await res.text();
                 alert("O servidor recusou salvar. Erro: " + txt);

@@ -7,7 +7,8 @@
     const c = String(chave || '').trim().toUpperCase();
     if (!c) return '';
     if (c === 'MIDIA') return 'BEONE:COMUNICAÇÃO';
-    return c.includes(':') ? c : 'BEONE:' + c;
+    const k = c.includes(':') ? c : 'BEONE:' + c;
+    return k.endsWith(':27') ? k + '+' : k; // "+" perdido num endereço sem codificação
   }
   const unidadeDe = chave => chaveNormalizada(chave).split(':')[0];
   const ministerioDe = chave => chaveNormalizada(chave).split(':').slice(1).join(':');
