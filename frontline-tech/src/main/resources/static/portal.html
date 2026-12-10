@@ -1,117 +1,81 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="marca-frontline">
 <head>
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#f4f1e8">
     <link rel="icon" type="image/png" href="/img/icone-192.png">
     <link rel="apple-touch-icon" href="/img/icone-180.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
-    <title>Be One Tech - Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>Frontline - Portal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
-        :root {
-            --bg-color: #050505;
-            --text-main: #ffffff;
-            --text-dim: #a1a1aa;
-        }
-
-        /* SCROLLBAR CUSTOMIZADO */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-color); }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Urbanist', sans-serif;
-            margin: 0;
-            display: block; 
-            min-height: 100vh;
-            overflow-x: hidden;
-            overflow-y: auto; 
-        }
-
-        @keyframes portalEntrada {
-            0% { opacity: 0; transform: translateY(30px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .portal-wrapper {
-            text-align: center;
-            width: 100%;
-            max-width: 1200px;
-            padding: 40px 20px 100px 20px; 
-            margin: 0 auto;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 100vh;
-            animation: portalEntrada 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        h1 { font-size: 36px; margin-bottom: 5px; font-weight: 900; text-wrap: balance; }
-        h1 .highlight { color: #10b981; }
-        .portal-vazio { max-width: 42ch; margin: 0 auto; padding: 24px; border: 1px dashed #333; border-radius: 12px; color: var(--text-dim); }
-        .dept-grid[hidden] { display: none; }
-        p.subtitle { color: var(--text-dim); margin-bottom: 40px; font-size: 16px; }
-
-        .dept-grid { display: grid; gap: 28px; text-align: left; }
-        .unidade h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 10px; }
-        .unidade .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-        .card-min { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 14px 16px; border: 1px solid #2a2a2a;
-                    border-radius: 12px; background: #111; color: #fff; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
-        .card-min i { color: var(--cor-unidade); width: 20px; text-align: center; }
-        .card-min:hover, .card-min:focus-visible { border-color: var(--cor-unidade); }
-        .card-min:focus-visible { outline: 2px solid var(--cor-unidade); outline-offset: 2px; }
-
-        .btn-sair-container {
-            margin-top: 40px;
-            display: flex;
-            justify-content: center;
-        }
-
+        body { margin: 0; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; font-family: "Urbanist", sans-serif; }
+        .portal-wrapper { width: 100%; max-width: 880px; margin: 0 auto; padding: 24px 20px 80px; box-sizing: border-box; }
+        .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; }
+        .topo strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
         .btn-sair {
-            background: transparent;
-            color: #ef4444;
-            border: 1px dashed #ef4444;
-            padding: 12px 30px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Urbanist', sans-serif;
-            font-weight: bold;
-            font-size: 14px;
-            transition: 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
+            margin-left: auto; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+            background: transparent; border: 2px solid var(--borda); border-radius: 8px; color: var(--texto);
+            font: 800 14px "Urbanist", sans-serif; cursor: pointer;
         }
-        .btn-sair:hover {
-            background: #dc2626;
-            color: white;
+        .btn-sair:hover { background: var(--texto); color: var(--fundo); }
+        h1 { font-size: clamp(40px, 9vw, 64px); line-height: .95; margin: 0 0 12px; text-wrap: balance; }
+        h1 .highlight { display: inline-block; background: var(--primary); color: #fff; padding: 2px 10px 0; }
+        p.subtitle { color: var(--texto-suave); margin: 0 0 40px; font-size: 17px; }
+        .portal-vazio { max-width: 42ch; padding: 20px; border: 2px dashed var(--borda); border-radius: 12px; }
+        .dept-grid[hidden] { display: none; }
+        .dept-grid { display: grid; gap: 18px; }
+
+        /* Cada unidade com a sua marca */
+        .unidade { border: 2px solid var(--borda); border-radius: 14px; padding: 18px; }
+        .unidade h2 { margin: 0 0 14px; line-height: 1; }
+        .unidade .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+        .card-min {
+            display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 10px;
+            font: 800 16px "Urbanist", sans-serif; text-align: left; cursor: pointer; transition: transform .15s ease-out;
         }
+        .card-min i { width: 20px; text-align: center; }
+        .card-min:hover { transform: translateY(-2px); }
+
+        .unidade.marca-frontline { background: var(--superficie); }
+        .unidade.marca-frontline h2 { font: 900 22px "Archivo Expandido", sans-serif; text-transform: lowercase; letter-spacing: -.02em; }
+        .unidade.marca-frontline .card-min { background: var(--primary); color: #fff; border: 2px solid var(--borda); }
+
+        .unidade.marca-beone { background: #0d0d0d; border-color: #0d0d0d; }
+        .unidade.marca-beone h2 { display: inline-block; font: 400 30px "Anton", sans-serif; text-transform: uppercase; color: #f6d77a; background: #1546d8; padding: 8px 10px 6px; }
+        .unidade.marca-beone .card-min { background: #211c17; color: #f3ead8; border: 1px solid #3b3229; }
+        .unidade.marca-beone .card-min i { color: #f6d77a; }
+
+        .unidade.marca-base { background: #14082e; border-color: #14082e; }
+        .unidade.marca-base h2 { font: 800 34px "Bricolage Grotesque", sans-serif; text-transform: uppercase; color: #ff6fd0; text-shadow: 3px 3px 0 #2a14c9; }
+        .unidade.marca-base .card-min { background: #3412f0; color: #fff; border: 1px solid #5b3cff; }
+        .unidade.marca-base .card-min i { color: #ffd600; }
+        .card-min:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .unidade.marca-beone .card-min:focus-visible { outline-color: #f6d77a; }
+        .unidade.marca-base .card-min:focus-visible { outline-color: #ff6fd0; }
     </style>
 </head>
 <body>
 
 <div class="portal-wrapper">
-    <h1 id="tituloPortal">Bem-vindo, <span class="highlight">Visitante</span>!</h1>
-    <p class="subtitle">Selecione o ministério que deseja acessar</p>
+    <header class="topo">
+        <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
+        <button class="btn-sair" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
+    </header>
+    <h1 id="tituloPortal">Oi, <span class="highlight">Visitante</span></h1>
+    <p class="subtitle">Onde você vai servir agora?</p>
 
     <div class="dept-grid" id="gridDepartamentos"></div>
 
     <p class="portal-vazio" id="portalVazio" hidden>Peça ao líder do seu ministério ou à administração para liberar o seu acesso.</p>
 
-    <div class="btn-sair-container">
-        <button class="btn-sair" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt"></i> Sair do Sistema</button>
-    </div>
+
 </div>
 
 <script>
@@ -132,8 +96,7 @@
         const daUnidade = cards.filter(c => unidadeDe(c) === u.chave);
         if (!daUnidade.length) return;
         const sec = document.createElement('section');
-        sec.className = 'unidade';
-        sec.style.setProperty('--cor-unidade', u.cor);
+        sec.className = 'unidade ' + u.marca;
         const h2 = document.createElement('h2');
         h2.textContent = u.nome;
         const lista = document.createElement('div');

@@ -9,40 +9,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
     <script src="ui.js" defer></script>
-    <title>Be One Tech - Membros</title>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
+    <title>Frontline - Membros</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="auth.js"></script>
     <style>
         .funcoes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 15px 0; }
-        .funcao-checkbox { background: #1a1a1a; border: 1px solid #333; padding: 10px; border-radius: 6px; cursor: pointer; text-align: center; font-size: 13px; transition: 0.3s; color: #a1a1aa; }
+        .funcao-checkbox { background: var(--superficie-2); border: 1px solid var(--borda); padding: 10px; border-radius: 6px; cursor: pointer; text-align: center; font-size: 13px; transition: 0.3s; color: #a1a1aa; }
         .funcao-checkbox.active { background: var(--primary); color: black; border-color: var(--primary); font-weight: bold; }
         
-        .membro-card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .membro-card { background: var(--superficie); border: 1px solid var(--borda); padding: 20px; border-radius: 12px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
         .membro-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .membro-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); background: #222; flex-shrink: 0; }
+        .membro-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); background: var(--borda); flex-shrink: 0; }
         
         .membro-info-text { flex: 1; min-width: 0; }
         .membro-info-text > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
-        .tag-funcao { background: #222; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 12px; border: 1px solid #333; font-weight: bold; white-space: nowrap; margin: 0 !important; }
-        .tag-outros-depts { background: #1a1a1a; color: #888; padding: 3px 6px; border-radius: 4px; font-size: 11px; border: 1px dashed #444; }
+        .tag-funcao { background: var(--borda); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 12px; border: 1px solid var(--borda); font-weight: bold; white-space: nowrap; margin: 0 !important; }
+        .tag-outros-depts { background: var(--superficie-2); color: #888; padding: 3px 6px; border-radius: 4px; font-size: 11px; border: 1px dashed #444; }
 
         .membro-card > div:last-child { flex-shrink: 0; }
 
-        input, select { padding:12px; background:#1a1a1a; border:1px solid #333; color:white; border-radius:6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s;}
+        input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; border-radius:6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s;}
         input:focus, select:focus { border-color: var(--primary); }
         input:disabled { opacity: 0.5; cursor: not-allowed; }
         
         .admin-only, .boss-only { display: none !important; }
         .search-container { display: flex; margin-bottom: 20px; width: 100%; }
-        .search-input { width: 100%; background: #1a1a1a; border: 1px solid #333; padding: 12px 20px; border-radius: 8px; color: white; font-family: 'Urbanist', sans-serif; transition: 0.3s; }
+        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: white; font-family: 'Urbanist', sans-serif; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); outline: none; }
 
-        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid #222; margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
-        .sidebar-user:hover { background: #1a1a1a; border-color: var(--primary); }
+        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
+        .sidebar-user:hover { background: var(--superficie-2); border-color: var(--primary); }
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
@@ -57,11 +57,11 @@
 
 <header class="mobile-header">
     <button class="hamburger-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
-    <h2>Be One <span class="highlight">Tech</span></h2>
+    <h2 class="marca-nome">Frontline</h2>
 </header>
 
 <aside class="sidebar" id="sidebar">
-    <h2>Be One <span class="highlight">Tech</span></h2>
+    <h2 class="marca-nome">Frontline</h2>
     
     <div class="sidebar-user" id="sidebarUserBox" onclick="window.location.href='perfil.html'" title="Acessar Meu Perfil">
         <img src="https://ui-avatars.com/api/?name=User&background=222&color=fff" id="sidebarAvatar" alt="Avatar">

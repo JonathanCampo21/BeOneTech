@@ -1,0 +1,88 @@
+/* =========================================
+   MARCAS: Frontline (claro, cartaz), Be One (pôster azul e tijolo), Base (roxo elétrico e rosa 3D).
+   A classe vai no <html> (marca-frontline / marca-beone / marca-base); o auth.js aplica a da unidade.
+   ========================================= */
+
+@font-face { font-family: "Urbanist"; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Urbanist"; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0, U+A720-A7FF; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("fonts/anton-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("fonts/anton-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("fonts/bricolage-grotesque-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("fonts/bricolage-grotesque-800-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: "Archivo Expandido"; font-weight: 900; font-display: swap; src: url("fonts/archivo-expandido-900-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Archivo Expandido"; font-weight: 900; font-display: swap; src: url("fonts/archivo-expandido-900-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: "Permanent Marker"; font-weight: 400; font-display: swap; src: url("fonts/permanent-marker-400-latin.woff2") format("woff2"); }
+
+/* Padrão = o escuro de antes, para nenhuma tela ficar sem cor */
+:root {
+    --fundo: #0a0a0a; --superficie: #111; --superficie-2: #1a1a1a; --borda: #333;
+    --texto: #f3f4f6; --texto-suave: #9ca3af; --no-primary: #0a0a0a;
+    --fonte-titulo: "Urbanist", sans-serif; --caixa-titulo: none; --track-titulo: 0;
+    --bg-color: var(--fundo); --text-dim: var(--texto-suave);
+}
+
+html.marca-beone {
+    --fundo: #0d0d0d; --superficie: #161310; --superficie-2: #211c17; --borda: #3b3229;
+    --texto: #f3ead8; --texto-suave: #b8ac96;
+    --primary: #f6d77a; --no-primary: #1a1204;
+    --azul: #1546d8; --tijolo: #b8432b;
+    --fonte-titulo: "Anton", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: .01em;
+}
+html.marca-base {
+    --fundo: #14082e; --superficie: #1c0e40; --superficie-2: #271657; --borda: #3e2a83;
+    --texto: #f6f1ff; --texto-suave: #c4b7ec;
+    --primary: #ff6fd0; --no-primary: #14082e;
+    --roxo: #3412f0; --sombra-3d: #2a14c9; --amarelo: #ffd600; --ciano: #22d3ee;
+    --fonte-titulo: "Bricolage Grotesque", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.01em;
+}
+html.marca-frontline {
+    color-scheme: light;
+    --fundo: #f4f1e8; --superficie: #fffdf7; --superficie-2: #ebe6d8; --borda: #111;
+    --texto: #111; --texto-suave: #4d483e;
+    --primary: #2546e0; --no-primary: #fff;
+    --vermelho: #e2362a; --postit: #f7ef5a;
+    --fonte-titulo: "Archivo Expandido", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.02em;
+}
+
+html[class*="marca-"] body { background-color: var(--fundo); color: var(--texto); }
+html[class*="marca-"] h1, html[class*="marca-"] .main-content h2, html[class*="marca-"] .main-content h3 {
+    font-family: var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); font-weight: 800;
+}
+html.marca-beone h1, html.marca-beone .main-content h2, html.marca-beone .main-content h3 { font-weight: 400; }
+html[class*="marca-"] ::selection { background: var(--primary); color: var(--no-primary); }
+html[class*="marca-"] *::-webkit-scrollbar-track { background: var(--superficie); }
+html[class*="marca-"] *::-webkit-scrollbar-thumb { background: var(--borda); }
+
+/* Botões cheios na cor da marca: o texto acompanha (amarelo e rosa pedem texto escuro) */
+html[class*="marca-"] .btn-primary, html[class*="marca-"] .btn-salvar, html[class*="marca-"] button[type="submit"] { color: var(--no-primary); }
+
+/* ---------- Logo escrito no menu ---------- */
+.marca-nome { margin-bottom: 40px; text-align: center; line-height: 1; }
+html.marca-beone #sidebar .marca-nome, html.marca-beone .mobile-header .marca-nome, html.marca-beone .marca-nome {
+    font-family: "Anton", sans-serif; font-weight: 400; font-size: 34px; letter-spacing: .02em; text-transform: uppercase;
+    color: var(--primary); background: var(--azul); padding: 14px 10px 12px; border-radius: 4px;
+}
+html.marca-base #sidebar .marca-nome, html.marca-base .mobile-header .marca-nome, html.marca-base .marca-nome {
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -.02em; text-transform: uppercase;
+    color: var(--primary); text-shadow: 3px 3px 0 var(--sombra-3d), 6px 6px 0 var(--sombra-3d);
+}
+html.marca-frontline #sidebar .marca-nome, html.marca-frontline .mobile-header .marca-nome, html.marca-frontline .marca-nome { font-family: "Archivo Expandido", sans-serif; font-size: 22px; text-transform: lowercase; color: var(--texto); }
+#sidebar .marca-nome { margin-bottom: 40px; }
+html[class*="marca-"] .mobile-header .marca-nome { margin: 0; font-size: 22px; padding: 6px 10px 4px; }
+html.marca-base .mobile-header .marca-nome { font-size: 26px; padding: 0; text-shadow: 2px 2px 0 var(--sombra-3d); }
+
+/* Etiqueta "Unidade · Ministério" do topo */
+html.marca-beone #nomeDeptBadge { background: var(--tijolo); color: var(--texto) !important; border-color: var(--tijolo) !important; }
+html.marca-base #nomeDeptBadge { background: var(--amarelo); color: #14082e !important; border-color: var(--amarelo) !important; }
+
+/* Marca de cada unidade nos cards da sidebar ativa */
+html[class*="marca-"] #sidebar { background: var(--superficie); border-color: var(--borda); }
+html[class*="marca-"] #sidebar a:hover { color: var(--texto); background: var(--superficie-2); }
+
+/* ---------- O "F" do Frontline ---------- */
+.f-marca {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: #111; color: #f4f1e8; font: 400 20px/1 "Permanent Marker", cursive; position: relative;
+}
+.f-marca::after { content: ""; position: absolute; width: 7px; height: 3px; top: 12px; right: 8px; border-radius: 2px;
+    background: radial-gradient(circle at 1.5px 1.5px, #2546e0 1.5px, transparent 2px) 0 0 / 4px 3px repeat-x; }

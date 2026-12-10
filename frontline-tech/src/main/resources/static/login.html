@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="marca-frontline">
 <head>
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#f4f1e8">
     <link rel="icon" type="image/png" href="/img/icone-192.png">
     <link rel="apple-touch-icon" href="/img/icone-180.png">
     <meta charset="UTF-8">
@@ -10,75 +10,55 @@
     <link rel="stylesheet" href="base.css">
     <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
-    <title>Be One Tech - Login</title>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
+    <title>Frontline - Login</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="marcas.css">
 
     <style>
         body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100dvh;
-            background-color: #050505;
-            margin: 0;
-            padding: 20px;
+            display: grid; place-items: center; min-height: 100dvh; margin: 0; padding: 20px;
             overflow: auto; /* style.css trava a rolagem; aqui o teclado do celular precisa rolar */
             animation: none !important;
         }
         .login-box {
-            background: #111;
-            padding: 40px;
-            border-radius: 15px;
-            border: 1px solid #333;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            animation: contentFadeIn 0.5s ease-out forwards;
+            position: relative; width: 100%; max-width: 400px; padding: 28px 28px 32px;
+            background: var(--superficie); border: 2px solid var(--borda); border-radius: 14px;
         }
-        .login-box h1 { font-size: 32px; margin-bottom: 10px; color: white; }
-        .login-box p { color: var(--text-dim); margin-bottom: 30px; font-size: 14px; }
-
+        .cabeca { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+        .cabeca strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+        .login-box h1 { font-size: clamp(40px, 12vw, 52px); line-height: .95; margin: 0 0 14px; }
+        .login-box h1 .bloco { display: inline-block; background: var(--primary); color: #fff; padding: 2px 8px 0; margin-top: 4px; }
+        .selo {
+            position: absolute; top: 74px; right: 22px; width: 82px; height: 82px; border: 2px solid var(--vermelho); border-radius: 50%;
+            display: grid; place-items: center; text-align: center; transform: rotate(12deg);
+            color: #c4281d; border-color: #c4281d; font: 900 9px/1.15 "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .04em;
+        }
+        .login-box p.sub { color: var(--texto-suave); margin: 0 0 26px; font-size: 15px; max-width: 30ch; }
+        .login-label { display: block; font-size: 14px; font-weight: 800; color: var(--texto); margin-bottom: 6px; }
         .login-input {
-            width: 100%;
-            padding: 15px;
-            background: #1a1a1a;
-            border: 1px solid #333;
-            color: white;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            outline: none;
-            font-family: 'Urbanist', sans-serif;
-            font-size: 15px;
-            transition: 0.3s;
-            box-sizing: border-box; /* Garante que o input não vase a caixa */
+            width: 100%; padding: 14px; margin-bottom: 16px; box-sizing: border-box;
+            background: #fff; border: 2px solid var(--borda); border-radius: 8px; color: var(--texto);
+            font: 500 16px "Urbanist", sans-serif; outline: none;
         }
-        .login-input:focus { border-color: var(--primary); }
-        .login-label { display: block; text-align: left; font-size: 14px; font-weight: 700; color: #d1d5db; margin-bottom: 6px; }
-
+        .login-input::placeholder { color: #6b665c; }
+        .login-input:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
         .btn-login {
-            width: 100%;
-            padding: 15px;
-            background: var(--primary);
-            color: #000;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
-            font-family: 'Urbanist', sans-serif;
-            margin-top: 10px;
+            width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 8px; cursor: pointer;
+            background: var(--texto); color: var(--fundo); font: 900 15px "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em;
+            transition: background-color .2s ease-out;
         }
-        .btn-login:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-login:hover { background: var(--primary); color: #fff; }
+        .btn-login:disabled { opacity: .7; }
+        #msgErro { color: #b3261e; font-weight: 700; font-size: 14px; margin: 14px 0 0; }
     </style>
 </head>
 <body>
 
 <div class="login-box">
-    <h1>Be One <span class="highlight">Tech</span></h1>
-    <p>Acesso restrito à liderança e equipe.</p>
+    <div class="cabeca"><span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong></div>
+    <div class="selo" aria-hidden="true">Juventude<br>Frontline</div>
+    <h1>Entra<br><span class="bloco">aí</span></h1>
+    <p class="sub">Escalas e equipes da Be One e da Base, num lugar só.</p>
 
     <form onsubmit="event.preventDefault(); fazerLogin();" novalidate>
         <label for="usuario" class="login-label">Usuário</label>
@@ -89,7 +69,7 @@
         <button type="submit" class="btn-login">Entrar no Sistema</button>
     </form>
 
-    <p id="msgErro" role="alert" style="color: #f87171; font-size: 14px; margin-top: 15px; display: none;">Credenciais inválidas!</p>
+    <p id="msgErro" role="alert" style="display: none;">Credenciais inválidas!</p>
 </div>
 
 <script>

@@ -8,10 +8,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
-    <title>Be One Tech - Escala</title>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>Frontline - Escala</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
@@ -24,7 +24,7 @@
             font-family: 'Urbanist', sans-serif; 
             margin: 0; 
             padding: 20px; 
-            color: #111; 
+            color: var(--superficie); 
             display: flex; 
             justify-content: center; 
         }
@@ -58,7 +58,7 @@
 
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
         th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-        th { background: #f8f9fa; color: #333; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+        th { background: #f8f9fa; color: var(--borda); font-weight: bold; text-transform: uppercase; font-size: 12px; }
         
         .badge { 
             background: rgba(0, 0, 0, 0.05); 
@@ -151,7 +151,7 @@
             // Configuração do Ministério (Cor Mágica)
             const dept = chaveNormalizada(escala.departamento || 'LOUVOR');
             const config = configDe(dept);
-            document.documentElement.style.setProperty('--primary', config.cor);
+            document.documentElement.classList.add(config.marca);
 
             document.getElementById('tituloEscala').innerHTML = `<i class="fas ${config.icone}"></i> ${escala.titulo || 'Escala Sem Título'}`;
             document.getElementById('dataEscala').innerText = escala.data ? escala.data.split('-').reverse().join('/') : 'Data Indefinida';

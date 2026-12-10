@@ -1,6 +1,6 @@
 // Service worker do app instalado: páginas e arquivos vêm da rede e, sem internet, da última cópia salva.
 // A API (/api) nunca é guardada: dados de membros ficam só no servidor.
-const CACHE = 'beone-v2';
+const CACHE = 'frontline-v3';
 const ACORDANDO = '/acordando.html';
 const ESPERA_MS = 6000; // depois disso, uma página que não chegou é sinal de servidor dormindo
 

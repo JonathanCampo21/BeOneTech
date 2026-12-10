@@ -9,22 +9,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
     <script src="ui.js" defer></script>
-    <title>Be One Tech - Ranking de Sugestões</title>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
+    <title>Frontline - Ranking de Sugestões</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="auth.js"></script>
 
     <style>
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
-        .card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); overflow-x: auto; border-color: color-mix(in srgb, var(--primary) 40%, #333); }
+        .card { background: var(--superficie); border: 1px solid var(--borda); padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); overflow-x: auto; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda)); }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 500px; }
-        th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #222; }
+        th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid var(--borda); }
         th { color: var(--text-dim); font-size: 13px; text-transform: uppercase; }
 
-        .btn-acao { background: transparent; border: 1px solid #333; color: white; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .btn-acao:hover { background: #1a1a1a; border-color: var(--primary); color: var(--primary); }
+        .btn-acao { background: transparent; border: 1px solid var(--borda); color: white; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .btn-acao:hover { background: var(--superficie-2); border-color: var(--primary); color: var(--primary); }
 
         .btn-zerar { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
         .btn-zerar:hover { background: #dc2626; color: white; }
@@ -32,8 +32,8 @@
         .admin-only, .boss-only { display: none !important; }
 
         /* ESTILO DO USUÁRIO NA SIDEBAR (CLICÁVEL) */
-        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid #222; margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
-        .sidebar-user:hover { background: #1a1a1a; border-color: var(--primary); }
+        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
+        .sidebar-user:hover { background: var(--superficie-2); border-color: var(--primary); }
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
@@ -46,11 +46,11 @@
 
 <header class="mobile-header">
     <button class="hamburger-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
-    <h2>Be One <span class="highlight">Tech</span></h2>
+    <h2 class="marca-nome">Frontline</h2>
 </header>
 
 <aside class="sidebar" id="sidebar">
-    <h2>Be One <span class="highlight">Tech</span></h2>
+    <h2 class="marca-nome">Frontline</h2>
     
     <div class="sidebar-user" id="sidebarUserBox" onclick="window.location.href='perfil.html'" title="Acessar Meu Perfil">
         <img src="https://ui-avatars.com/api/?name=User&background=222&color=fff" id="sidebarAvatar" alt="Avatar">

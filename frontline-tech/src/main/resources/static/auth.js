@@ -72,6 +72,9 @@ document.addEventListener("DOMContentLoaded", () => {
 // ====================================================================
 // ---> LÓGICA CAMALEÃO: MULTI-DEPARTAMENTOS E BLINDAGEM DE CORES <---
 // ====================================================================
+// Marca da unidade no <html> já no carregamento (sem piscar o visual de outra marca)
+document.documentElement.classList.add(configDe(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR').marca);
+
 document.addEventListener("DOMContentLoaded", () => {
     // Catálogo e regras vêm de /unidades.js (configDe, cardsDoPortal...)
     const cfg = configDe(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
@@ -85,8 +88,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     localStorage.setItem('departamentoAtual', cfg.chave);
+    document.querySelectorAll('.marca-nome').forEach(el => { el.textContent = cfg.unidadeNome || 'Frontline'; });
     localStorage.setItem('corAtual', cfg.cor);
-    document.documentElement.style.setProperty('--primary', cfg.cor);
 
     if (badgeDept) {
         badgeDept.innerText = cfg.unidadeNome + ' · ' + cfg.nome;

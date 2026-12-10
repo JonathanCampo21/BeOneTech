@@ -2,9 +2,7 @@
    VARIÁVEIS DE CORES E RESET GLOBAL
    ========================================= */
 :root {
-    --bg-color: #0a0a0a;
     --primary: #10b981; 
-    --text-dim: #9ca3af;
     --sidebar-width: 260px;
     /* Curva de aceleração ultra suave para PCs */
     --transition-bezier: cubic-bezier(0.2, 1, 0.2, 1);
@@ -14,15 +12,15 @@
 
 body {
     background-color: var(--bg-color);
-    color: #f3f4f6;
+    color: var(--texto);
     font-family: 'Urbanist', sans-serif;
     overflow: hidden; 
 }
 
 /* SCROLLBAR CUSTOMIZADA */
 *::-webkit-scrollbar { width: 8px; }
-*::-webkit-scrollbar-track { background: #111; }
-*::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+*::-webkit-scrollbar-track { background: var(--superficie); }
+*::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 10px; }
 *::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
         /* DEIXA O CABEÇALHO COLADO NO TOPO E PROTEGE CONTRA O 'NOTCH' DO IPHONE */
@@ -30,7 +28,7 @@ body {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: #050505; /* Garante que o fundo não fique transparente ao rolar */
+            background: var(--fundo); /* Garante que o fundo não fique transparente ao rolar */
             padding-top: max(15px, env(safe-area-inset-top)); /* Proteção mágica pro iPhone */
         } 
 
@@ -60,8 +58,8 @@ body {
     left: 0;
     width: var(--sidebar-width);
     height: 100vh;
-    background-color: #111;
-    border-right: 1px solid #222;
+    background-color: var(--superficie);
+    border-right: 1px solid var(--borda);
     padding: 20px;
     z-index: 1000;
     display: flex;
@@ -74,7 +72,7 @@ body {
 
 #sidebar h2 { margin-bottom: 40px; text-align: center; font-size: 28px; color: white;}
 #sidebar a { color: var(--text-dim); text-decoration: none; padding: 15px; margin-bottom: 10px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 15px; transition: 0.3s; font-size: 15px; }
-#sidebar a:hover { color: white; background: #1a1a1a; }
+#sidebar a:hover { color: white; background: var(--superficie-2); }
 #sidebar a.active { background-color: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
 #sidebar .btn-sair { margin-top: auto; color: #ef4444; }
 
@@ -118,9 +116,9 @@ body {
 
 .mobile-header {
     display: none; 
-    background: #111;
+    background: var(--superficie);
     padding: 0 20px;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--borda);
     width: 100%;
     height: 70px;
     z-index: 997;

@@ -73,7 +73,7 @@ public class EscalaController {
             @RequestParam(required = false) Long id) {
         try {
             List<Escala> escalasParaImprimir;
-            String nomeArquivo = "Escalas_BeOne.pdf";
+            String nomeArquivo = "Escalas_Frontline.pdf";
 
             if (id != null) {
                 Escala escala = escalaRepository.findById(id).orElse(null);
