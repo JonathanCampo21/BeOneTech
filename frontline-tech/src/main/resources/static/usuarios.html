@@ -304,17 +304,24 @@
             alert("Acesso configurado com sucesso!"); 
             document.getElementById('selectMembro').value = '';
             document.getElementById('novaSenha').value = '';
+            marcarFrontline(null);
             document.getElementById('tituloForm').innerHTML = '<i class="fas fa-user-plus highlight"></i> Criar Novo Acesso';
             carregarDados(); 
         }
     }
 
+    // As caixas sempre mostram a liderança do Frontline de quem está selecionado (nada sobra da edição anterior)
+    function marcarFrontline(membro) {
+        const meus = membro ? lideranca(membro) : [];
+        document.querySelectorAll('#listaFrontline input').forEach(i => { i.checked = meus.includes(i.value); });
+    }
+    document.getElementById('selectMembro').addEventListener('change', e => marcarFrontline(membrosDB.find(m => m.id == e.target.value)));
+
     function prepararEdicao(id) {
         const u = membrosDB.find(m => m.id == id);
         document.getElementById('selectMembro').value = u.id;
         document.getElementById('novoCargo').value = u.cargo;
-        const meus = lideranca(u);
-        document.querySelectorAll('#listaFrontline input').forEach(i => { i.checked = meus.includes(i.value); });
+        marcarFrontline(u);
         mostrarFrontline();
         document.getElementById('novaSenha').value = '';
         document.getElementById('novaSenha').placeholder = u.temAcesso ? 'Nova senha (em branco mantém a atual)' : 'Senha inicial';

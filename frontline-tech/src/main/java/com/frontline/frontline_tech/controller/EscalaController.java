@@ -36,7 +36,14 @@ public class EscalaController {
 
     @PostMapping
     public Escala criarEscala(@RequestBody Escala novaEscala) {
+        novaEscala.setDepartamento(chaveDaEscala(novaEscala.getDepartamento()));
         return escalaRepository.save(novaEscala);
+    }
+
+    // Aba aberta antes da troca para Frontline ainda manda "LOUVOR": guarda já com a unidade (vazio = Louvor, como na migração)
+    private static String chaveDaEscala(String departamento) {
+        String c = CatalogoUnidades.normalizar(departamento);
+        return c.isEmpty() ? "BEONE:LOUVOR" : c;
     }
 
     @PutMapping("/{id}")
@@ -49,7 +56,7 @@ public class EscalaController {
                     escala.setRepertorio(escalaAtualizada.getRepertorio());
                     
                     // NOVO: Atualiza o departamento se houver alteração
-                    escala.setDepartamento(escalaAtualizada.getDepartamento());
+                    escala.setDepartamento(chaveDaEscala(escalaAtualizada.getDepartamento()));
 
                     // PRESERVA AS CONFIRMAÇÕES DA EQUIPE
                     escala.setConfirmacoes(escalaAtualizada.getConfirmacoes());

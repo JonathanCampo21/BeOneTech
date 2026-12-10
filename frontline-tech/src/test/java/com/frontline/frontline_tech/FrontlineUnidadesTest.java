@@ -83,6 +83,25 @@ class FrontlineUnidadesTest {
     }
 
     @Test
+    void escalaSalvaComChaveAntigaFicaNaUnidade() {
+        EscalaRepository escalas = mock(EscalaRepository.class);
+        when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
+        EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        Escala nova = new Escala();
+        nova.setDepartamento("LOUVOR");
+        assertEquals("BEONE:LOUVOR", ec.criarEscala(nova).getDepartamento());
+
+        Escala existente = new Escala();
+        existente.setDepartamento("BEONE:LOUVOR");
+        when(escalas.findById(1L)).thenReturn(Optional.of(existente));
+        Escala editada = new Escala();
+        editada.setDepartamento("midia");
+        ec.atualizarEscala(1L, editada);
+        assertEquals("BEONE:COMUNICAÇÃO", existente.getDepartamento());
+    }
+
+    @Test
     void pdfDeLouvorDaBaseUsaTemplateDeLouvor() {
         assertEquals("template-pdf-louvor", PdfService.templatePara("BASE:LOUVOR"));
         assertEquals("template-pdf-louvor", PdfService.templatePara(null));

@@ -82,7 +82,5 @@ html[class*="marca-"] #sidebar a:hover { color: var(--texto); background: var(--
 /* ---------- O "F" do Frontline ---------- */
 .f-marca {
     display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-    background: #111; color: #f4f1e8; font: 400 20px/1 "Permanent Marker", cursive; position: relative;
+    background: #111; color: #f4f1e8; font: 900 17px/1 "Archivo Expandido", sans-serif; padding-left: 1px;
 }
-.f-marca::after { content: ""; position: absolute; width: 7px; height: 3px; top: 12px; right: 8px; border-radius: 2px;
-    background: radial-gradient(circle at 1.5px 1.5px, #2546e0 1.5px, transparent 2px) 0 0 / 4px 3px repeat-x; }
