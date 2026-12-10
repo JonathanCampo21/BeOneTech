@@ -71,28 +71,28 @@
         .detalhe-box p { font-size: 14px; line-height: 1.6; color: #ddd; margin: 0; }
 
         .btn-close-genie { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.3s;}
-        .btn-close-genie:hover { background: #ef4444; }
+        .btn-close-genie:hover { background: var(--perigo); }
 
         .rsvp-area { background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; text-align: center; }
         .rsvp-status { font-size: 12px; text-transform: uppercase; font-weight: bold; margin-bottom: 15px; color: var(--text-dim); }
         .rsvp-buttons { display: flex; gap: 10px; justify-content: center; }
         .btn-rsvp { padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; transition: 0.2s; font-family: 'Urbanist', sans-serif;}
-        .btn-rsvp.yes { background: #10b981; color: #000; }
+        .btn-rsvp.yes { background: var(--sucesso); color: #000; }
         .btn-rsvp.yes:hover { background: #059669; transform: translateY(-2px);}
-        .btn-rsvp.no { background: transparent; border: 1px solid #ef4444; color: #ef4444; }
-        .btn-rsvp.no:hover { background: #dc2626; color: #fff; transform: translateY(-2px);}
+        .btn-rsvp.no { background: transparent; border: 1px solid var(--perigo); color: var(--perigo); }
+        .btn-rsvp.no:hover { background: var(--perigo-forte); color: #fff; transform: translateY(-2px);}
 
-        .area-chamada { background: var(--superficie); border: 1px dashed #444; border-radius: 12px; padding: 20px; margin-top: 20px; }
-        .area-chamada h4 { margin: 0 0 15px 0; color: #a2ff00; font-size: 14px; text-transform: uppercase; display: flex; align-items: center; gap: 8px;}
+        .area-chamada { background: var(--superficie); border: 1px dashed var(--borda); border-radius: 12px; padding: 20px; margin-top: 20px; }
+        .area-chamada h4 { margin: 0 0 15px 0; color: var(--primary); font-size: 14px; text-transform: uppercase; display: flex; align-items: center; gap: 8px;}
         .chamada-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borda); }
         .chamada-row:last-child { border-bottom: none; }
         .chamada-nome { color: #fff; font-size: 14px; font-weight: bold; }
         .chamada-toggles { display: flex; background: #000; border-radius: 6px; overflow: hidden; border: 1px solid var(--borda); }
-        .btn-tog { background: transparent; border: none; color: #888; padding: 6px 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
-        .btn-tog.active-pres { background: #10b981; color: #000; }
-        .btn-tog.active-falta { background: #ef4444; color: #fff; }
-        .btn-salvar-chamada { width: 100%; background: transparent; border: 1px solid #a2ff00; color: #a2ff00; padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 15px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist'; }
-        .btn-salvar-chamada:hover { background: #a2ff00; color: #000; }
+        .btn-tog { background: transparent; border: none; color: var(--texto-suave); padding: 6px 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
+        .btn-tog.active-pres { background: var(--sucesso); color: #000; }
+        .btn-tog.active-falta { background: var(--perigo); color: #fff; }
+        .btn-salvar-chamada { width: 100%; background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 15px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist'; }
+        .btn-salvar-chamada:hover { background: var(--primary); color: #000; }
 
         .escala-musica-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 8px; margin-bottom: 8px; transition: 0.2s; }
         .escala-musica-item.clickable { cursor: pointer; }
@@ -110,7 +110,7 @@
         .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-link { background: var(--borda); color: white; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid var(--borda); display: block;}
         .btn-link:hover { background: var(--primary); color: black; border-color: var(--primary); transform: translateY(-3px); }
-        .btn-youtube:hover { background: #dc2626; color: white; border-color: #dc2626; }
+        .btn-youtube:hover { background: var(--perigo-forte); color: white; border-color: var(--perigo-forte); }
         .btn-link.disabled { opacity: 0.3; pointer-events: none; }
 
         .admin-only, .boss-only { display: none !important; }
@@ -148,7 +148,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: #a2ff00;"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -175,12 +175,12 @@
             </div>
             
             <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='escalas.html'">
-                <div class="stat-icon"><i class="fas fa-calendar-check" style="color: #3b82f6; background: rgba(59, 130, 246, 0.1);"></i></div>
+                <div class="stat-icon"><i class="fas fa-calendar-check" style="color: var(--acao); background: color-mix(in srgb, var(--acao) 10%, transparent);"></i></div>
                 <div class="stat-info"><h3 id="countEscalas">0</h3><p>Escalas no Mês</p></div>
             </div>
             
             <div class="stat-card" style="cursor: pointer;" onclick="abrirModalFaltas()">
-                <div class="stat-icon"><i class="fas fa-user-clock" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);"></i></div>
+                <div class="stat-icon"><i class="fas fa-user-clock" style="color: var(--aviso); background: color-mix(in srgb, var(--aviso) 10%, transparent);"></i></div>
                 <div class="stat-info"><h3 id="countFaltas">0</h3><p>Ausências (Mês)</p></div>
             </div>
         </div>
@@ -196,7 +196,7 @@
     </div>
 
     <div id="areaMembro" style="display: none; margin-top: 20px;">
-        <div style="background: color-mix(in srgb, var(--primary) 5%, transparent); border: 1px solid #333; padding: 25px; border-radius: 12px;">
+        <div style="background: color-mix(in srgb, var(--primary) 5%, transparent); border: 1px solid var(--borda); padding: 25px; border-radius: 12px;">
             <h3 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Primeiros Passos</h3>
             <ul style="list-style: none; color: var(--text-dim); line-height: 1.8;">
                 <li><i class="fas fa-check-circle highlight" style="margin-right: 10px;"></i> Consulte a aba <strong>Escalas</strong> para confirmar quando você foi escalado.</li>
@@ -208,15 +208,15 @@
 </main>
 
 <div class="genie-overlay" id="faltasOverlay" onclick="if(event.target === this) fecharModalFaltas()"></div>
-<div class="genie-modal" id="faltasModal" style="border: 1px solid #f59e0b;">
+<div class="genie-modal" id="faltasModal" style="border: 1px solid var(--aviso);">
     <button class="btn-close-genie" onclick="fecharModalFaltas()"><i class="fas fa-times"></i></button>
-    <div class="genie-header" style="border-bottom-color: #f59e0b;">
-        <h2 class="genie-title" style="color: #f59e0b;"><i class="fas fa-user-clock"></i> Relatório de Ausências</h2>
-        <div class="genie-subtitle" style="color: #f59e0b;">Neste Mês Atual</div>
+    <div class="genie-header" style="border-bottom-color: var(--aviso);">
+        <h2 class="genie-title" style="color: var(--aviso);"><i class="fas fa-user-clock"></i> Relatório de Ausências</h2>
+        <div class="genie-subtitle" style="color: var(--aviso);">Neste Mês Atual</div>
     </div>
     <div class="genie-content" style="padding-top: 20px;">
         <div class="detalhe-box" style="grid-column: 1 / -1;">
-            <h5 style="color: #f59e0b; border-bottom-color: #333;"><i class="fas fa-calendar-times"></i> Membros Indisponíveis</h5>
+            <h5 style="color: var(--aviso); border-bottom-color: #333;"><i class="fas fa-calendar-times"></i> Membros Indisponíveis</h5>
             <div id="listaFaltasMes" style="margin-top: 15px; max-height: 350px; overflow-y: auto; padding-right: 5px;">
                 <p style="color: gray; text-align: center; font-style: italic;">Carregando dados...</p>
             </div>
@@ -247,7 +247,7 @@
         </div>
 
         <div class="rsvp-area" id="rsvpAreaContainer">
-            <div class="rsvp-status" id="statusPresenca">Seu status: <span style="color: #f59e0b;">PENDENTE</span></div>
+            <div class="rsvp-status" id="statusPresenca">Seu status: <span style="color: var(--aviso);">PENDENTE</span></div>
             <div class="rsvp-buttons" id="rsvpBotoes">
                 <button class="btn-rsvp yes" onclick="responderEscala('CONFIRMADO')"><i class="fas fa-check"></i> Estarei Presente!</button>
                 <button class="btn-rsvp no" onclick="responderEscala('RECUSADO')"><i class="fas fa-times"></i> Não poderei ir</button>
@@ -515,7 +515,7 @@
     function renderizarEscalasEmPilha(escalas) {
         const container = document.getElementById('listaMinhasEscalas');
         if (escalas.length === 0) {
-            container.innerHTML = `<div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; text-align: center; border: 1px dashed #333;">
+            container.innerHTML = `<div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; text-align: center; border: 1px dashed var(--borda);">
                 <i class="fas fa-mug-hot" style="font-size: 30px; color: var(--text-dim); margin-bottom: 15px;"></i>
                 <p style="color: var(--text-dim);">Você não tem compromissos agendados na visão atual.<br>Aproveite o descanso!</p></div>`;
             return;
@@ -536,7 +536,7 @@
             
             const isReuniao = (e.titulo || '').includes('[LIDERANÇA]');
             const tituloLimpo = (e.titulo || 'Sem Título').replace('[LIDERANÇA]', '').trim();
-            const iconeSecreto = isReuniao ? '<i class="fas fa-user-tie" style="color: #f59e0b;" title="Reunião Exclusiva"></i>' : '';
+            const iconeSecreto = isReuniao ? '<i class="fas fa-user-tie" style="color: var(--aviso);" title="Reunião Exclusiva"></i>' : '';
 
             return `
             <div class="escala-mini-card" style="--stack-color: ${cor};" onclick="abrirEscalaModal(${e.id}, event)">
@@ -585,12 +585,12 @@
             faltasDoMesGlobais.forEach(f => {
                 const d = f.data ? f.data.split('-').reverse().join('/') : '--/--/----';
                 html += `
-                <div style="background: #1a1a1a; border: 1px solid #333; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <strong style="color: #fff; font-size: 14px;">${f.nomeMembro}</strong>
-                        <div style="color: #f59e0b; font-size: 12px; margin-top: 4px; font-weight: bold; text-transform: uppercase;">${f.motivo || 'Indisponível'}</div>
+                        <div style="color: var(--aviso); font-size: 12px; margin-top: 4px; font-weight: bold; text-transform: uppercase;">${f.motivo || 'Indisponível'}</div>
                     </div>
-                    <div style="background: #222; color: #ccc; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid #444;">
+                    <div style="background: var(--superficie-2); color: #ccc; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid var(--borda);">
                         <i class="fas fa-calendar-day"></i> ${d}
                     </div>
                 </div>`;
@@ -619,7 +619,7 @@
 
         const isReuniao = (escalaAtualAberta.titulo || '').includes('[LIDERANÇA]');
         let tituloLimpo = (escalaAtualAberta.titulo || 'Sem Título').replace('[LIDERANÇA]', '').trim();
-        if(isReuniao) tituloLimpo = '<i class="fas fa-user-tie" style="color:#f59e0b;"></i> ' + tituloLimpo;
+        if(isReuniao) tituloLimpo = '<i class="fas fa-user-tie" style="color:var(--aviso);"></i> ' + tituloLimpo;
 
         document.getElementById('modalEscalaTitulo').innerHTML = tituloLimpo;
         document.getElementById('modalEscalaData').innerText = escalaAtualAberta.data ? escalaAtualAberta.data.split('-').reverse().join('/') : 'Sem Data';
@@ -681,12 +681,12 @@
             if (lideresDoDepto.length > 0) {
                 lideresDoDepto.forEach(lider => {
                     let status = confJSON[lider.nome] || 'PENDENTE';
-                    let cor = status === 'CONFIRMADO' ? '#10b981' : (status === 'RECUSADO' ? '#ef4444' : '#f59e0b');
+                    let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
                     let badge = status === 'CONFIRMADO' ? 'Confirmado' : (status === 'RECUSADO' ? 'Ausente' : 'Pendente');
                     
-                    htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed #333; padding-bottom:5px; display: flex; justify-content: space-between; align-items: center;">
+                    htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed var(--borda); padding-bottom:5px; display: flex; justify-content: space-between; align-items: center;">
                         <span style="color: #fff;"><i class="fas fa-circle" style="color: ${cor}; font-size: 11px; margin-right: 8px;"></i> ${lider.nome}</span>
-                        <span style="color: var(--text-dim); font-size: 11px; text-transform: uppercase; border: 1px solid #333; padding: 2px 6px; border-radius: 4px;">${badge}</span>
+                        <span style="color: var(--text-dim); font-size: 11px; text-transform: uppercase; border: 1px solid var(--borda); padding: 2px 6px; border-radius: 4px;">${badge}</span>
                     </div>`;
                     nomesParaChamada.push(lider.nome);
                 });
@@ -697,7 +697,7 @@
             const equipeFormatada = agruparEquipe(escalaAtualAberta.equipe);
             if (equipeFormatada.length > 0) {
                 equipeFormatada.forEach(obj => {
-                    htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed #333; padding-bottom:5px;">
+                    htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed var(--borda); padding-bottom:5px;">
                         <span style="color:#fff; font-weight:bold;">${obj.nome}</span>
                         ${obj.funcao ? `<span style="color:var(--text-dim);font-size: 11px; text-transform:uppercase; float:right;">${obj.funcao}</span>` : ''}
                     </div>`;
@@ -720,7 +720,7 @@
         if (meuNomeNaLista) {
             document.getElementById('rsvpAreaContainer').style.display = 'block';
             let status = confJSON[user.nome] || 'PENDENTE';
-            let cor = status === 'CONFIRMADO' ? '#10b981' : (status === 'RECUSADO' ? '#ef4444' : '#f59e0b');
+            let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
             let txtVis = status === 'RECUSADO' ? 'NÃO VOU' : status;
 
             document.getElementById('statusPresenca').innerHTML = `Seu status: <span style="color: ${cor};">${txtVis}</span>`;

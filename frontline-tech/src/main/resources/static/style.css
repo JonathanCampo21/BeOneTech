@@ -2,7 +2,7 @@
    VARIÁVEIS DE CORES E RESET GLOBAL
    ========================================= */
 :root {
-    --primary: #10b981; 
+    --primary: var(--sucesso); 
     --sidebar-width: 260px;
     /* Curva de aceleração ultra suave para PCs */
     --transition-bezier: cubic-bezier(0.2, 1, 0.2, 1);
@@ -74,7 +74,7 @@ body {
 #sidebar a { color: var(--text-dim); text-decoration: none; padding: 15px; margin-bottom: 10px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 15px; transition: 0.3s; font-size: 15px; }
 #sidebar a:hover { color: white; background: var(--superficie-2); }
 #sidebar a.active { background-color: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
-#sidebar .btn-sair { margin-top: auto; color: #ef4444; }
+#sidebar .btn-sair { margin-top: auto; color: var(--perigo); }
 
 /* =========================================
    CONTEÚDO PRINCIPAL (LAYOUT FIXO + TRANSFORM)

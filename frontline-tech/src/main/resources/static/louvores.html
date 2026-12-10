@@ -51,10 +51,10 @@
         .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-link { background: var(--borda); color: white; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid var(--borda); display: block;}
         .btn-link:hover { background: var(--primary); color: black; border-color: var(--primary); transform: translateY(-3px); }
-        .btn-youtube:hover { background: #dc2626; color: white; border-color: #dc2626; }
+        .btn-youtube:hover { background: var(--perigo-forte); color: white; border-color: var(--perigo-forte); }
         .btn-link.disabled { opacity: 0.3; pointer-events: none; }
         .btn-close-genie { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; backdrop-filter: blur(5px); transition: 0.3s;}
-        .btn-close-genie:hover { background: #ef4444; }
+        .btn-close-genie:hover { background: var(--perigo); }
 
         .form-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); opacity: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 30px; width: 90%; max-width: 600px; z-index: 1002; pointer-events: none; transition: 0.3s; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
         .form-modal.active { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: all; }
@@ -110,7 +110,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: #a2ff00;"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -210,7 +210,7 @@
 
     <div style="display: flex; gap: 10px; margin-top: 20px;">
         <button class="btn btn-primary" style="flex: 1;" onclick="salvarLouvor()"><i class="fas fa-save"></i> Salvar Louvor</button>
-        <button class="btn btn-outline" style="flex: 1; color: #ef4444; border-color: #ef4444; display: none;" id="btnExcluir" onclick="excluirLouvor()"><i class="fas fa-trash"></i> Excluir</button>
+        <button class="btn btn-outline" style="flex: 1; color: var(--perigo); border-color: var(--perigo); display: none;" id="btnExcluir" onclick="excluirLouvor()"><i class="fas fa-trash"></i> Excluir</button>
     </div>
 </div>
 

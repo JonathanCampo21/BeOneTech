@@ -26,8 +26,8 @@
         .btn-acao { background: transparent; border: 1px solid var(--borda); color: white; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
         .btn-acao:hover { background: var(--superficie-2); border-color: var(--primary); color: var(--primary); }
 
-        .btn-zerar { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .btn-zerar:hover { background: #dc2626; color: white; }
+        .btn-zerar { background: color-mix(in srgb, var(--perigo) 10%, transparent); border: 1px solid var(--perigo); color: var(--perigo); padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .btn-zerar:hover { background: var(--perigo-forte); color: white; }
 
         .admin-only, .boss-only { display: none !important; }
 
@@ -65,7 +65,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: #a2ff00;"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -197,7 +197,7 @@
                         <td><strong>${m.titulo}</strong></td>
                         <td><span style="background: color-mix(in srgb, var(--primary) 10%, transparent); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: bold;">${m.quantidadeSugestoes || 0} votos</span></td>
                         <td style="text-align: right;" class="boss-only">
-                            <button onclick="excluirSugestao(${m.id})" style="background:none; border:1px solid #ef4444; color:#ef4444; padding:5px 10px; border-radius:5px; cursor:pointer; transition: 0.2s;"><i class="fas fa-trash"></i></button>
+                            <button onclick="excluirSugestao(${m.id})" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:5px 10px; border-radius:5px; cursor:pointer; transition: 0.2s;"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
                 `).join('');

@@ -26,7 +26,7 @@
         .day-cell { background: var(--superficie-2); padding: 20px 5px; border-radius: 8px; cursor: pointer; border: 1px solid var(--borda); text-align: center; position: relative; font-weight: bold; transition: 0.2s; }
         .day-cell:hover { background: var(--borda); border-color: var(--primary); }
         .day-cell.empty { background: transparent; border: none; cursor: default; }
-        .day-cell.minha-falta { background: rgba(245, 158, 11, 0.2) !important; color: #f59e0b !important; border-color: #f59e0b; }
+        .day-cell.minha-falta { background: color-mix(in srgb, var(--aviso) 20%, transparent) !important; color: var(--aviso) !important; border-color: var(--aviso); }
         
         .switch-container { display: flex; align-items: center; gap: 10px; background: var(--superficie-2); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--borda); cursor: pointer; transition: 0.3s; }
         .switch-container.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
@@ -41,7 +41,7 @@
         .item-row { padding: 12px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
         .item-row:hover { background: var(--superficie-2); }
         .sub-options { display: none; padding: 10px; background: var(--superficie); border-top: 1px dashed var(--borda); }
-        .role-btn { display: inline-block; padding: 5px 10px; margin: 3px; border-radius: 4px; border: 1px solid var(--borda); font-size: 12px; cursor: pointer; color: #aaa; transition: 0.2s; }
+        .role-btn { display: inline-block; padding: 5px 10px; margin: 3px; border-radius: 4px; border: 1px solid var(--borda); font-size: 12px; cursor: pointer; color: var(--texto-suave); transition: 0.2s; }
         .role-btn:hover { border-color: var(--primary); color: white; }
         .role-btn.active { background: var(--primary); color: black; border-color: var(--primary); font-weight: bold; }
         
@@ -78,7 +78,7 @@
         .detalhe-box p { font-size: 14px; line-height: 1.6; color: #ddd; margin: 0; }
         
         .btn-close-genie { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.3s;}
-        .btn-close-genie:hover { background: #ef4444; }
+        .btn-close-genie:hover { background: var(--perigo); }
         
         .louvor-header-img { width: 100%; height: 250px; object-fit: cover; border-radius: 20px 20px 0 0; border-bottom: 2px solid var(--primary); }
         .louvor-info-box { display: flex; gap: 20px; margin-bottom: 30px; }
@@ -88,7 +88,7 @@
         .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-link { background: var(--borda); color: white; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid var(--borda); display: block;}
         .btn-link:hover { background: var(--primary); color: black; border-color: var(--primary); transform: translateY(-3px); }
-        .btn-youtube:hover { background: #dc2626; color: white; border-color: #dc2626; }
+        .btn-youtube:hover { background: var(--perigo-forte); color: white; border-color: var(--perigo-forte); }
         .btn-link.disabled { opacity: 0.3; pointer-events: none; }
         
         .admin-only, .boss-only { display: none !important; }
@@ -109,10 +109,10 @@
             font-weight: bold; cursor: pointer; font-family: 'Urbanist', sans-serif; 
             transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; 
         }
-        .btn-trocar { color: #3b82f6; border: 1px dashed #3b82f6; margin-top: 20px; margin-bottom: 10px; }
+        .btn-trocar { color: var(--acao); border: 1px dashed var(--acao); margin-top: 20px; margin-bottom: 10px; }
         .btn-trocar:hover { background: #2563eb; color: white; }
-        .btn-sair-conta { color: #ef4444; border: 1px dashed #ef4444; }
-        .btn-sair-conta:hover { background: #dc2626; color: white; }
+        .btn-sair-conta { color: var(--perigo); border: 1px dashed var(--perigo); }
+        .btn-sair-conta:hover { background: var(--perigo-forte); color: white; }
     </style>
 </head>
 <body>
@@ -140,7 +140,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: #a2ff00;"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -162,7 +162,7 @@
             </div>
 
             <button onclick="baixarPdfMensal()" class="btn btn-outline boss-only">
-                <i class="fas fa-file-pdf" style="color: #ef4444;"></i> Imprimir Escala Mensal
+                <i class="fas fa-file-pdf" style="color: var(--perigo);"></i> Imprimir Escala Mensal
             </button>
         </div>
     </div>
@@ -180,19 +180,19 @@
 
         <div class="calendar-grid" id="diasCalendario"></div>
         <p style="font-size: 12px; color: var(--text-dim); margin-top: 15px; text-align: center;">
-            <i class="fas fa-circle" style="color: #f59e0b;"></i> Meus Dias de Ausência
+            <i class="fas fa-circle" style="color: var(--aviso);"></i> Meus Dias de Ausência
         </p>
     </div>
 
-    <div class="card boss-only" id="cardNovaEscala" style="display: none; border-color: color-mix(in srgb, var(--primary) 40%, #333);">
+    <div class="card boss-only" id="cardNovaEscala" style="display: none; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda));">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <h3 id="tituloForm"><i class="fas fa-plus-circle" style="color: var(--primary);"></i> Prancheta de Escala</h3>
-            <button onclick="fecharPrancheta()" style="background: none; border: none; color: #ef4444; font-size: 20px; cursor: pointer;" title="Fechar Prancheta"><i class="fas fa-times"></i></button>
+            <button onclick="fecharPrancheta()" style="background: none; border: none; color: var(--perigo); font-size: 20px; cursor: pointer;" title="Fechar Prancheta"><i class="fas fa-times"></i></button>
         </div>
 
         <div style="display:grid; grid-template-columns: 2fr 1fr; gap:15px;">
-            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:#1a1a1a; border:1px solid #333; color:white; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
-            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:#1a1a1a; border:1px solid #333; color:white; color-scheme:dark; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
+            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
+            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; color-scheme:dark; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
         </div>
 
         <div class="builder-grid" id="gridConstrutor">
@@ -216,7 +216,7 @@
         </div>
     </div>
 
-    <h3 style="margin-bottom:15px; border-bottom: 1px solid #333; padding-bottom: 10px;">Escalas Oficiais do Mês</h3>
+    <h3 style="margin-bottom:15px; border-bottom: 1px solid var(--borda); padding-bottom: 10px;">Escalas Oficiais do Mês</h3>
     <div id="containerEscalas"></div>
 </main>
 
@@ -229,12 +229,12 @@
     </div>
     <div class="genie-content" id="modalGridConteudo">
         <div class="detalhe-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 5px; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--borda); padding-bottom: 5px; margin-bottom: 10px;">
                 <h5 style="margin: 0; border: none; padding: 0;"><i class="fas fa-users"></i> Status da Equipe</h5>
                 <div style="font-size: 12px; color: gray;">
-                    <i class="fas fa-circle" style="color: #10b981;"></i> Conf <span style="margin:0 5px;">|</span>
-                    <i class="fas fa-circle" style="color: #f59e0b;"></i> Pend <span style="margin:0 5px;">|</span>
-                    <i class="fas fa-circle" style="color: #ef4444;"></i> Rec
+                    <i class="fas fa-circle" style="color: var(--sucesso);"></i> Conf <span style="margin:0 5px;">|</span>
+                    <i class="fas fa-circle" style="color: var(--aviso);"></i> Pend <span style="margin:0 5px;">|</span>
+                    <i class="fas fa-circle" style="color: var(--perigo);"></i> Rec
                 </div>
             </div>
             <div id="modalEscalaEquipeStatus" style="font-size: 15px; line-height: 1.8;">Carregando...</div>
@@ -262,7 +262,7 @@
             <a href="#" target="_blank" class="btn-link" id="btnCifra"><i class="fas fa-guitar"></i> Cifra</a>
             <a href="#" target="_blank" class="btn-link" id="btnLetra"><i class="fas fa-align-left"></i> Letra</a>
             <a href="#" target="_blank" class="btn-link" id="btnVs"><i class="fas fa-headphones"></i> Multitrack/VS</a>
-            <a href="#" target="_blank" class="btn-link btn-youtube" id="btnYoutube" onmouseover="this.style.background='#ef4444'; this.style.borderColor='#ef4444';" onmouseout="this.style.background='#222'; this.style.borderColor='#333';"><i class="fab fa-youtube"></i> YouTube</a>
+            <a href="#" target="_blank" class="btn-link btn-youtube" id="btnYoutube" onmouseover="this.style.background='var(--perigo)'; this.style.borderColor='var(--perigo)';" onmouseout="this.style.background='#222'; this.style.borderColor='#333';"><i class="fab fa-youtube"></i> YouTube</a>
         </div>
     </div>
 </div>
@@ -470,7 +470,7 @@
 
             const ausente = faltasDB.some(f => f.data === dataFiltro && (f.nomeMembro||'').trim().toLowerCase() === (d.nome||'').trim().toLowerCase());
             const estiloBlock = ausente ? 'opacity: 0.4; pointer-events: none;' : '';
-            const tagAusente = ausente ? '<span style="color:#ef4444; font-size: 11px; font-weight:bold; display:block; margin-top:2px;">INDISPONÍVEL</span>' : '';
+            const tagAusente = ausente ? '<span style="color:var(--perigo); font-size: 11px; font-weight:bold; display:block; margin-top:2px;">INDISPONÍVEL</span>' : '';
 
             return `
             <div class="item-wrapper" style="${estiloBlock}">
@@ -548,7 +548,7 @@
                 } else { btn.classList.remove('active'); }
             });
         }, 50);
-        document.getElementById('tituloForm').innerHTML = '<i class="fas fa-edit" style="color: #3b82f6;"></i> Editando Escala';
+        document.getElementById('tituloForm').innerHTML = '<i class="fas fa-edit" style="color: var(--acao);"></i> Editando Escala';
     }
 
     async function salvarEscala() {
@@ -606,7 +606,7 @@
             const equipeExibir = e.equipe ? agruparEquipe(e.equipe).join('<br>') : 'Ninguém escalado';
             
             const repHtml = showRep ? `
-                <div style="background:#0a0a0a; padding:15px; border-radius:8px; border: 1px solid #222;">
+                <div style="background:var(--fundo); padding:15px; border-radius:8px; border: 1px solid var(--borda);">
                     <strong style="color:var(--primary); font-size: 12px; text-transform: uppercase;">Repertório</strong><br>
                     ${(e.repertorio || 'Sem músicas').replace(/\n/g, '<br>')}
                 </div>` : '';
@@ -614,16 +614,16 @@
             return `
             <div class="escala-card" onclick="abrirGenie(${e.id}, event)">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h4 style="color:white; margin:0; font-size: 20px;">${e.titulo || 'Sem Título'} <small style="color: #888;">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
+                    <h4 style="color:white; margin:0; font-size: 20px;">${e.titulo || 'Sem Título'} <small style="color: var(--texto-suave);">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
                     <div style="display:flex; gap:10px;" class="boss-only">
-                        <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: #3b82f6;"><i class="fas fa-edit"></i></button>
-                        <button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: #ef4444;"><i class="fas fa-file-pdf"></i></button>
+                        <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: var(--acao);"><i class="fas fa-edit"></i></button>
+                        <button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: var(--perigo);"><i class="fas fa-file-pdf"></i></button>
                         <button onclick="enviarZap('${e.id}')" class="btn-icon" style="color: #25D366;"><i class="fab fa-whatsapp"></i></button>
-                        <button onclick="excluirEscala('${e.id}')" class="btn-icon" style="color: #ef4444;"><i class="fas fa-trash"></i></button>
+                        <button onclick="excluirEscala('${e.id}')" class="btn-icon" style="color: var(--perigo);"><i class="fas fa-trash"></i></button>
                     </div>
                 </div>
                 <div style="display:grid; grid-template-columns:${gridCols}; gap:15px; margin-top:10px; font-size:14px; line-height: 1.6;">
-                    <div style="background:#0a0a0a; padding:15px; border-radius:8px; border: 1px solid #222;">
+                    <div style="background:var(--fundo); padding:15px; border-radius:8px; border: 1px solid var(--borda);">
                         <strong style="color:var(--primary); font-size: 12px; text-transform: uppercase;">Equipe</strong><br>
                         ${equipeExibir}
                     </div>
@@ -652,9 +652,9 @@
             const equipeAgrupada = agruparEquipe(escala.equipe);
             equipeAgrupada.forEach(linha => {
                 const nomePuro = linha.split('(')[0].trim();
-                let statusCor = '#f59e0b';
-                if (confJSON[nomePuro] === 'CONFIRMADO') statusCor = '#10b981';
-                else if (confJSON[nomePuro] === 'RECUSADO') statusCor = '#ef4444';
+                let statusCor = 'var(--aviso)';
+                if (confJSON[nomePuro] === 'CONFIRMADO') statusCor = 'var(--sucesso)';
+                else if (confJSON[nomePuro] === 'RECUSADO') statusCor = 'var(--perigo)';
 
                 htmlEquipe += `<div><i class="fas fa-circle" style="color: ${statusCor}; font-size: 12px; margin-right: 8px;"></i> ${linha}</div>`;
             });
