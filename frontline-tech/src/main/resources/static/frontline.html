@@ -23,10 +23,10 @@
         #sidebar { background: var(--superficie); border-right: 2px solid var(--borda); gap: 2px; overflow-y: auto; }
         #sidebar .marca-f { display: flex; align-items: center; gap: 10px; margin: 4px 6px 26px; font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; color: var(--texto); }
         #sidebar .quem { margin: 0 6px 22px; padding-bottom: 18px; border-bottom: 1.5px solid var(--borda); }
-        #sidebar .quem strong { display: block; font-size: 15px; }
-        #sidebar .quem span { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
-        #sidebar .grupo { margin: 14px 6px 6px; font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-suave); }
-        #sidebar a { color: var(--texto); padding: 11px 12px; margin: 0; min-height: 44px; box-sizing: border-box; border-radius: 6px; font-size: 15px; font-weight: 700; gap: 12px; }
+        #sidebar .quem strong { display: block; font: 900 16px/1.15 "Archivo Expandido", sans-serif; letter-spacing: -.02em; margin-bottom: 4px; }
+        #sidebar .quem span { font: 900 10px/1.2 "Archivo Expandido", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-suave); }
+        #sidebar .grupo { margin: 18px 6px 6px; font: 900 10px/1.2 "Archivo Expandido", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-suave); }
+        #sidebar a { color: var(--texto); padding: 11px 12px; margin: 0; min-height: 44px; box-sizing: border-box; border-radius: 6px; gap: 12px; }
         #sidebar a i { width: 18px; text-align: center; color: var(--primary); }
         #sidebar a:hover { background: var(--superficie-2); color: var(--texto); }
         #sidebar a.active { background: var(--primary); color: #fff; }
@@ -206,7 +206,7 @@
         const navU = document.getElementById('navUnidades');
         const visao = document.createElement('a');
         visao.href = 'painel_pastor.html?area=' + encodeURIComponent(chave);
-        visao.innerHTML = '<i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visão geral e reuniões</span>';
+        visao.innerHTML = '<i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visão geral</span>';
         navU.append(visao);
         unidades.forEach(u => {
             const a = document.createElement('a');

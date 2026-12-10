@@ -82,6 +82,14 @@ html.marca-base #nomeDeptBadge { background: var(--amarelo); color: #14082e !imp
 /* Marca de cada unidade nos cards da sidebar ativa */
 html[class*="marca-"] #sidebar { background: var(--superficie); border-color: var(--borda); }
 html[class*="marca-"] #sidebar a:hover { color: var(--texto); background: var(--superficie-2); }
+/* Menu da sidebar na mesma voz do logo de cada marca */
+html.marca-beone #sidebar a { font-family: "Anton", sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; }
+html.marca-base #sidebar a { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -.01em; text-transform: uppercase; }
+html.marca-frontline #sidebar a { font-family: "Archivo Expandido", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+html[class*="marca-"] .sidebar-user-info strong { color: var(--texto); font-family: var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); }
+html.marca-beone .sidebar-user-info strong { font-weight: 400; font-size: 17px; }
+html.marca-base .sidebar-user-info strong { font-weight: 800; font-size: 15px; }
+html.marca-frontline .sidebar-user-info strong { font-weight: 900; font-size: 13px; }
 
 /* ---------- O "F" do Frontline ---------- */
 .f-marca {
