@@ -75,7 +75,7 @@ body {
 #sidebar h2 { margin-bottom: 40px; text-align: center; font-size: 28px; color: white;}
 #sidebar a { color: var(--text-dim); text-decoration: none; padding: 15px; margin-bottom: 10px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 15px; transition: 0.3s; font-size: 15px; }
 #sidebar a:hover { color: white; background: #1a1a1a; }
-#sidebar a.active { background-color: rgba(16, 185, 129, 0.1); color: var(--primary); }
+#sidebar a.active { background-color: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
 #sidebar .btn-sair { margin-top: auto; color: #ef4444; }
 
 /* =========================================

@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Escalas</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -22,7 +24,7 @@
         .day-cell.minha-falta { background: rgba(245, 158, 11, 0.2) !important; color: #f59e0b !important; border-color: #f59e0b; }
         
         .switch-container { display: flex; align-items: center; gap: 10px; background: #1a1a1a; padding: 10px 15px; border-radius: 8px; border: 1px solid #333; cursor: pointer; transition: 0.3s; }
-        .switch-container.active { border-color: var(--primary); background: rgba(16, 185, 129, 0.1); }
+        .switch-container.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
         .switch-container i { color: var(--text-dim); }
         .switch-container.active i { color: var(--primary); }
         
@@ -38,7 +40,7 @@
         .role-btn:hover { border-color: var(--primary); color: white; }
         .role-btn.active { background: var(--primary); color: black; border-color: var(--primary); font-weight: bold; }
         
-        .escala-card { background: #111; border: 1px solid #333; border-radius: 10px; padding: 20px; margin-bottom: 20px; border-left: 5px solid var(--primary); display: flex; flex-direction: column; gap: 15px; cursor: pointer; transition: 0.3s;}
+        .escala-card { background: #111; border: 1px solid #333; border-radius: 10px; padding: 20px; margin-bottom: 20px; border-color: color-mix(in srgb, var(--primary) 40%, #333); display: flex; flex-direction: column; gap: 15px; cursor: pointer; transition: 0.3s;}
         .escala-card:hover { background: #1a1a1a; border-color: var(--primary); transform: translateY(-3px);}
         
         .btn { padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: 'Urbanist', sans-serif; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; }
@@ -53,11 +55,11 @@
         .escala-musica-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
         .escala-musica-info { flex: 1; }
         .escala-musica-info h6 { margin: 0; font-size: 14px; color: white; display: flex; justify-content: space-between; align-items: center;}
-        .escala-musica-info p { margin: 2px 0 0 0; font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
+        .escala-musica-info p { margin: 2px 0 0 0; font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
 
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 1001; }
         .genie-overlay.active { opacity: 1; pointer-events: all; }
-        .genie-modal { position: fixed; background: #111; border: 1px solid #333; border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease; z-index: 1002; }
+        .genie-modal { position: fixed; background: #111; border: 1px solid #333; border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; z-index: 1002; }
         .genie-modal.active { transform: scale(1); opacity: 1; }
         .genie-header { background: #1a1a1a; padding: 30px; border-bottom: 2px solid var(--primary); border-radius: 20px 20px 0 0; text-align: center; }
         .genie-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; color: white; }
@@ -81,7 +83,7 @@
         .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-link { background: #222; color: white; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid #333; display: block;}
         .btn-link:hover { background: var(--primary); color: black; border-color: var(--primary); transform: translateY(-3px); }
-        .btn-youtube:hover { background: #ef4444; color: white; border-color: #ef4444; }
+        .btn-youtube:hover { background: #dc2626; color: white; border-color: #dc2626; }
         .btn-link.disabled { opacity: 0.3; pointer-events: none; }
         
         .admin-only, .boss-only { display: none !important; }
@@ -94,7 +96,7 @@
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
-        .sidebar-user-info span { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+        .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
         
         /* Botões laterais arrumados */
         .btn-sidebar-acao { 
@@ -103,9 +105,9 @@
             transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; 
         }
         .btn-trocar { color: #3b82f6; border: 1px dashed #3b82f6; margin-top: 20px; margin-bottom: 10px; }
-        .btn-trocar:hover { background: #3b82f6; color: white; }
+        .btn-trocar:hover { background: #2563eb; color: white; }
         .btn-sair-conta { color: #ef4444; border: 1px dashed #ef4444; }
-        .btn-sair-conta:hover { background: #ef4444; color: white; }
+        .btn-sair-conta:hover { background: #dc2626; color: white; }
     </style>
 </head>
 <body>
@@ -177,7 +179,7 @@
         </p>
     </div>
 
-    <div class="card boss-only" id="cardNovaEscala" style="display: none; border-left: 5px solid var(--primary);">
+    <div class="card boss-only" id="cardNovaEscala" style="display: none; border-color: color-mix(in srgb, var(--primary) 40%, #333);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <h3 id="tituloForm"><i class="fas fa-plus-circle" style="color: var(--primary);"></i> Prancheta de Escala</h3>
             <button onclick="fecharPrancheta()" style="background: none; border: none; color: #ef4444; font-size: 20px; cursor: pointer;" title="Fechar Prancheta"><i class="fas fa-times"></i></button>
@@ -224,7 +226,7 @@
         <div class="detalhe-box">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 5px; margin-bottom: 10px;">
                 <h5 style="margin: 0; border: none; padding: 0;"><i class="fas fa-users"></i> Status da Equipe</h5>
-                <div style="font-size: 11px; color: gray;">
+                <div style="font-size: 12px; color: gray;">
                     <i class="fas fa-circle" style="color: #10b981;"></i> Conf <span style="margin:0 5px;">|</span>
                     <i class="fas fa-circle" style="color: #f59e0b;"></i> Pend <span style="margin:0 5px;">|</span>
                     <i class="fas fa-circle" style="color: #ef4444;"></i> Rec
@@ -242,7 +244,7 @@
 <div class="genie-overlay" id="louvorOverlay" onclick="if(event.target === this) fecharLouvorGenie()"></div>
 <div class="genie-modal" id="louvorModal">
     <button class="btn-close-genie" onclick="fecharLouvorGenie()"><i class="fas fa-times"></i></button>
-    <img src="" id="louvorCapaModal" class="louvor-header-img" alt="Capa">
+    <img id="louvorCapaModal" class="louvor-header-img" alt="Capa">
     <div class="genie-content" style="display: block;">
         <h2 class="genie-title" id="louvorTituloModal">Título da Música</h2>
         <p class="genie-subtitle" id="louvorArtistaModal" style="color: var(--text-dim); font-size: 16px; margin-bottom: 20px;">Cantor</p>
@@ -489,13 +491,13 @@
 
             const ausente = faltasDB.some(f => f.data === dataFiltro && (f.nomeMembro||'').trim().toLowerCase() === (d.nome||'').trim().toLowerCase());
             const estiloBlock = ausente ? 'opacity: 0.4; pointer-events: none;' : '';
-            const tagAusente = ausente ? '<span style="color:#ef4444; font-size:10px; font-weight:bold; display:block; margin-top:2px;">INDISPONÍVEL</span>' : '';
+            const tagAusente = ausente ? '<span style="color:#ef4444; font-size: 11px; font-weight:bold; display:block; margin-top:2px;">INDISPONÍVEL</span>' : '';
 
             return `
             <div class="item-wrapper" style="${estiloBlock}">
                 <div class="item-row" onclick="toggleAccordion('sub-${d.id}', this)">
                     <div><strong>${d.nome}</strong>${tagAusente}</div>
-                    <i class="fas fa-chevron-down" style="font-size:10px; color:var(--primary)"></i>
+                    <i class="fas fa-chevron-down" style="font-size: 11px; color:var(--primary)"></i>
                 </div>
                 <div id="sub-${d.id}" class="sub-options">
                     ${funcoes.map(f => `<div class="role-btn" onclick="selecionarFuncao(this, '${d.nome}', '${f}')">${f}</div>`).join('')}
@@ -526,10 +528,10 @@
             <div class="item-wrapper">
                 <div class="item-row" onclick="toggleAccordion('louv-${l.id}', this)">
                     <span><strong>${l.titulo}</strong> <small style="color:var(--text-dim)">(${tomOriginal})</small></span>
-                    <i class="fas fa-chevron-down" style="font-size:10px; color:var(--primary)"></i>
+                    <i class="fas fa-chevron-down" style="font-size: 11px; color:var(--primary)"></i>
                 </div>
                 <div id="louv-${l.id}" class="sub-options">
-                    <p style="font-size:10px; color:var(--text-dim); margin-bottom:5px;">Tom:</p>
+                    <p style="font-size: 11px; color:var(--text-dim); margin-bottom:5px;">Tom:</p>
                     ${notas.map(nota => `<div class="role-btn" onclick="selTom(this, '${l.titulo}', '${nota}')">${nota === tomOriginal ? '★ ' + nota : nota}</div>`).join('')}
                 </div>
             </div>`;
@@ -701,7 +703,7 @@
                         <div ${isClickable}>
                             <img src="${img}" class="escala-musica-img">
                             <div class="escala-musica-info">
-                                <h6>${tituloPuro} <span style="color: var(--primary); font-size: 11px;">${tomInfo}</span></h6>
+                                <h6>${tituloPuro} <span style="color: var(--primary); font-size: 12px;">${tomInfo}</span></h6>
                                 <p>${artista}</p>
                             </div>
                         </div>

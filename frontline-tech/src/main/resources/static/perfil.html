@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Meu Perfil</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -24,18 +26,18 @@
 
         .profile-field { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; padding: 15px 20px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #333; transition: 0.3s; }
         .field-data { flex: 1; }
-        .field-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; margin-bottom: 5px; }
+        .field-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; margin-bottom: 5px; }
         
         .field-input { width: 100%; background: transparent; border: none; color: white; font-size: 16px; font-family: 'Urbanist', sans-serif; outline: none; transition: 0.3s; padding: 0; }
         .field-input:disabled { color: #fff; opacity: 1; }
-        .field-input.editing { background: #0a0a0a; border: 1px solid var(--primary); padding: 12px; border-radius: 6px; margin-top: 5px; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1); }
+        .field-input.editing { background: #0a0a0a; border: 1px solid var(--primary); padding: 12px; border-radius: 6px; margin-top: 5px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 10%, transparent); }
         
         .btn-edit { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 16px; transition: 0.2s; padding: 10px; border-radius: 6px; }
-        .btn-edit:hover { color: var(--primary); background: rgba(16, 185, 129, 0.1); }
+        .btn-edit:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
         
         .btn-save-container { display: none; margin-top: 25px; }
         .btn-save { width: 100%; padding: 15px; background: var(--primary); color: black; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Urbanist', sans-serif; font-size: 16px; transition: 0.3s; }
-        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3); }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 15px color-mix(in srgb, var(--primary) 30%, transparent); }
         
         .senha-section { display: none; background: #1a1a1a; padding: 20px; border-radius: 8px; border: 1px solid #333; margin-top: 20px; animation: fadeIn 0.3s ease; }
         .senha-section input { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; color: white; border-radius: 6px; outline: none; margin-bottom: 15px; font-family: 'Urbanist', sans-serif; }
@@ -44,7 +46,7 @@
         .btn-outline { width: 100%; background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Urbanist', sans-serif; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px;}
         .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
-        .cargo-badge { display: inline-block; padding: 5px 12px; background: rgba(16, 185, 129, 0.1); color: var(--primary); border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .cargo-badge { display: inline-block; padding: 5px 12px; background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
         .admin-only { display: none !important; }
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
@@ -55,7 +57,7 @@
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
-        .sidebar-user-info span { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+        .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
 
         /* TELA DE CORTE DA FOTO (MODAL) */
         .crop-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); z-index: 3000; align-items: center; justify-content: center; flex-direction: column; }
@@ -105,7 +107,7 @@
     <h3 style="color: white; margin-bottom: 10px;"><i class="fas fa-crop-alt highlight"></i> Ajustar Foto</h3>
     <p style="color: var(--text-dim); margin-bottom: 20px; font-size: 14px;">Mova e dê zoom para enquadrar no círculo.</p>
     <div class="crop-container">
-        <img id="imageToCrop" src="">
+        <img id="imageToCrop">
     </div>
     <div class="crop-actions">
         <button class="crop-btn cancel" onclick="fecharCrop()">Cancelar</button>

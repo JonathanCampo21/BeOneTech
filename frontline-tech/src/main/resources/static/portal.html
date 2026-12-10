@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -50,7 +52,10 @@
             animation: portalEntrada 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        h1 { font-size: 36px; margin-bottom: 5px; font-weight: 900; }
+        h1 { font-size: 36px; margin-bottom: 5px; font-weight: 900; text-wrap: balance; }
+        h1 .highlight { color: #10b981; }
+        .portal-vazio { max-width: 42ch; margin: 0 auto; padding: 24px; border: 1px dashed #333; border-radius: 12px; color: var(--text-dim); }
+        .dept-grid[hidden] { display: none; }
         p.subtitle { color: var(--text-dim); margin-bottom: 40px; font-size: 16px; }
 
         .dept-grid {
@@ -77,7 +82,7 @@
         .dept-card:hover, .dept-card.active {
             flex: 5; 
             border-color: var(--card-color);
-            box-shadow: 0 0 30px var(--card-glow);
+            box-shadow: 0 20px 40px -20px var(--card-glow);
         }
 
         .bg-image {
@@ -102,7 +107,7 @@
             transform: translateX(-50%);
             writing-mode: vertical-rl; 
             text-orientation: mixed;
-            color: #666;
+            color: #a3a3a3;
             font-weight: 900;
             letter-spacing: 6px;
             font-size: 18px;
@@ -142,7 +147,6 @@
             background: var(--card-color);
             color: #fff;
             border-color: transparent;
-            box-shadow: 0 0 20px var(--card-glow);
             margin: 0; 
             transform: translateY(-15px);
         }
@@ -219,9 +223,8 @@
             gap: 10px;
         }
         .btn-sair:hover {
-            background: #ef4444;
+            background: #dc2626;
             color: white;
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
         }
     </style>
 </head>
@@ -307,6 +310,8 @@
 
     </div>
 
+    <p class="portal-vazio" id="portalVazio" hidden>Peça ao líder do seu ministério ou à administração para liberar o seu acesso.</p>
+
     <div class="btn-sair-container">
         <button class="btn-sair" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt"></i> Sair do Sistema</button>
     </div>
@@ -321,7 +326,7 @@
     let primeiroNome = userLogado.nome.split(' ')[0];
     if(String(userLogado.cargo).toUpperCase() === 'PASTOR') primeiroNome = 'Pr. ' + primeiroNome;
     
-    document.getElementById('tituloPortal').innerHTML = `Bem-vindo, <span style="color: #10b981;">${primeiroNome}</span>!`;
+    document.querySelector('#tituloPortal .highlight').textContent = primeiroNome;
 
     const deptsDoUsuario = userLogado.departamentos || [];
     const cargo = String(userLogado.cargo).toUpperCase().trim();
@@ -334,6 +339,12 @@
                 card.classList.add('disabled');
             }
         });
+    }
+
+    if (!document.querySelector('.dept-card:not(.disabled)')) {
+        document.getElementById('gridDepartamentos').hidden = true;
+        document.querySelector('.subtitle').textContent = 'Você ainda não está vinculado a nenhum ministério.';
+        document.getElementById('portalVazio').hidden = false;
     }
 
     let isDragging = false;

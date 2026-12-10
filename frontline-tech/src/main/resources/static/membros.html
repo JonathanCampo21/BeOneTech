@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Membros</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -20,8 +22,8 @@
         .membro-info-text { flex: 1; min-width: 0; }
         .membro-info-text > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
-        .tag-funcao { background: #222; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 11px; border: 1px solid #333; font-weight: bold; white-space: nowrap; margin: 0 !important; }
-        .tag-outros-depts { background: #1a1a1a; color: #888; padding: 3px 6px; border-radius: 4px; font-size: 10px; border: 1px dashed #444; }
+        .tag-funcao { background: #222; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 12px; border: 1px solid #333; font-weight: bold; white-space: nowrap; margin: 0 !important; }
+        .tag-outros-depts { background: #1a1a1a; color: #888; padding: 3px 6px; border-radius: 4px; font-size: 11px; border: 1px dashed #444; }
 
         .membro-card > div:last-child { flex-shrink: 0; }
 
@@ -39,7 +41,7 @@
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
-        .sidebar-user-info span { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+        .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
 
         .aviso-vinculo { background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; color: #3b82f6; padding: 12px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-top: 15px; display: none; align-items: center; gap: 8px; }
     </style>
@@ -83,7 +85,7 @@
         <p style="color: var(--text-dim);">Gerencie exclusivamente os membros ativos desta extensão.</p>
     </div>
 
-    <div class="card boss-only" id="cardCadastro" style="background:#111; border:1px solid #333; padding:20px; border-radius:12px; margin-bottom:30px; border-left: 5px solid var(--primary);">
+    <div class="card boss-only" id="cardCadastro" style="background:#111; border:1px solid #333; padding:20px; border-radius:12px; margin-bottom:30px; border-color: color-mix(in srgb, var(--primary) 40%, #333);">
         <h3 id="tituloFormMembro"><i class="fas fa-user-plus highlight"></i> Novo Cadastro / Vínculo</h3>
         
         <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:15px; margin-top:15px;">
@@ -100,7 +102,7 @@
 
         <div id="secaoPrivilegios" style="display:grid; grid-template-columns: 1fr; margin-top: 15px;">
             <div id="boxCargo">
-                <label style="font-size: 11px; color: gray; font-weight: bold; text-transform: uppercase;">Nível hierárquico NESTE ministério:</label>
+                <label style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase;">Nível hierárquico NESTE ministério:</label>
                 <select id="cargoMembro" style="margin-top: 5px;">
                     <option value="MEMBRO">Membro Comum</option>
                     <option value="LIDER">Líder (Gerente de Escalas)</option>

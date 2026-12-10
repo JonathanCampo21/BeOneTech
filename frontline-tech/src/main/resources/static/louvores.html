@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Repertório</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -23,7 +25,7 @@
         .louvor-titulo { font-size: 18px; font-weight: 900; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .louvor-artista { color: var(--text-dim); font-size: 13px; margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .louvor-tags { display: flex; gap: 8px; flex-wrap: wrap;}
-        .tag { background: #222; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: var(--primary); }
+        .tag { background: #222; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: var(--primary); }
         .btn-edit-card { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; opacity: 0; transition: 0.3s; backdrop-filter: blur(5px); }
         .louvor-card:hover .btn-edit-card { opacity: 1; }
         .btn-edit-card:hover { background: var(--primary); color: black; }
@@ -31,7 +33,7 @@
         /* MODAIS GERAIS */
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1001; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .genie-overlay.active { opacity: 1; pointer-events: all; }
-        .genie-modal { position: fixed; background: #111; border: 1px solid #333; border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; z-index: 1002; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease; }
+        .genie-modal { position: fixed; background: #111; border: 1px solid #333; border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; z-index: 1002; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
         .genie-modal.active { transform: scale(1); opacity: 1; }
         .genie-header-img { width: 100%; height: 250px; object-fit: cover; border-radius: 20px 20px 0 0; border-bottom: 2px solid var(--primary); }
         .genie-content { padding: 30px; }
@@ -39,12 +41,12 @@
         .genie-subtitle { color: var(--text-dim); font-size: 16px; margin-bottom: 20px; }
         .genie-info-box { display: flex; gap: 15px; margin-bottom: 30px; }
         .info-item { background: #1a1a1a; padding: 15px 20px; border-radius: 12px; border: 1px solid #222; text-align: center; flex: 1; }
-        .info-item span { display: block; font-size: 11px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; font-weight: bold;}
+        .info-item span { display: block; font-size: 12px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; font-weight: bold;}
         .info-item strong { font-size: 22px; color: var(--primary); }
         .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .btn-link { background: #222; color: white; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid #333; display: block;}
         .btn-link:hover { background: var(--primary); color: black; border-color: var(--primary); transform: translateY(-3px); }
-        .btn-youtube:hover { background: #ef4444; color: white; border-color: #ef4444; }
+        .btn-youtube:hover { background: #dc2626; color: white; border-color: #dc2626; }
         .btn-link.disabled { opacity: 0.3; pointer-events: none; }
         .btn-close-genie { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; backdrop-filter: blur(5px); transition: 0.3s;}
         .btn-close-genie:hover { background: #ef4444; }
@@ -62,7 +64,7 @@
         .custom-file-upload { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: #1a1a1a; border: 1px solid #333; color: var(--text-dim); border-radius: 6px; cursor: pointer; font-family: 'Urbanist', sans-serif; font-weight: bold; transition: 0.3s; width: 100%; }
         .custom-file-upload:hover { border-color: var(--primary); color: white; background: #222; }
         .custom-file-upload i { color: var(--primary); }
-        .custom-file-upload.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.1); color: var(--primary); }
+        .custom-file-upload.selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
         .admin-only, .boss-only { display: none !important; }
         
         .search-container { display: flex; margin-top: 20px; width: 100%; }
@@ -75,7 +77,7 @@
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
-        .sidebar-user-info span { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+        .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -134,7 +136,7 @@
 <div class="genie-overlay" id="genieOverlay" onclick="fecharGenie()"></div>
 <div class="genie-modal" id="genieModal">
     <button class="btn-close-genie" onclick="fecharGenie()"><i class="fas fa-times"></i></button>
-    <img src="" id="genieCapa" class="genie-header-img" alt="Capa">
+    <img id="genieCapa" class="genie-header-img" alt="Capa">
 
     <div class="genie-content">
         <h2 class="genie-title" id="genieTitulo">Título da Música</h2>

@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Painel Pastoral</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -24,7 +26,7 @@
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #555; }
 
-        .ambient-glow { position: fixed; top: -10%; left: -10%; width: 60vw; height: 60vh; background: radial-gradient(circle, rgba(162, 255, 0, 0.05) 0%, transparent 60%); filter: blur(80px); z-index: -1; pointer-events: none; }
+        .ambient-glow { position: fixed; top: -10%; left: -10%; width: 60vw; height: 60vh; background: radial-gradient(circle, color-mix(in srgb, var(--primary) 5%, transparent) 0%, transparent 60%); filter: blur(80px); z-index: -1; pointer-events: none; }
         .ambient-glow-2 { position: fixed; bottom: -10%; right: -10%; width: 50vw; height: 50vh; background: radial-gradient(circle, rgba(239, 68, 68, 0.03) 0%, transparent 60%); filter: blur(80px); z-index: -1; pointer-events: none; }
 
         .container { max-width: 1400px; margin: 0 auto; padding: 25px; animation: fadeIn 0.6s ease; }
@@ -34,16 +36,16 @@
         .header h1 { margin: 0; font-size: 26px; display: flex; align-items: center; gap: 10px; font-weight: 900;}
         .header h1 i { color: var(--primary); }
         .btn-sair { background: rgba(239, 68, 68, 0.05); border: 1px solid #ef4444; color: #ef4444; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold; font-family: 'Urbanist'; }
-        .btn-sair:hover { background: #ef4444; color: white; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);}
+        .btn-sair:hover { background: #dc2626; color: white;}
 
         .ministry-row { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 15px; margin-bottom: 25px; scrollbar-width: none; }
         .ministry-row::-webkit-scrollbar { display: none; }
         .min-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 16px; min-width: 150px; padding: 15px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
         .min-card:hover { transform: translateY(-5px); border-color: var(--min-color); box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
-        .min-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--min-color); opacity: 0.7; }
+        .min-card { border-color: color-mix(in srgb, var(--min-color) 35%, #222); }
         .min-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold;}
         .min-value { font-size: 28px; font-weight: 900; margin: 0; color: #fff;}
-        .min-desc { font-size: 11px; color: var(--text-dim); margin: 0; }
+        .min-desc { font-size: 12px; color: var(--text-dim); margin: 0; }
 
         .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
         @media (max-width: 950px) { .main-layout { grid-template-columns: 1fr; } }
@@ -57,13 +59,13 @@
         .kpi-item.clickable:hover { background: #1c1e21; border-color: #444; transform: scale(1.02); }
         .kpi-icon { width: 45px; height: 45px; border-radius: 10px; background: #1a1c1e; display: flex; align-items: center; justify-content: center; font-size: 18px; }
         .kpi-text h4 { margin: 0; font-size: 22px; color: #fff; font-weight: 900;}
-        .kpi-text p { margin: 0; font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: bold;}
+        .kpi-text p { margin: 0; font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold;}
 
         .alert-box { background: rgba(239, 68, 68, 0.05); border: 1px dashed rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 15px; }
         .alert-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .alert-item:last-child { border-bottom: none; padding-bottom: 0;}
         .alert-name { font-size: 14px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 8px;}
-        .alert-reason { font-size: 11px; color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 3px 8px; border-radius: 8px; font-weight: bold;}
+        .alert-reason { font-size: 12px; color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 3px 8px; border-radius: 8px; font-weight: bold;}
 
         .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .cal-nav { display: flex; align-items: center; gap: 15px; }
@@ -74,19 +76,19 @@
         .btn-add-event:hover { transform: scale(1.05); filter: brightness(1.1); }
 
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-        .day-name { text-align: center; font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; padding-bottom: 5px;}
+        .day-name { text-align: center; font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; padding-bottom: 5px;}
         .cal-day { background: #151719; border: 1px solid transparent; border-radius: 10px; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: bold; color: #fff; position: relative; transition: 0.2s; cursor: pointer;}
         .cal-day:hover { border-color: #555; background: #1a1c1e; }
-        .cal-day.today { border-color: var(--primary); color: var(--primary); background: rgba(162, 255, 0, 0.05);}
+        .cal-day.today { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 5%, transparent);}
         .cal-day.other-month { opacity: 0.3; pointer-events: none;}
         .event-dot-container { display: flex; gap: 3px; position: absolute; bottom: 6px; }
         .event-dot { width: 5px; height: 5px; border-radius: 50%; }
 
         .stack-group { margin-top: 25px; }
-        .stack-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 12px 15px; border: 1px solid #222; background: #151719; cursor: pointer; border-radius: 12px; transition: 0.3s; border-left: 4px solid var(--stack-color); }
+        .stack-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 12px 15px; border: 1px solid #222; background: #151719; cursor: pointer; border-radius: 12px; transition: 0.3s; border-color: color-mix(in srgb, var(--stack-color) 40%, #222); }
         .stack-header:hover { background: #1c1e21; box-shadow: 0 5px 15px rgba(0,0,0,0.3);}
         .stack-header h3 { margin: 0; font-size: 15px; color: white; display: flex; align-items: center; gap: 8px; text-transform: uppercase; font-weight: 900;}
-        .stack-icon-toggle { transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: #fff; font-size: 18px;}
+        .stack-icon-toggle { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); color: #fff; font-size: 18px;}
         .stack-cards.collapsed ~ .stack-icon-toggle { transform: rotate(0deg); }
         .stack-cards:not(.collapsed) ~ .stack-icon-toggle { transform: rotate(180deg); }
         
@@ -98,12 +100,12 @@
         
         .escala-date { text-align: center; line-height: 1; min-width: 50px; }
         .escala-date .day { font-size: 24px; font-weight: 900; color: var(--stack-color); }
-        .escala-date .month { font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; }
+        .escala-date .month { font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; }
         .escala-info h4 { margin: 0; font-size: 16px; color: white; font-weight: bold; }
         .escala-info p { margin: 3px 0 0 0; font-size: 12px; color: var(--text-dim); }
 
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; z-index: 1000;}
-        .genie-modal { background: #111; border: 1px solid #333; border-radius: 20px; padding: 25px; width: 100%; max-width: 480px; height: auto; max-height: 85vh; overflow-y: auto; position: relative; animation: modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .genie-modal { background: #111; border: 1px solid #333; border-radius: 20px; padding: 25px; width: 100%; max-width: 480px; height: auto; max-height: 85vh; overflow-y: auto; position: relative; animation: modalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
         @keyframes modalIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         
         .btn-close-genie { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #888; font-size: 20px; cursor: pointer; transition: 0.2s; z-index: 10;}
@@ -113,14 +115,14 @@
         .status-row.ready { border-color: #10b981; }
         .status-row.pending { border-color: #ef4444; }
         .status-dept { font-weight: bold; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 8px;}
-        .status-badge { font-size: 10px; font-weight: bold; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
+        .status-badge { font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
         .badge-ready { background: rgba(16, 185, 129, 0.1); color: #10b981; }
         .badge-pending { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
 
         .lider-card-row { display: flex; align-items: center; gap: 15px; padding: 12px; background: #151719; border-radius: 12px; margin-bottom: 10px; border: 1px solid #222; }
         .lider-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid; background: #222; }
         .lider-meta h5 { margin: 0; font-size: 15px; color: #fff; font-weight: bold; }
-        .lider-meta p { margin: 3px 0 0 0; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .lider-meta p { margin: 3px 0 0 0; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
 
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; font-weight: bold;}
@@ -129,17 +131,17 @@
         .btn-salvar { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Urbanist'; margin-top: 10px; transition: 0.2s;}
         .btn-salvar:hover { filter: brightness(1.1); }
         .dept-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
-        .dept-pill { background: #151719; border: 1px solid #333; color: var(--text-dim); padding: 8px 14px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; user-select: none; }
+        .dept-pill { background: #151719; border: 1px solid #333; color: var(--text-dim); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; user-select: none; }
         .dept-pill:hover { border-color: #555; color: #fff; }
-        .dept-pill.active { background: rgba(162, 255, 0, 0.1); color: var(--primary); border-color: var(--primary); box-shadow: 0 0 10px rgba(162, 255, 0, 0.2); }
+        .dept-pill.active { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); border-color: var(--primary); }
         
         /* BOTÕES DE AÇÃO NO MODAL DO EVENTO */
         .modal-actions { display: flex; gap: 10px; margin-top: 25px; border-top: 1px dashed #333; padding-top: 20px; }
         .btn-action { flex: 1; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Urbanist'; transition: 0.2s; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px;}
         .btn-action.edit { background: #1a1c1e; color: #3b82f6; border: 1px solid #3b82f6; }
-        .btn-action.edit:hover { background: #3b82f6; color: #fff; }
+        .btn-action.edit:hover { background: #2563eb; color: #fff; }
         .btn-action.delete { background: #1a1c1e; color: #ef4444; border: 1px solid #ef4444; }
-        .btn-action.delete:hover { background: #ef4444; color: #fff; }
+        .btn-action.delete:hover { background: #dc2626; color: #fff; }
     </style>
 </head>
 <body>
@@ -176,7 +178,7 @@
                     <div class="alert-box">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                             <div style="color: #ef4444; font-weight: bold; font-size: 13px; text-transform: uppercase;"><i class="fas fa-clipboard-list"></i> Faltas do Último Culto</div>
-                            <span id="dataUltimoCultoBadge" style="font-size: 10px; color: #888; background: #111; padding: 3px 8px; border-radius: 6px;">--/--</span>
+                            <span id="dataUltimoCultoBadge" style="font-size: 11px; color: #888; background: #111; padding: 3px 8px; border-radius: 6px;">--/--</span>
                         </div>
                         <div id="listaFaltantes">
                             <p style="color: #888; font-size: 12px; margin: 0;">Analisando chamadas recentes...</p>
@@ -258,9 +260,9 @@
                 <input type="date" id="editData">
             </div>
 
-            <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> A alteração será aplicada automaticamente para todos os ministérios envolvidos neste evento.</p>
+            <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> A alteração será aplicada automaticamente para todos os ministérios envolvidos neste evento.</p>
 
-            <button class="btn-salvar" style="background: #3b82f6; color: #fff;" onclick="salvarEdicaoEvento()"><i class="fas fa-save"></i> Salvar Alterações</button>
+            <button class="btn-salvar" style="background: #2563eb; color: #fff;" onclick="salvarEdicaoEvento()"><i class="fas fa-save"></i> Salvar Alterações</button>
         </div>
     </div>
 
@@ -568,14 +570,14 @@
                             const openIdx = linha.lastIndexOf('('); const closeIdx = linha.lastIndexOf(')');
                             nome = linha.substring(0, openIdx).trim(); funcao = linha.substring(openIdx + 1, closeIdx).trim();
                         }
-                        equipeHtml += `<li style="display:flex; justify-content:space-between; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed #222;"><span style="color:#fff; font-weight:bold;">${nome}</span><span style="color:var(--text-dim); font-size:10px; text-transform:uppercase;">${funcao}</span></li>`;
+                        equipeHtml += `<li style="display:flex; justify-content:space-between; margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed #222;"><span style="color:#fff; font-weight:bold;">${nome}</span><span style="color:var(--text-dim); font-size: 11px; text-transform:uppercase;">${funcao}</span></li>`;
                     });
                 } else {
                     equipeHtml = '<li style="color:#ef4444; font-size:12px; font-style:italic;">Nenhum voluntário escalado.</li>';
                 }
 
                 html += `
-                <div style="background:#151719; border:1px solid #222; border-radius:12px; padding:15px; margin-bottom:15px; border-left:4px solid ${cfg.cor};">
+                <div style="background:#151719; border:1px solid #222; border-radius:12px; padding:15px; margin-bottom:15px; border-color:color-mix(in srgb, ${cfg.cor} 40%, #222);">
                     <h5 style="margin:0 0 10px 0; color:${cfg.cor}; font-size:14px; display:flex; justify-content:space-between; align-items:center;"><span><i class="fas ${cfg.icone}"></i> ${dept}</span></h5>
                     <ul style="list-style:none; padding:0; margin:0; font-size:13px;">${equipeHtml}</ul>
                 </div>`;
@@ -597,7 +599,7 @@
                     else if(resposta === 'RECUSADO') { corRow = 'pending'; badgeHtml = '<span class="status-badge badge-pending"><i class="fas fa-times"></i> Ausente</span>'; }
                     else { corRow = ''; badgeHtml = '<span class="status-badge" style="background:#222; color:#888;"><i class="fas fa-clock"></i> Pendente</span>'; }
 
-                    html += `<div class="status-row ${corRow}"><div><div class="status-dept" style="color: #ccc;">${lider.nome}</div><div style="font-size: 10px; color: var(--text-dim); text-transform: uppercase;">${obterCargoFormatado(lider)}</div></div>${badgeHtml}</div>`;
+                    html += `<div class="status-row ${corRow}"><div><div class="status-dept" style="color: #ccc;">${lider.nome}</div><div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase;">${obterCargoFormatado(lider)}</div></div>${badgeHtml}</div>`;
                 });
             }
         }

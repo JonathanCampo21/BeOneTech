@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <script src="ui.js" defer></script>
     <title>Be One Tech - Ranking de Sugestões</title>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -11,7 +13,7 @@
 
     <style>
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
-        .card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); overflow-x: auto; border-left: 4px solid var(--primary); }
+        .card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); overflow-x: auto; border-color: color-mix(in srgb, var(--primary) 40%, #333); }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 500px; }
         th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #222; }
         th { color: var(--text-dim); font-size: 13px; text-transform: uppercase; }
@@ -20,7 +22,7 @@
         .btn-acao:hover { background: #1a1a1a; border-color: var(--primary); color: var(--primary); }
 
         .btn-zerar { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: 'Urbanist', sans-serif; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .btn-zerar:hover { background: #ef4444; color: white; }
+        .btn-zerar:hover { background: #dc2626; color: white; }
 
         .admin-only, .boss-only { display: none !important; }
 
@@ -30,7 +32,7 @@
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
         .sidebar-user-info strong { color: white; font-size: 14px; }
-        .sidebar-user-info span { color: var(--text-dim); font-size: 11px; text-transform: uppercase; }
+        .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -188,7 +190,7 @@
                     <tr>
                         <td><strong style="color: var(--primary); font-size: 18px;">${i + 1}º</strong></td>
                         <td><strong>${m.titulo}</strong></td>
-                        <td><span style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: bold;">${m.quantidadeSugestoes || 0} votos</span></td>
+                        <td><span style="background: color-mix(in srgb, var(--primary) 10%, transparent); border: 1px solid var(--primary); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: bold;">${m.quantidadeSugestoes || 0} votos</span></td>
                         <td style="text-align: right;" class="boss-only">
                             <button onclick="excluirSugestao(${m.id})" style="background:none; border:1px solid #ef4444; color:#ef4444; padding:5px 10px; border-radius:5px; cursor:pointer; transition: 0.2s;"><i class="fas fa-trash"></i></button>
                         </td>
