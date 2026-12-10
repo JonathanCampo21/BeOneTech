@@ -15,61 +15,103 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
-        body { margin: 0; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; font-family: "Urbanist", sans-serif; }
-        .portal-wrapper { width: 100%; max-width: 880px; margin: 0 auto; padding: 24px 20px 80px; box-sizing: border-box; }
-        .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; }
+        body { margin: 0; min-height: 100dvh; overflow-x: hidden; font-family: "Urbanist", sans-serif; transition: background-color .4s ease; }
+        .portal-wrapper { width: 100%; max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; box-sizing: border-box; }
+        .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
         .topo strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
-        .btn-sair {
-            margin-left: auto; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
-            background: transparent; border: 2px solid var(--borda); border-radius: 8px; color: var(--texto);
+        .topo .f-marca { flex: none; }
+        html:is(.marca-beone, .marca-base) .topo .f-marca { background: var(--texto); color: var(--fundo); }
+        .acoes-topo { margin-left: auto; display: flex; gap: 8px; }
+        .btn-topo {
+            min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+            background: transparent; border: 2px solid currentColor; border-radius: 8px; color: var(--texto);
             font: 800 14px "Urbanist", sans-serif; cursor: pointer;
         }
-        .btn-sair:hover { background: var(--texto); color: var(--fundo); }
-        h1 { font-size: clamp(40px, 9vw, 64px); line-height: .95; margin: 0 0 12px; text-wrap: balance; }
+        .btn-topo:hover { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+        .btn-topo:focus-visible, .painel:focus-visible, .area:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+        [hidden] { display: none !important; }
+
+        h1 { font-size: clamp(40px, 8vw, 64px); line-height: .95; margin: 0 0 12px; text-wrap: balance; }
         h1 .highlight { display: inline-block; background: var(--primary); color: #fff; padding: 2px 10px 0; }
-        p.subtitle { color: var(--texto-suave); margin: 0 0 40px; font-size: 17px; }
+        p.subtitle { color: var(--texto-suave); margin: 0 0 32px; font-size: 17px; }
         .portal-vazio { max-width: 42ch; padding: 20px; border: 2px dashed var(--borda); border-radius: 12px; }
-        .dept-grid[hidden] { display: none; }
-        .dept-grid { display: grid; gap: 18px; }
 
-        /* Cada unidade é um índice de cartaz: uma linha por ministério, na letra da sua marca */
-        .unidade { border-radius: 14px; padding: 20px 22px 10px; }
-        .unidade h2 { margin: 0 0 10px; line-height: 1; }
-        .unidade .lista { display: grid; grid-template-columns: 1fr; column-gap: 28px; }
-        @media (min-width: 640px) { .unidade .lista { grid-template-columns: 1fr 1fr; } }
-        .card-min {
-            display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 4px;
-            background: none; border: 0; border-top: 1.5px solid var(--linha); color: inherit; text-align: left; cursor: pointer;
-            transition: color .2s cubic-bezier(.16,1,.3,1), padding .25s cubic-bezier(.16,1,.3,1);
+        /* Passo 1: um painel por unidade, como no Portal antigo; o escolhido abre */
+        .paineis { display: flex; gap: 14px; height: min(460px, 62dvh); min-height: 360px; }
+        .painel {
+            flex: 1; min-width: 0; position: relative; overflow: hidden; border-radius: 16px; border: 0; padding: 28px;
+            display: flex; flex-direction: column; justify-content: flex-end; text-align: left; cursor: pointer;
+            transition: flex .6s cubic-bezier(.16,1,.3,1);
         }
-        .card-min i { width: 20px; text-align: center; font-size: 15px; color: var(--icone); }
-        .card-min span { flex: 1; }
-        .card-min::after {
-            content: "\f061"; font: 900 14px "Font Awesome 6 Free"; color: var(--icone);
-            transition: transform .25s cubic-bezier(.16,1,.3,1);
+        .painel.ativo { flex: 3; }
+        .painel .vertical {
+            position: absolute; top: 28px; left: 50%; translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg;
+            white-space: nowrap; transition: opacity .3s ease;
         }
-        .card-min:hover, .card-min:focus-visible { padding-left: 10px; }
-        .card-min:hover::after, .card-min:focus-visible::after { transform: translateX(4px); }
-        .card-min:focus-visible { outline: 3px solid var(--icone); outline-offset: 2px; border-radius: 4px; }
-        @media (prefers-reduced-motion: reduce) { .card-min, .card-min::after { transition: none; } }
+        .painel .conteudo { opacity: 0; translate: 0 16px; transition: opacity .4s ease .1s, translate .5s cubic-bezier(.16,1,.3,1) .1s; }
+        .painel.ativo .vertical { opacity: 0; }
+        .painel.ativo .conteudo { opacity: 1; translate: 0 0; }
+        .painel h2 { margin: 0 0 8px; line-height: .9; white-space: nowrap; }
+        .painel p { margin: 0 0 18px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+        .painel .entrar { display: inline-flex; align-items: center; gap: 10px; font: 800 15px "Urbanist", sans-serif; text-transform: uppercase; letter-spacing: .06em; }
 
-        /* Frontline: papel e tinta, Archivo Expandido */
-        .unidade.marca-frontline { --linha: #111; --icone: #2546e0; background: var(--superficie); border: 2px solid #111; }
-        .unidade.marca-frontline h2 { font: 900 22px "Archivo Expandido", sans-serif; text-transform: lowercase; letter-spacing: -.02em; }
-        .unidade.marca-frontline .card-min span { font: 900 19px/1.1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
-        .unidade.marca-frontline .card-min:hover { color: #2546e0; }
+        .painel.marca-frontline { background: #fffdf7; color: #111; box-shadow: inset 0 0 0 2px #111; }
+        .painel.marca-frontline .vertical, .painel.marca-frontline h2 { font: 900 44px "Archivo Expandido", sans-serif; letter-spacing: -.03em; }
+        .painel.marca-frontline h2 { font-size: clamp(40px, 5vw, 60px); }
+        .painel.marca-frontline .f-marca { position: absolute; top: 26px; left: 28px; width: 64px; height: 64px; font-size: 32px; }
+        .painel.marca-frontline p { color: #4d483e; }
+        .painel.marca-frontline .entrar { color: #2546e0; }
 
-        /* Be One: preto, Anton creme, bloco azul */
-        .unidade.marca-beone { --linha: #3b3229; --icone: #f6d77a; background: #0d0d0d; color: #f3ead8; }
-        .unidade.marca-beone h2 { display: inline-block; font: 400 30px "Anton", sans-serif; text-transform: uppercase; color: #f6d77a; background: #1546d8; padding: 8px 10px 6px; margin-bottom: 14px; }
-        .unidade.marca-beone .card-min span { font: 400 24px/1 "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
-        .unidade.marca-beone .card-min:hover { color: #f6d77a; }
+        .painel.marca-beone { background: #0d0d0d; color: #f3ead8; }
+        .painel.marca-beone .vertical { font: 400 56px "Anton", sans-serif; color: #f6d77a; text-transform: uppercase; }
+        .painel.marca-beone h2 { display: inline-block; align-self: flex-start; font: 400 clamp(52px, 6vw, 84px) "Anton", sans-serif; color: #f6d77a; background: #1546d8; padding: 10px 14px 4px; text-transform: uppercase; }
+        .painel.marca-beone p { color: #b8ac96; margin-top: 10px; }
+        .painel.marca-beone .entrar { color: #f6d77a; }
 
-        /* Base: roxo, Bricolage com sombra 3D */
-        .unidade.marca-base { --linha: #3e2a83; --icone: #ffd600; background: #14082e; color: #f6f1ff; }
-        .unidade.marca-base h2 { font: 800 34px "Bricolage Grotesque", sans-serif; text-transform: uppercase; color: #ff6fd0; text-shadow: 3px 3px 0 #2a14c9; margin-bottom: 14px; }
-        .unidade.marca-base .card-min span { font: 800 21px/1.05 "Bricolage Grotesque", sans-serif; text-transform: uppercase; }
-        .unidade.marca-base .card-min:hover span { color: #ff6fd0; text-shadow: 2px 2px 0 #2a14c9; }
+        .painel.marca-base { background: #14082e; color: #f6f1ff; }
+        .painel.marca-base .vertical, .painel.marca-base h2 { font: 800 56px "Bricolage Grotesque", sans-serif; text-transform: uppercase; color: #ff6fd0; text-shadow: 4px 4px 0 #2a14c9; }
+        .painel.marca-base h2 { font-size: clamp(56px, 6.5vw, 92px); }
+        .painel.marca-base p { color: #c4b7ec; }
+        .painel.marca-base .entrar { color: #ffd600; }
+
+        @media (max-width: 800px) {
+            .paineis { flex-direction: column; height: auto; min-height: 0; }
+            .painel, .painel.ativo { flex: none; min-height: 150px; padding: 22px; }
+            .painel .vertical { display: none; }
+            .painel .conteudo { opacity: 1; translate: 0 0; }
+            .painel.marca-frontline .f-marca { top: 20px; left: auto; right: 20px; width: 44px; height: 44px; font-size: 22px; }
+            .painel h2 { font-size: 44px !important; }
+            .painel p { margin-bottom: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .painel, .painel .vertical, .painel .conteudo { transition: none; } }
+
+        /* Passo 2: a tela inteira assume a marca da unidade e lista as áreas da pessoa */
+        .cabeca-unidade { margin: 8px 0 6px; line-height: .9; }
+        html.marca-frontline .cabeca-unidade { font: 900 clamp(48px, 9vw, 88px) "Archivo Expandido", sans-serif; letter-spacing: -.03em; }
+        html.marca-beone .cabeca-unidade { display: inline-block; text-transform: uppercase; font: 400 clamp(60px, 11vw, 112px) "Anton", sans-serif; color: #f6d77a; background: #1546d8; padding: 12px 16px 4px; }
+        html.marca-base .cabeca-unidade { font: 800 clamp(60px, 11vw, 120px) "Bricolage Grotesque", sans-serif; text-transform: uppercase; color: #ff6fd0; text-shadow: 5px 5px 0 #2a14c9; }
+        .areas { display: grid; grid-template-columns: 1fr; column-gap: 40px; max-width: 900px; border-bottom: 1.5px solid var(--borda); }
+        @media (min-width: 700px) { .areas { grid-template-columns: 1fr 1fr; } }
+        .area {
+            display: flex; align-items: center; gap: 16px; width: 100%; min-height: 68px; padding: 12px 4px;
+            background: none; border: 0; border-top: 1.5px solid var(--borda); color: var(--texto); text-align: left; cursor: pointer;
+            transition: color .2s ease, padding .3s cubic-bezier(.16,1,.3,1);
+        }
+        .area i { width: 22px; text-align: center; font-size: 17px; color: var(--primary); }
+        .area span { flex: 1; }
+        .area::after { content: "\f061"; font: 900 16px "Font Awesome 6 Free"; color: var(--primary); transition: translate .3s cubic-bezier(.16,1,.3,1); }
+        .area:hover, .area:focus-visible { padding-left: 12px; color: var(--primary); }
+        .area:hover::after { translate: 6px 0; }
+        html.marca-frontline .area span { font: 900 24px/1.1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+        html.marca-frontline .area:hover { color: #2546e0; }
+        html.marca-beone .area span { font: 400 32px/1 "Anton", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+        html.marca-beone .area i, html.marca-beone .area::after { color: #f6d77a; }
+        html.marca-beone .area:hover { color: #f6d77a; }
+        html.marca-base .area span { font: 800 28px/1.05 "Bricolage Grotesque", sans-serif; text-transform: uppercase; }
+        html.marca-base .area i, html.marca-base .area::after { color: #ffd600; }
+        html.marca-base .area:hover { color: #ff6fd0; }
+        html.marca-base .area:hover span { text-shadow: 3px 3px 0 #2a14c9; }
+        @media (prefers-reduced-motion: reduce) { .area, .area::after { transition: none; } }
     </style>
 </head>
 <body>
@@ -77,60 +119,88 @@
 <div class="portal-wrapper">
     <header class="topo">
         <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
-        <button class="btn-sair" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
+        <div class="acoes-topo">
+            <button class="btn-topo" id="btnVoltar" type="button" hidden onclick="location.hash = ''"><i class="fas fa-arrow-left" aria-hidden="true"></i> Unidades</button>
+            <button class="btn-topo" type="button" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
+        </div>
     </header>
-    <h1 id="tituloPortal">Oi, <span class="highlight">Visitante</span></h1>
-    <p class="subtitle">Onde você vai servir agora?</p>
 
-    <div class="dept-grid" id="gridDepartamentos"></div>
+    <section id="passoUnidades">
+        <h1 id="tituloPortal">Oi, <span class="highlight">Visitante</span></h1>
+        <p class="subtitle">Escolha a unidade.</p>
+        <div class="paineis" id="paineis"></div>
+    </section>
 
-    <p class="portal-vazio" id="portalVazio" hidden>Peça ao líder do seu ministério ou à administração para liberar o seu acesso.</p>
+    <section id="passoAreas" hidden>
+        <h1 class="cabeca-unidade" id="nomeUnidade"></h1>
+        <p class="subtitle" id="subAreas">Escolha a área.</p>
+        <div class="areas" id="areas"></div>
+    </section>
 
-
+    <p class="portal-vazio" id="portalVazio" hidden>Você ainda não está vinculado a nenhum ministério. Peça ao líder do seu ministério ou à administração para liberar o seu acesso.</p>
 </div>
 
 <script>
     const userLogado = JSON.parse(localStorage.getItem('usuario'));
-    if (!userLogado) {
-        window.location.href = 'login.html';
-    }
+    if (!userLogado) window.location.href = 'login.html';
 
     let primeiroNome = userLogado.nome.split(' ')[0];
-    if(String(userLogado.cargo).toUpperCase() === 'PASTOR') primeiroNome = 'Pr. ' + primeiroNome;
-    
+    if (String(userLogado.cargo).toUpperCase() === 'PASTOR') primeiroNome = 'Pr. ' + primeiroNome;
     document.querySelector('#tituloPortal .highlight').textContent = primeiroNome;
 
-    // Cards por unidade: Frontline, Be One, Base (regras em /unidades.js)
+    // Passo 1: unidades em que a pessoa tem alguma área; passo 2 (#BEONE etc.): as áreas dela nessa unidade
     const cards = cardsDoPortal(userLogado);
-    const grid = document.getElementById('gridDepartamentos');
-    UNIDADES.forEach(u => {
-        const daUnidade = cards.filter(c => unidadeDe(c) === u.chave);
-        if (!daUnidade.length) return;
-        const sec = document.createElement('section');
-        sec.className = 'unidade ' + u.marca;
-        const h2 = document.createElement('h2');
-        h2.textContent = u.nome;
-        const lista = document.createElement('div');
-        lista.className = 'lista';
-        daUnidade.forEach(chave => {
+    const SOBRE = { FRONTLINE: 'Liderança das duas unidades', BEONE: 'Jovens · sábado', BASE: 'Adolescentes · sexta' };
+    const unidades = UNIDADES.filter(u => cards.some(c => unidadeDe(c) === u.chave));
+    const areasDe = u => cards.filter(c => unidadeDe(c) === u.chave);
+
+    const paineis = document.getElementById('paineis');
+    unidades.forEach((u, i) => {
+        const n = areasDe(u).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'painel ' + u.marca + (i === 0 ? ' ativo' : '');
+        b.innerHTML = (u.chave === 'FRONTLINE' ? '<span class="f-marca" aria-hidden="true">F</span>' : '') +
+            '<span class="vertical" aria-hidden="true"></span><span class="conteudo"><h2></h2><p></p><span class="entrar"></span></span>';
+        b.querySelector('.vertical').textContent = u.chave === 'FRONTLINE' ? 'frontline' : u.nome;
+        b.querySelector('h2').textContent = u.chave === 'FRONTLINE' ? 'frontline' : u.nome;
+        b.querySelector('p').textContent = SOBRE[u.chave] || '';
+        b.querySelector('.entrar').innerHTML = `${n} ${n === 1 ? 'área' : 'áreas'} <i class="fas fa-arrow-right" aria-hidden="true"></i>`;
+        b.setAttribute('aria-label', `${u.nome}: ${n} ${n === 1 ? 'área' : 'áreas'}`);
+        const ativar = () => paineis.querySelectorAll('.painel').forEach(p => p.classList.toggle('ativo', p === b));
+        b.addEventListener('mouseenter', ativar);
+        b.addEventListener('focus', ativar);
+        b.onclick = () => { location.hash = u.chave; };
+        paineis.append(b);
+    });
+
+    function mostrar() {
+        const vazio = !unidades.length;
+        document.getElementById('portalVazio').hidden = !vazio;
+        const escolhida = unidades.find(u => u.chave === location.hash.slice(1)) || (unidades.length === 1 ? unidades[0] : null);
+        document.getElementById('passoUnidades').hidden = vazio || !!escolhida;
+        document.getElementById('passoAreas').hidden = !escolhida;
+        document.getElementById('btnVoltar').hidden = !escolhida || unidades.length < 2;
+        document.documentElement.className = escolhida ? escolhida.marca : 'marca-frontline';
+        if (!escolhida) return;
+
+        document.getElementById('nomeUnidade').textContent = escolhida.chave === 'FRONTLINE' ? 'frontline' : escolhida.nome;
+        const lista = document.getElementById('areas');
+        lista.innerHTML = '';
+        areasDe(escolhida).forEach(chave => {
             const cfg = configDe(chave);
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'card-min';
+            b.className = 'area';
             b.innerHTML = `<i class="fas ${cfg.icone}" aria-hidden="true"></i><span></span>`;
             b.querySelector('span').textContent = cfg.nome;
             b.onclick = () => entrarDept(chave);
             lista.append(b);
         });
-        sec.append(h2, lista);
-        grid.append(sec);
-    });
-
-    if (!cards.length) {
-        grid.hidden = true;
-        document.querySelector('.subtitle').textContent = 'Você ainda não está vinculado a nenhum ministério.';
-        document.getElementById('portalVazio').hidden = false;
+        window.scrollTo(0, 0);
     }
+    window.addEventListener('hashchange', mostrar);
+    mostrar();
 
     function entrarDept(chave) {
         const cfg = configDe(chave);
@@ -140,7 +210,7 @@
     }
 
     function deslogarSistema() {
-        localStorage.clear(); 
+        localStorage.clear();
         window.location.href = 'login.html';
     }
 </script>

@@ -29,7 +29,7 @@ class CatalogoUnidadesTest {
 
     @Test
     void frontlineEhUniaoSemRepetir() {
-        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "SALT", "27+", "JOIN", "KIDS", "TECNICA"), ministerios("FRONTLINE"));
+        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "SALT", "JOIN", "KIDS", "TECNICA"), ministerios("FRONTLINE"));
     }
 
     @Test

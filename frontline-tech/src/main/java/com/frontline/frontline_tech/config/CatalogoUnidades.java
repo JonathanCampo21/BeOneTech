@@ -31,7 +31,10 @@ public final class CatalogoUnidades {
     private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base", "#ff6fd0",
             List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT));
 
-    /** Ordem: FRONTLINE, BEONE, BASE. O Frontline lidera a união dos ministérios das unidades. */
+    /** Ministérios que não têm liderança do Frontline (o 27+ é só da Be One). */
+    private static final Set<String> SEM_FRONTLINE = Set.of("27+");
+
+    /** Ordem: FRONTLINE, BEONE, BASE. O Frontline lidera a união dos ministérios das unidades, menos os de SEM_FRONTLINE. */
     public static final List<Unidade> UNIDADES = List.of(
             new Unidade("FRONTLINE", "Frontline", "marca-frontline", "#2546e0", uniao(BEONE, BASE)), BEONE, BASE);
 
@@ -41,7 +44,7 @@ public final class CatalogoUnidades {
         Map<String, Ministerio> m = new LinkedHashMap<>();
         for (Unidade u : unidades)
             for (Ministerio x : u.ministerios())
-                m.putIfAbsent(x.chave(), new Ministerio(x.chave(), x.nome(), x.icone(), List.of()));
+                if (!SEM_FRONTLINE.contains(x.chave())) m.putIfAbsent(x.chave(), new Ministerio(x.chave(), x.nome(), x.icone(), List.of()));
         return List.copyOf(m.values());
     }
 
