@@ -336,7 +336,7 @@
     function ajustarAcessos() {
         const cfg = configDe(deptAtual);
         document.documentElement.style.setProperty('--primary', cfg.cor);
-        document.getElementById('nomeDeptBadge').innerText = cfg.unidadeNome + ' · ' + cfg.nome;
+        document.getElementById('nomeDeptBadge').innerText = cfg.nome;
         document.getElementById('nomeDeptBadge').style.color = cfg.cor;
         document.getElementById('nomeDeptBadge').style.borderColor = cfg.cor;
 

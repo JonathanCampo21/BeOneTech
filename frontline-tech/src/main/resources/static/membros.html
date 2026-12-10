@@ -219,7 +219,7 @@
                 alerta.style.display = 'flex';
                 inputWhats.value = membroEncontradoNoScanner.whatsapp || '';
                 inputWhats.disabled = true; 
-                btnSalvar.innerText = `Vincular ${membroEncontradoNoScanner.nome.split(' ')[0]} ao ${deptAtual}`;
+                btnSalvar.innerText = `Vincular ${membroEncontradoNoScanner.nome.split(' ')[0]} ao ${configDe(deptAtual).nome}`;
             } else {
                 alerta.style.display = 'none';
                 inputWhats.disabled = false;
@@ -269,7 +269,7 @@
             if (tagsHtml === '') tagsHtml = '<span class="tag-funcao" style="color: gray; border-color:#222;">Voluntário Geral</span>';
 
             let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual) : [];
-            let tagOutros = deptsOutros.length > 0 ? `<span class="tag-outros-depts" title="Acessos globais"><i class="fas fa-layer-group"></i> Serve também em: ${deptsOutros.join(', ')}</span>` : '';
+            let tagOutros = deptsOutros.length > 0 ? `<span class="tag-outros-depts" title="Acessos globais"><i class="fas fa-layer-group"></i> Serve também em: ${deptsOutros.map(d => unidadeDe(d) === unidadeDe(deptAtual) ? configDe(d).nome : configDe(d).unidadeNome + ' · ' + configDe(d).nome).join(', ')}</span>` : '';
 
             const fotoMembro = m.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.nome)}&background=222&color=10b981`;
 
@@ -432,7 +432,7 @@
         let deptsRestantes = membro.departamentos ? membro.departamentos.filter(d => d !== deptAtual) : [];
 
         if (deptsRestantes.length > 0) {
-            if (confirm(`O irmão ${nomeMembro} atua em outros ministérios. Deseja apenas REMOVER o acesso dele ao ${deptAtual}?`)) {
+            if (confirm(`O irmão ${nomeMembro} atua em outros ministérios. Deseja apenas REMOVER o acesso dele ao ${configDe(deptAtual).nome}?`)) {
                 
                 let mochilaDeLider = lideranca(membro);
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);

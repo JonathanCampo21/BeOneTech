@@ -377,7 +377,7 @@
 
             const cfg = configDe(deptAtual);
             const badge = document.getElementById('nomeDeptBadge');
-            badge.innerText = cfg.unidadeNome + ' · ' + cfg.nome; badge.style.color = cfg.cor; badge.style.borderColor = cfg.cor;
+            badge.innerText = cfg.nome; badge.style.color = cfg.cor; badge.style.borderColor = cfg.cor;
             document.documentElement.style.setProperty('--primary', cfg.cor);
 
             if (['DEV', 'ADMIN', 'PASTOR'].includes(cargoUser)) {

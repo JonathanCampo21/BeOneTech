@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem('corAtual', cfg.cor);
 
     if (badgeDept) {
-        badgeDept.innerText = cfg.unidadeNome + ' · ' + cfg.nome;
+        badgeDept.innerText = cfg.nome;
         badgeDept.style.color = cfg.cor;
     }
 
