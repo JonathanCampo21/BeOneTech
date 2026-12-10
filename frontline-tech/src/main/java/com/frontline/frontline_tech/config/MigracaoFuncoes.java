@@ -22,13 +22,7 @@ public class MigracaoFuncoes implements CommandLineRunner {
 
     // shortcut: cópia de FUNCOES_POR_DEPARTAMENTO do membros.html, usada só nesta migração;
     // se o catálogo for usado em mais lugares, passe a servi-lo pela API.
-    static final Map<String, List<String>> CATALOGO = Map.of(
-            "LOUVOR", List.of("Vocal", "Violão", "Guitarra", "Baixo", "Bateria", "Teclado", "Ministro", "Diretor Musical"),
-            "COMUNICAÇÃO", List.of("Fotografia", "Storymaker", "Transmissão", "Camera transmissão"),
-            "SALT", List.of("Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula"),
-            "27+", List.of("Organização", "Apoio", "Conselheiro"),
-            "JOIN", List.of("Líder", "Coordenador", "Boas Vindas"),
-            "KIDS", List.of("Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"));
+    static final Map<String, List<String>> CATALOGO = CatalogoUnidades.funcoesDaUnidade("BEONE");
 
     private final MembroRepository repository;
 

@@ -1,0 +1,53 @@
+package com.frontline.frontline_tech.config;
+
+import java.util.*;
+
+/** Fonte única de unidades, ministérios e funções. Ministério novo = uma linha aqui. */
+public final class CatalogoUnidades {
+
+    public record Ministerio(String chave, String nome, String icone, List<String> funcoes) {}
+
+    public record Unidade(String chave, String nome, String marca, List<Ministerio> ministerios) {}
+
+    private static final Ministerio LOUVOR = new Ministerio("LOUVOR", "Louvor", "fa-music",
+            List.of("Vocal", "Violão", "Guitarra", "Baixo", "Bateria", "Teclado", "Ministro", "Diretor Musical"));
+    private static final Ministerio COMUNICACAO = new Ministerio("COMUNICAÇÃO", "Comunicação", "fa-camera",
+            List.of("Fotografia", "Storymaker", "Transmissão", "Camera transmissão"));
+    private static final Ministerio SALT = new Ministerio("SALT", "SALT", "fa-users",
+            List.of("Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula"));
+    private static final Ministerio VINTE_SETE = new Ministerio("27+", "27+", "fa-plus-circle",
+            List.of("Organização", "Apoio", "Conselheiro"));
+    private static final Ministerio JOIN = new Ministerio("JOIN", "JOIN", "fa-handshake",
+            List.of("Líder", "Coordenador", "Boas Vindas"));
+    private static final Ministerio KIDS = new Ministerio("KIDS", "Kids", "fa-child",
+            List.of("Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"));
+    // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Base.
+    private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
+            List.of("Som", "Projeção", "Iluminação", "Transmissão"));
+
+    private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone",
+            List.of(LOUVOR, COMUNICACAO, SALT, VINTE_SETE, JOIN, KIDS));
+    private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base",
+            List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT));
+
+    /** Ordem: FRONTLINE, BEONE, BASE. O Frontline lidera a união dos ministérios das unidades. */
+    public static final List<Unidade> UNIDADES = List.of(
+            new Unidade("FRONTLINE", "Frontline", "marca-frontline", uniao(BEONE, BASE)), BEONE, BASE);
+
+    private CatalogoUnidades() {}
+
+    private static List<Ministerio> uniao(Unidade... unidades) {
+        Map<String, Ministerio> m = new LinkedHashMap<>();
+        for (Unidade u : unidades)
+            for (Ministerio x : u.ministerios())
+                m.putIfAbsent(x.chave(), new Ministerio(x.chave(), x.nome(), x.icone(), List.of()));
+        return List.copyOf(m.values());
+    }
+
+    public static Map<String, List<String>> funcoesDaUnidade(String unidade) {
+        Map<String, List<String>> r = new LinkedHashMap<>();
+        UNIDADES.stream().filter(u -> u.chave().equals(unidade)).findFirst()
+                .ifPresent(u -> u.ministerios().forEach(m -> r.put(m.chave(), m.funcoes())));
+        return r;
+    }
+}
