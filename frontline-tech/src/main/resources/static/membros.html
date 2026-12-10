@@ -32,20 +32,20 @@
 
         .membro-card > div:last-child { flex-shrink: 0; }
 
-        input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; border-radius:6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s;}
+        input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s;}
         input:focus, select:focus { border-color: var(--primary); }
         input:disabled { opacity: 0.5; cursor: not-allowed; }
         
         .admin-only, .boss-only { display: none !important; }
         .search-container { display: flex; margin-bottom: 20px; width: 100%; }
-        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: white; font-family: 'Urbanist', sans-serif; transition: 0.3s; }
+        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: var(--texto); font-family: 'Urbanist', sans-serif; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); outline: none; }
 
         .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
         .sidebar-user:hover { background: var(--superficie-2); border-color: var(--primary); }
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
-        .sidebar-user-info strong { color: white; font-size: 14px; }
+        .sidebar-user-info strong { color: var(--texto); font-size: 14px; }
         .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
 
         .aviso-vinculo { background: color-mix(in srgb, var(--acao) 10%, transparent); border: 1px solid var(--acao); color: var(--acao); padding: 12px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-top: 15px; display: none; align-items: center; gap: 8px; }

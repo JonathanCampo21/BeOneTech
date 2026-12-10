@@ -59,7 +59,7 @@
         .escala-musica-item.clickable:hover { border-color: var(--primary); transform: translateX(5px); }
         .escala-musica-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
         .escala-musica-info { flex: 1; }
-        .escala-musica-info h6 { margin: 0; font-size: 14px; color: white; display: flex; justify-content: space-between; align-items: center;}
+        .escala-musica-info h6 { margin: 0; font-size: 14px; color: var(--texto); display: flex; justify-content: space-between; align-items: center;}
         .escala-musica-info p { margin: 2px 0 0 0; font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;}
 
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 1001; }
@@ -67,7 +67,7 @@
         .genie-modal { position: fixed; background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; z-index: 1002; }
         .genie-modal.active { transform: scale(1); opacity: 1; }
         .genie-header { background: var(--superficie-2); padding: 30px; border-bottom: 2px solid var(--primary); border-radius: 20px 20px 0 0; text-align: center; }
-        .genie-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; color: white; }
+        .genie-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; color: var(--texto); }
         .genie-subtitle { color: var(--primary); font-size: 16px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
         
         .genie-content { padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; transition: 0.3s ease;}
@@ -93,14 +93,14 @@
         
         .admin-only, .boss-only { display: none !important; }
 
-        .search-micro { width: 100%; margin-bottom: 10px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); color: white; border-radius: 6px; font-family: 'Urbanist', sans-serif; transition: 0.3s; box-sizing: border-box;}
+        .search-micro { width: 100%; margin-bottom: 10px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: 'Urbanist', sans-serif; transition: 0.3s; box-sizing: border-box;}
         .search-micro:focus { border-color: var(--primary); outline: none; }
 
         .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
         .sidebar-user:hover { background: var(--superficie-2); border-color: var(--primary); }
         .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
         .sidebar-user-info { display: flex; flex-direction: column; }
-        .sidebar-user-info strong { color: white; font-size: 14px; }
+        .sidebar-user-info strong { color: var(--texto); font-size: 14px; }
         .sidebar-user-info span { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
         
         /* Botões laterais arrumados */
@@ -191,8 +191,8 @@
         </div>
 
         <div style="display:grid; grid-template-columns: 2fr 1fr; gap:15px;">
-            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
-            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color:white; color-scheme:dark; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
+            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: 'Urbanist', sans-serif;">
+            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); color-scheme:dark; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
         </div>
 
         <div class="builder-grid" id="gridConstrutor">
@@ -614,7 +614,7 @@
             return `
             <div class="escala-card" onclick="abrirGenie(${e.id}, event)">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h4 style="color:white; margin:0; font-size: 20px;">${e.titulo || 'Sem Título'} <small style="color: var(--texto-suave);">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
+                    <h4 style="color: var(--texto); margin:0; font-size: 20px;">${e.titulo || 'Sem Título'} <small style="color: var(--texto-suave);">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
                     <div style="display:flex; gap:10px;" class="boss-only">
                         <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: var(--acao);"><i class="fas fa-edit"></i></button>
                         <button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: var(--perigo);"><i class="fas fa-file-pdf"></i></button>

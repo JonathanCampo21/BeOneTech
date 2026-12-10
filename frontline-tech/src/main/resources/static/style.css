@@ -70,7 +70,7 @@ body {
     will-change: transform;
 }
 
-#sidebar h2 { margin-bottom: 40px; text-align: center; font-size: 28px; color: white;}
+#sidebar h2 { margin-bottom: 40px; text-align: center; font-size: 28px; color: var(--texto);}
 #sidebar a { color: var(--text-dim); text-decoration: none; padding: 15px; margin-bottom: 10px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 15px; transition: 0.3s; font-size: 15px; }
 #sidebar a:hover { color: white; background: var(--superficie-2); }
 #sidebar a.active { background-color: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
@@ -127,8 +127,8 @@ body {
     gap: 20px;
 }
 
-.mobile-header h2 { font-size: 20px; font-weight: 900; color: white; margin: 0; }
-.hamburger-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+.mobile-header h2 { font-size: 20px; font-weight: 900; color: var(--texto); margin: 0; }
+.hamburger-btn { background: none; border: none; color: var(--texto); font-size: 24px; cursor: pointer; }
 
 /* =========================================
    RESPONSIVIDADE (MOBILE)

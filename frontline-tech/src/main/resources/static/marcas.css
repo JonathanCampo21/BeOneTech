@@ -91,6 +91,14 @@ html.marca-beone .sidebar-user-info strong { font-weight: 400; font-size: 17px; 
 html.marca-base .sidebar-user-info strong { font-weight: 800; font-size: 15px; }
 html.marca-frontline .sidebar-user-info strong { font-weight: 900; font-size: 13px; }
 
+/* Números e títulos de cartão/janela na voz da marca (como os títulos da página) */
+html[class*="marca-"] :is(.stat-info h3, .escala-date .day, .genie-title, .info-item strong, .header-title h2, .escala-info h4, .kpi-text h4, .min-value) {
+    font-family: var(--fonte-titulo); letter-spacing: var(--track-titulo); font-variant-numeric: tabular-nums;
+}
+html.marca-beone :is(.stat-info h3, .escala-date .day, .genie-title, .info-item strong, .header-title h2, .escala-info h4, .kpi-text h4, .min-value) { font-weight: 400; }
+html.marca-beone :is(.genie-title, .header-title h2, .escala-info h4) { text-transform: uppercase; letter-spacing: .02em; }
+html.marca-base :is(.stat-info h3, .escala-date .day, .genie-title, .info-item strong, .header-title h2, .escala-info h4, .kpi-text h4, .min-value) { font-weight: 800; }
+
 /* ---------- O "F" do Frontline ---------- */
 .f-marca {
     display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
@@ -99,10 +107,10 @@ html.marca-frontline .sidebar-user-info strong { font-weight: 900; font-size: 13
 
 /* Botões e etiquetas com a letra de cada marca */
 :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .btn-salvar-chamada, .btn-add-event, .btn-acao, .btn-zerar,
-    .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-sair) { text-transform: uppercase; }
+    .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-toggle-stack, .btn-print, .btn-submit, .btn-upload-avatar, .btn-excluir, .btn-edit-card, .btn-sair) { text-transform: uppercase; }
 html.marca-beone :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .btn-salvar-chamada, .btn-add-event, .btn-acao, .btn-zerar,
-    .btn-votar, .crop-btn, .btn-rsvp, .role-btn) { font-family: "Anton", sans-serif; font-weight: 400; letter-spacing: .05em; border-radius: 4px; }
+    .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-toggle-stack, .btn-print, .btn-submit, .btn-upload-avatar, .btn-excluir, .btn-edit-card) { font-family: "Anton", sans-serif; font-weight: 400; letter-spacing: .05em; border-radius: 4px; }
 html.marca-base :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .btn-salvar-chamada, .btn-add-event, .btn-acao, .btn-zerar,
-    .btn-votar, .crop-btn, .btn-rsvp, .role-btn) { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .02em; border-radius: 999px; }
+    .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-toggle-stack, .btn-print, .btn-submit, .btn-upload-avatar, .btn-excluir, .btn-edit-card) { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .02em; border-radius: 999px; }
 html.marca-beone :is(.badge, .status-badge, .cargo-badge, .tag-funcao, .vinculo-tag, .tag-outros-depts) { border-radius: 2px; letter-spacing: .06em; }
 html.marca-base :is(.badge, .status-badge, .cargo-badge, .tag-funcao, .vinculo-tag, .tag-outros-depts) { border-radius: 999px; }
