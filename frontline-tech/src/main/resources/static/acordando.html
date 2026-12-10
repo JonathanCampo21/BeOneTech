@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Be One Tech - Acordando o servidor</title>
+    <!-- Página servida pelo service worker enquanto o servidor do Render acorda: não depende de nenhum outro arquivo -->
+    <style>
+        :root { --primary: #FF3300; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+            padding: 24px; background: #050505; color: #f5f5f5;
+            font-family: 'Urbanist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        .caixa { width: 100%; max-width: 380px; text-align: center; }
+        .marca { font-size: 28px; font-weight: 700; margin: 0 0 32px; color: #f5f5f5; }
+        .marca span { color: var(--primary); }
+        .giro {
+            width: 44px; height: 44px; margin: 0 auto 24px; border-radius: 50%;
+            border: 3px solid #262626; border-top-color: var(--primary);
+            animation: girar 0.9s linear infinite;
+        }
+        @keyframes girar { to { transform: rotate(360deg); } }
+        h1 { font-size: 18px; margin: 0 0 8px; }
+        p { color: #a3a3a3; font-size: 15px; line-height: 1.5; margin: 0; }
+        .barra { height: 4px; background: #1a1a1a; border-radius: 2px; margin: 28px 0 10px; overflow: hidden; }
+        .barra div { height: 100%; width: 0; background: var(--primary); transition: width 1s linear; }
+        .tempo { font-size: 13px; color: #737373; font-variant-numeric: tabular-nums; }
+        .erro { display: none; margin-top: 20px; }
+        button {
+            margin-top: 14px; min-height: 44px; padding: 0 20px; border: 1px solid #333; border-radius: 8px;
+            background: #111; color: #f5f5f5; font: inherit; font-weight: 700; cursor: pointer;
+        }
+        button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { .giro { animation-duration: 3s; } .barra div { transition: none; } }
+    </style>
+</head>
+<body>
+<main class="caixa" role="status" aria-live="polite">
+    <p class="marca">Be One <span>Tech</span></p>
+    <div class="giro" aria-hidden="true"></div>
+    <h1>Acordando o servidor…</h1>
+    <p>O sistema fica em repouso quando ninguém está usando. Na primeira visita ele leva até 1 minuto para voltar.</p>
+    <div class="barra" aria-hidden="true"><div id="barra"></div></div>
+    <div class="tempo" id="tempo">0 s</div>
+    <div class="erro" id="erro">
+        <p>Está demorando mais que o normal. Confira a sua internet.</p>
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </div>
+</main>
+<script>
+    // Pergunta ao servidor a cada 3 s; quando ele responde, recarrega a página que a pessoa pediu
+    const inicio = Date.now();
+    const PREVISTO = 60;
+    function relogio() {
+        const s = Math.round((Date.now() - inicio) / 1000);
+        document.getElementById('tempo').textContent = s + ' s';
+        document.getElementById('barra').style.width = Math.min(95, s / PREVISTO * 100) + '%';
+        if (s >= 120) document.getElementById('erro').style.display = 'block';
+    }
+    async function verificar() {
+        try {
+            const r = await fetch('/api/louvores?acordou=' + Date.now(), { cache: 'no-store' });
+            if (r.ok) { document.getElementById('barra').style.width = '100%'; location.reload(); return; }
+        } catch (e) { /* ainda dormindo ou sem internet */ }
+        setTimeout(verificar, 3000);
+    }
+    setInterval(relogio, 1000);
+    verificar();
+</script>
+</body>
+</html>
