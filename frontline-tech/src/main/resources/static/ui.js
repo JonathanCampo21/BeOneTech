@@ -79,3 +79,8 @@
         }).observe(document.body, { childList: true, subtree: true });
     });
 })();
+
+// App instalável (PWA): registra o service worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

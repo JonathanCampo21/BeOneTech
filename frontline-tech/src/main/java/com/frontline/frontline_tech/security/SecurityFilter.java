@@ -38,8 +38,9 @@ public class SecurityFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
                 // ---> MÁGICA DO RADAR <---
-                // Busca o Membro pelo nome (que é o subject salvo no seu Token)
-                Optional<Membro> membroOpt = membroRepository.findByNome(subject);
+                // Busca o Membro pelo id (subject do token); tokens antigos, com nome, não acham ninguém
+                Optional<Membro> membroOpt = subject.matches("\\d+")
+                        ? membroRepository.findById(Long.parseLong(subject)) : Optional.empty();
                 
                 if (membroOpt.isPresent()) {
                     Membro membroLogado = membroOpt.get();

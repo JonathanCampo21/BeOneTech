@@ -15,6 +15,8 @@ import jakarta.persistence.Transient;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -53,7 +55,16 @@ public class Membro {
 
     private String cargo;    // LIDER, PASTOR, MEMBRO
     private String whatsapp; // Número do Zap
-    private String senha;    // Campo para armazenar a senha de acesso
+    // Guarda só o hash BCrypt. A API aceita "senha" na entrada e nunca a devolve.
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String senha;
+
+    // true enquanto a senha for a padrão ("123"): a pessoa ainda não tem acesso próprio
+    @JsonIgnore
+    private Boolean senhaProvisoria;
+
+    public static final String SENHA_PADRAO = "123";
+    private static final BCryptPasswordEncoder HASH = new BCryptPasswordEncoder();
 
     // ---> NOVO: MOCHILA DE LIDERANÇA (Diz de quais extensões ele é chefe)
     // Sem valor padrão: num PUT, null significa "não enviado" e preserva o que está salvo
@@ -132,7 +143,38 @@ public class Membro {
     public void setWhatsapp(String whatsapp) { this.whatsapp = whatsapp; }
 
     public String getSenha() { return senha; }
-    public void setSenha(String senha) { this.senha = senha; }
+
+    // Recebe a senha digitada e guarda o hash; vazio apaga a senha
+    public void setSenha(String senhaDigitada) {
+        if (senhaDigitada == null || senhaDigitada.isBlank()) {
+            this.senha = null;
+            this.senhaProvisoria = null;
+            return;
+        }
+        this.senha = HASH.encode(senhaDigitada);
+        this.senhaProvisoria = SENHA_PADRAO.equals(senhaDigitada);
+    }
+
+    public void copiarSenhaDe(Membro outro) {
+        this.senha = outro.senha;
+        this.senhaProvisoria = outro.senhaProvisoria;
+    }
+
+    public boolean confereSenha(String senhaDigitada) {
+        return senha != null && senhaDigitada != null && HASH.matches(senhaDigitada, senha);
+    }
+
+    // Vai no JSON como "temAcesso": tem senha própria (não a padrão)
+    public boolean isTemAcesso() {
+        return senha != null && !Boolean.TRUE.equals(senhaProvisoria);
+    }
+
+    // Fichas antigas guardavam a senha em texto puro: troca pelo hash. Devolve true se mudou.
+    public boolean migrarSenhaAntiga() {
+        if (senha == null || senha.startsWith("$2")) return false;
+        setSenha(senha);
+        return true;
+    }
 
     public String getFotoPerfil() { return fotoPerfil; }
     public void setFotoPerfil(String fotoPerfil) { this.fotoPerfil = fotoPerfil; }

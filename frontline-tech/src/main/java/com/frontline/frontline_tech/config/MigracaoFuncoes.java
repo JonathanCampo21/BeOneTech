@@ -40,13 +40,16 @@ public class MigracaoFuncoes implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         int migrados = 0;
+        int senhas = 0;
         for (Membro m : repository.findAll()) {
-            if (migrar(m)) {
-                repository.save(m);
-                migrados++;
-            }
+            boolean mudouFuncoes = migrar(m);
+            boolean mudouSenha = m.migrarSenhaAntiga();
+            if (mudouFuncoes) migrados++;
+            if (mudouSenha) senhas++;
+            if (mudouFuncoes || mudouSenha) repository.save(m);
         }
         if (migrados > 0) log.info(">>> Funções por ministério: {} fichas migradas do formato antigo.", migrados);
+        if (senhas > 0) log.info(">>> Senhas: {} trocadas de texto puro para hash.", senhas);
     }
 
     /** Distribui o texto antigo de funções pelos ministérios da ficha. Devolve true se mudou algo. */

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="base.css">
@@ -231,7 +235,7 @@
             if(cargo === 'ADMIN') badgeClass = 'badge-admin';
             if(cargo === 'CONVIDADO') badgeClass = 'badge-convidado';
 
-            const semAcesso = !u.senha || u.senha.trim() === '' || u.senha === '123';
+            const semAcesso = !u.temAcesso;
             const rowClass = semAcesso ? 'class="linha-sem-login"' : '';
             const avisoSemAcesso = semAcesso ? '<br><span style="color: #ef4444; font-size: 12px; font-weight: bold;"><i class="fas fa-exclamation-triangle"></i> SEM LOGIN OFICIAL</span>' : '';
 
@@ -252,11 +256,13 @@
         const idMembro = document.getElementById('selectMembro').value;
         const cargo = document.getElementById('novoCargo').value;
         const senha = document.getElementById('novaSenha').value;
-        if(!idMembro || !senha) return alert("Selecione um membro e defina uma senha!");
+        if(!idMembro) return alert("Selecione um membro!");
 
         const membro = membrosDB.find(m => m.id == idMembro);
+        // Quem já tem acesso pode só mudar o cargo; senha em branco mantém a atual
+        if(!senha && !membro.temAcesso) return alert("Defina uma senha para este membro!");
         membro.cargo = cargo; 
-        membro.senha = senha;
+        if (senha) membro.senha = senha;
         
         if (cargo === 'CONVIDADO') {
             membro.departamentos = [];
@@ -283,7 +289,8 @@
         const u = membrosDB.find(m => m.id == id);
         document.getElementById('selectMembro').value = u.id;
         document.getElementById('novoCargo').value = u.cargo;
-        document.getElementById('novaSenha').value = u.senha || '';
+        document.getElementById('novaSenha').value = '';
+        document.getElementById('novaSenha').placeholder = u.temAcesso ? 'Nova senha (em branco mantém a atual)' : 'Senha inicial';
         document.getElementById('tituloForm').innerHTML = '<i class="fas fa-edit highlight"></i> Editando Acesso';
         document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'});
     }

@@ -22,7 +22,7 @@ public class TokenService {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             return JWT.create()
                     .withIssuer("BeOneTech")
-                    .withSubject(membro.getNome()) // Quem está logando
+                    .withSubject(String.valueOf(membro.getId())) // id do membro: nomes podem se repetir
                     .withClaim("cargo", membro.getCargo()) // Guarda o cargo no crachá
                     .withExpiresAt(dataExpiracao()) // Duração do token
                     .sign(algorithm);
@@ -39,7 +39,7 @@ public class TokenService {
                     .withIssuer("BeOneTech")
                     .build()
                     .verify(token)
-                    .getSubject(); // Se for válido, devolve o nome do membro
+                    .getSubject(); // Se for válido, devolve o id do membro
         } catch (Exception exception) {
             return ""; // Se o token for falso, alterado ou vencido, devolve vazio e a catraca trava
         }

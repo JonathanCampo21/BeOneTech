@@ -1,0 +1,15 @@
+{
+  "name": "Be One Tech",
+  "short_name": "Be One",
+  "description": "Escalas, membros e louvores dos ministérios",
+  "lang": "pt-BR",
+  "start_url": "/login.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "/img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

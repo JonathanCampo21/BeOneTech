@@ -79,7 +79,7 @@ public class MembroController {
             membro.setDepartamentos(new ArrayList<>());
             membro.setFuncoesPorDepartamento(null);
             if (membro.getSenha() == null || membro.getSenha().isEmpty()) {
-                membro.setSenha("123");
+                membro.setSenha(Membro.SENHA_PADRAO);
             }
             if (membro.getCargo() == null || membro.getCargo().isEmpty()) {
                 membro.setCargo("MEMBRO");
@@ -122,9 +122,8 @@ public class MembroController {
                     if (membroAtualizado.getWhatsapp() != null) membro.setWhatsapp(membroAtualizado.getWhatsapp());
                     if (membroAtualizado.getFotoPerfil() != null) membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
                     if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(membroAtualizado.getLiderDe());
-                    if (membroAtualizado.getSenha() != null && !membroAtualizado.getSenha().isEmpty()) {
-                        membro.setSenha(membroAtualizado.getSenha());
-                    }
+                    // Senha recebida já chega com hash (o Jackson usa setSenha): só copia
+                    if (membroAtualizado.getSenha() != null) membro.copiarSenhaDe(membroAtualizado);
 
                     if (membroAtualizado.getDepartamentos() != null) {
                         List<String> depts = new ArrayList<>(membroAtualizado.getDepartamentos());
