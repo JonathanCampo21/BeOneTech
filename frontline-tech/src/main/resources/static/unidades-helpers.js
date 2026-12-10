@@ -49,6 +49,13 @@
   const ministeriosDasUnidades = () => (window.UNIDADES || []).filter(u => u.chave !== 'FRONTLINE')
     .flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
 
-  Object.assign(window, { chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal,
+  // Eventos são escalas; o título diz o tipo: "[LIDERANÇA] ..." (só líderes) ou "[EQUIPE] ..." (reunião com os convidados da equipe)
+  const tipoEvento = titulo => {
+    const t = String(titulo || '');
+    return t.includes('[LIDERANÇA]') ? 'LIDERANCA' : t.includes('[EQUIPE]') ? 'EQUIPE' : 'CULTO';
+  };
+  const tituloLimpo = titulo => String(titulo || '').replace('[LIDERANÇA]', '').replace('[EQUIPE]', '').trim() || 'Sem título';
+
+  Object.assign(window, { tipoEvento, tituloLimpo, chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal,
                           ministeriosDasUnidades });
 })();

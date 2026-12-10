@@ -65,4 +65,13 @@ assert.strictEqual(h.configDe('BASE:TECNICA').cor, '#ff6fd0');
 assert.deepStrictEqual(Array.from(h.ministeriosDasUnidades()),
   ['BEONE:LOUVOR', 'BEONE:COMUNICAÇÃO', 'BEONE:KIDS', 'BASE:LOUVOR', 'BASE:COMUNICAÇÃO', 'BASE:TECNICA']);
 
+// tipo do evento pelo título: reunião de liderança, reunião com a equipe ou culto/escala
+assert.strictEqual(h.tipoEvento('[LIDERANÇA] Alinhamento'), 'LIDERANCA');
+assert.strictEqual(h.tipoEvento('[EQUIPE] Ensaio geral'), 'EQUIPE');
+assert.strictEqual(h.tipoEvento('Culto de Sábado'), 'CULTO');
+assert.strictEqual(h.tipoEvento(null), 'CULTO');
+assert.strictEqual(h.tituloLimpo('[EQUIPE]  Ensaio geral '), 'Ensaio geral');
+assert.strictEqual(h.tituloLimpo('[LIDERANÇA] Alinhamento'), 'Alinhamento');
+assert.strictEqual(h.tituloLimpo(''), 'Sem título');
+
 console.log('ok');

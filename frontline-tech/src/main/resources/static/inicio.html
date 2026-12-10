@@ -535,8 +535,8 @@
             if (e.data) { const p = e.data.split('-'); dia = p[2]; mes = mesesNomes[parseInt(p[1]) - 1]; }
             
             const isReuniao = (e.titulo || '').includes('[LIDERANÇA]');
-            const tituloLimpo = (e.titulo || 'Sem Título').replace('[LIDERANÇA]', '').trim();
-            const iconeSecreto = isReuniao ? '<i class="fas fa-user-tie" style="color: var(--aviso);" title="Reunião Exclusiva"></i>' : '';
+            const tituloLimpo = window.tituloLimpo(e.titulo);
+            const iconeSecreto = isReuniao ? '<i class="fas fa-user-tie" style="color: var(--aviso);" title="Reunião de liderança"></i>' : tipoEvento(e.titulo) === 'EQUIPE' ? '<i class="fas fa-users" style="color: var(--aviso);" title="Reunião com a equipe"></i>' : '';
 
             return `
             <div class="escala-mini-card" style="--stack-color: ${cor};" onclick="abrirEscalaModal(${e.id}, event)">
@@ -618,7 +618,7 @@
         if(!escalaAtualAberta) return;
 
         const isReuniao = (escalaAtualAberta.titulo || '').includes('[LIDERANÇA]');
-        let tituloLimpo = (escalaAtualAberta.titulo || 'Sem Título').replace('[LIDERANÇA]', '').trim();
+        let tituloLimpo = window.tituloLimpo(escalaAtualAberta.titulo);
         if(isReuniao) tituloLimpo = '<i class="fas fa-user-tie" style="color:var(--aviso);"></i> ' + tituloLimpo;
 
         document.getElementById('modalEscalaTitulo').innerHTML = tituloLimpo;

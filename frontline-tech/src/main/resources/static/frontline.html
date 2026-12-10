@@ -204,6 +204,10 @@
         });
         document.getElementById('grupoUnidades').textContent = cfg.nome + ' nas unidades';
         const navU = document.getElementById('navUnidades');
+        const visao = document.createElement('a');
+        visao.href = 'painel_pastor.html?area=' + encodeURIComponent(chave);
+        visao.innerHTML = '<i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visão geral e reuniões</span>';
+        navU.append(visao);
         unidades.forEach(u => {
             const a = document.createElement('a');
             a.href = 'inicio.html';
