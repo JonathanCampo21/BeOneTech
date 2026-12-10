@@ -644,7 +644,7 @@
         if (e.key === 'Escape') document.querySelectorAll('.janela-fundo').forEach(j => { if (j.style.display === 'flex') fecharJanela(j.id); });
     });
 
-    function sair() { localStorage.clear(); location.href = 'login.html'; }
+    function sair() { (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal')); location.href = 'login.html'; }
 
     if (!areaFrontline) document.getElementById('evTipo').value = 'CULTO';
     montarPills(); explicarTipo(); inicializarDashboard();

@@ -12,6 +12,11 @@
     <script src="/unidades.js"></script>
     <script src="ui.js" defer></script>
     <title>Frontline - Portal</title>
+    <script>
+        // Modo claro/escuro do Portal: escolha salva, senão o do aparelho
+        const modoSalvo = localStorage.getItem('modoPortal');
+        if (modoSalvo ? modoSalvo === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('modo-escuro');
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
@@ -112,6 +117,21 @@
         html.marca-base .area:hover { color: #ff6fd0; }
         html.marca-base .area:hover span { text-shadow: 3px 3px 0 #2a14c9; }
         @media (prefers-reduced-motion: reduce) { .area, .area::after { transition: none; } }
+
+        /* Modo escuro: o papel do Frontline vira tinta; Be One e Base já são escuros e ganham contorno para se destacar do fundo */
+        .btn-modo { width: 44px; padding: 0; justify-content: center; }
+        html.modo-escuro.marca-frontline {
+            color-scheme: dark;
+            --fundo: #121110; --superficie: #1c1a18; --superficie-2: #2a2724; --borda: #f4f1e8;
+            --texto: #f4f1e8; --texto-suave: #bdb6a6; --primary: #3a5bff;
+        }
+        html.modo-escuro.marca-frontline .f-marca { background: #f4f1e8; color: #121110; }
+        html.modo-escuro .painel.marca-frontline { background: #1c1a18; color: #f4f1e8; box-shadow: inset 0 0 0 2px #f4f1e8; }
+        html.modo-escuro .painel.marca-frontline p { color: #bdb6a6; }
+        html.modo-escuro .painel.marca-frontline .entrar, html.modo-escuro.marca-frontline .area:hover { color: #9fb0ff; }
+        html.modo-escuro.marca-frontline .area i, html.modo-escuro.marca-frontline .area::after { color: #9fb0ff; }
+        html.modo-escuro .painel.marca-beone { box-shadow: inset 0 0 0 1.5px #4a3f33; }
+        html.modo-escuro .painel.marca-base { box-shadow: inset 0 0 0 1.5px #4b3399; }
     </style>
 </head>
 <body>
@@ -121,6 +141,7 @@
         <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
         <div class="acoes-topo">
             <button class="btn-topo" id="btnVoltar" type="button" hidden onclick="location.hash = ''"><i class="fas fa-arrow-left" aria-hidden="true"></i> Unidades</button>
+            <button class="btn-topo btn-modo" id="btnModo" type="button" onclick="trocarModo()"><i class="fas fa-moon" aria-hidden="true"></i></button>
             <button class="btn-topo" type="button" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
         </div>
     </header>
@@ -181,7 +202,9 @@
         document.getElementById('passoUnidades').hidden = vazio || !!escolhida;
         document.getElementById('passoAreas').hidden = !escolhida;
         document.getElementById('btnVoltar').hidden = !escolhida || unidades.length < 2;
-        document.documentElement.className = escolhida ? escolhida.marca : 'marca-frontline';
+        document.documentElement.classList.remove('marca-frontline', 'marca-beone', 'marca-base');
+        document.documentElement.classList.add(escolhida ? escolhida.marca : 'marca-frontline');
+        mostrarModo();
         if (!escolhida) return;
 
         document.getElementById('nomeUnidade').textContent = escolhida.chave === 'FRONTLINE' ? 'frontline' : escolhida.nome;
@@ -210,8 +233,23 @@
     }
 
     function deslogarSistema() {
-        localStorage.clear();
+        (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal'));
         window.location.href = 'login.html';
+    }
+
+    function mostrarModo() {
+        const escuro = document.documentElement.classList.contains('modo-escuro');
+        const btn = document.getElementById('btnModo');
+        btn.innerHTML = `<i class="fas ${escuro ? 'fa-sun' : 'fa-moon'}" aria-hidden="true"></i>`;
+        btn.setAttribute('aria-label', escuro ? 'Usar modo claro' : 'Usar modo escuro');
+        btn.title = btn.getAttribute('aria-label');
+        btn.setAttribute('aria-pressed', escuro);
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+    }
+    function trocarModo() {
+        const escuro = document.documentElement.classList.toggle('modo-escuro');
+        localStorage.setItem('modoPortal', escuro ? 'escuro' : 'claro');
+        mostrarModo();
     }
 </script>
 

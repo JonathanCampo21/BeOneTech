@@ -115,7 +115,7 @@ function sairSistema() {
     } else if (cardsDoPortal(user).length > 1) {
         window.location.href = 'portal.html';
     } else {
-        localStorage.clear();
+        (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal'));
         window.location.href = 'login.html';
     }
 }
