@@ -1,6 +1,8 @@
 package com.frontline.frontline_tech.config;
 
+import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,14 +22,14 @@ public class MigracaoFuncoes implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(MigracaoFuncoes.class);
 
-    // shortcut: cópia de FUNCOES_POR_DEPARTAMENTO do membros.html, usada só nesta migração;
-    // se o catálogo for usado em mais lugares, passe a servi-lo pela API.
     static final Map<String, List<String>> CATALOGO = CatalogoUnidades.funcoesDaUnidade("BEONE");
 
     private final MembroRepository repository;
+    private final EscalaRepository escalas;
 
-    public MigracaoFuncoes(MembroRepository repository) {
+    public MigracaoFuncoes(MembroRepository repository, EscalaRepository escalas) {
         this.repository = repository;
+        this.escalas = escalas;
     }
 
     @Override
@@ -35,15 +37,62 @@ public class MigracaoFuncoes implements CommandLineRunner {
     public void run(String... args) {
         int migrados = 0;
         int senhas = 0;
+        int unidades = 0;
         for (Membro m : repository.findAll()) {
             boolean mudouFuncoes = migrar(m);
             boolean mudouSenha = m.migrarSenhaAntiga();
+            boolean mudouUnidade = prefixarUnidade(m);
             if (mudouFuncoes) migrados++;
             if (mudouSenha) senhas++;
-            if (mudouFuncoes || mudouSenha) repository.save(m);
+            if (mudouUnidade) unidades++;
+            if (mudouFuncoes || mudouSenha || mudouUnidade) repository.save(m);
         }
+        for (Escala e : escalas.findAll()) {
+            if (prefixarUnidade(e)) {
+                escalas.save(e);
+                unidades++;
+            }
+        }
+        if (unidades > 0) log.info(">>> Unidades: {} fichas e escalas passaram para a Be One.", unidades);
         if (migrados > 0) log.info(">>> Funções por ministério: {} fichas migradas do formato antigo.", migrados);
         if (senhas > 0) log.info(">>> Senhas: {} trocadas de texto puro para hash.", senhas);
+    }
+
+    /** Chaves sem unidade viram Be One (BEONE:LOUVOR). Devolve true se mudou algo; rodar de novo não muda nada. */
+    public static boolean prefixarUnidade(Membro m) {
+        boolean mudou = false;
+        if (m.getDepartamentos() != null) {
+            List<String> novos = m.getDepartamentos().stream().map(CatalogoUnidades::normalizar).distinct().toList();
+            if (!novos.equals(m.getDepartamentos())) {
+                m.setDepartamentos(new ArrayList<>(novos));
+                mudou = true;
+            }
+        }
+        Map<String, String> funcoes = new HashMap<>();
+        m.getFuncoesPorDepartamento().forEach((d, f) -> funcoes.merge(CatalogoUnidades.normalizar(d), f, (a, b) -> a + ", " + b));
+        if (!funcoes.equals(m.getFuncoesPorDepartamento())) {
+            m.getFuncoesPorDepartamento().clear();
+            m.getFuncoesPorDepartamento().putAll(funcoes);
+            mudou = true;
+        }
+        List<String> lider = Membro.separar(m.getLiderDe());
+        if (!lider.isEmpty()) {
+            String novo = String.join(", ", lider.stream().map(CatalogoUnidades::normalizar).distinct().toList());
+            if (!novo.equals(m.getLiderDe())) {
+                m.setLiderDe(novo);
+                mudou = true;
+            }
+        }
+        return mudou;
+    }
+
+    /** Escala sem ministério era do Louvor (o mesmo padrão que o PDF já usava). */
+    public static boolean prefixarUnidade(Escala e) {
+        String atual = e.getDepartamento();
+        String novo = CatalogoUnidades.normalizar(atual == null || atual.isBlank() ? "LOUVOR" : atual);
+        if (novo.equals(atual)) return false;
+        e.setDepartamento(novo);
+        return true;
     }
 
     /** Distribui o texto antigo de funções pelos ministérios da ficha. Devolve true se mudou algo. */

@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ public class MembroController {
         if (departamento == null || departamento.trim().isEmpty()) {
             return todosOsMembros;
         }
-        String dept = departamento.trim();
+        String dept = CatalogoUnidades.normalizar(departamento);
         List<Membro> doMinisterio = todosOsMembros.stream()
                 .filter(m -> m.getDepartamentos() != null && m.getDepartamentos().contains(dept))
                 .toList();
@@ -61,7 +62,7 @@ public class MembroController {
         }
 
         String nomeFormatado = novoMembro.getNome().trim();
-        String dept = departamentoAtual == null ? "" : departamentoAtual.trim();
+        String dept = CatalogoUnidades.normalizar(departamentoAtual);
 
         Optional<Membro> membroExistenteOpt = membroRepository.findAll().stream()
                 .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nomeFormatado))
@@ -71,11 +72,12 @@ public class MembroController {
         if (membroExistenteOpt.isPresent()) {
             membro = membroExistenteOpt.get();
             if (novoMembro.getLiderDe() != null) {
-                membro.setLiderDe(novoMembro.getLiderDe());
+                membro.setLiderDe(lideranca(novoMembro.getLiderDe()));
             }
         } else {
             membro = novoMembro;
             membro.setNome(nomeFormatado);
+            membro.setLiderDe(lideranca(membro.getLiderDe()));
             membro.setDepartamentos(new ArrayList<>());
             membro.setFuncoesPorDepartamento(null);
             if (membro.getSenha() == null || membro.getSenha().isEmpty()) {
@@ -112,7 +114,7 @@ public class MembroController {
     @PutMapping("/{id}")
     public ResponseEntity<Membro> atualizarMembro(@PathVariable Long id, @RequestBody Membro membroAtualizado,
                                                   @RequestParam(required = false) String departamento) {
-        String dept = departamento == null ? "" : departamento.trim();
+        String dept = CatalogoUnidades.normalizar(departamento);
         return membroRepository.findById(id)
                 .map(membro -> {
                     if (membroAtualizado.getNome() != null && !membroAtualizado.getNome().trim().isEmpty()) {
@@ -121,17 +123,19 @@ public class MembroController {
                     if (membroAtualizado.getCargo() != null) membro.setCargo(membroAtualizado.getCargo());
                     if (membroAtualizado.getWhatsapp() != null) membro.setWhatsapp(membroAtualizado.getWhatsapp());
                     if (membroAtualizado.getFotoPerfil() != null) membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
-                    if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(membroAtualizado.getLiderDe());
+                    if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(lideranca(membroAtualizado.getLiderDe()));
                     // Senha recebida já chega com hash (o Jackson usa setSenha): só copia
                     if (membroAtualizado.getSenha() != null) membro.copiarSenhaDe(membroAtualizado);
 
                     if (membroAtualizado.getDepartamentos() != null) {
-                        List<String> depts = new ArrayList<>(membroAtualizado.getDepartamentos());
+                        List<String> depts = new ArrayList<>(membroAtualizado.getDepartamentos().stream()
+                                .map(CatalogoUnidades::normalizar).filter(d -> !d.isEmpty()).distinct().toList());
                         membro.setDepartamentos(depts);
                         // Saiu de um ministério: some a função e a liderança dele lá
                         membro.getFuncoesPorDepartamento().keySet().retainAll(depts);
                         membro.setLiderDe(Membro.separar(membro.getLiderDe()).stream()
-                                .filter(depts::contains).collect(Collectors.joining(", ")));
+                                .filter(d -> depts.contains(d) || d.startsWith("FRONTLINE:"))
+                                .collect(Collectors.joining(", ")));
                     }
 
                     if (!dept.isEmpty() && membroAtualizado.getFuncaoInformada() != null) {
@@ -143,5 +147,11 @@ public class MembroController {
                     return ResponseEntity.ok(salvo);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** Liderança com chaves de unidade (página antiga pode mandar "LOUVOR"). A do Frontline não depende de ser membro. */
+    private static String lideranca(String texto) {
+        return texto == null ? null : Membro.separar(texto).stream().map(CatalogoUnidades::normalizar)
+                .distinct().collect(Collectors.joining(", "));
     }
 }

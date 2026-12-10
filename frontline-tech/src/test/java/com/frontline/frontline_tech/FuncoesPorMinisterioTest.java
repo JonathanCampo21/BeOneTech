@@ -44,10 +44,11 @@ class FuncoesPorMinisterioTest {
     }
 
     @Test
+    // dados como ficam no banco após a migração (BEONE:); as chamadas usam chaves antigas de propósito
     void listagemMostraSoQuemTemVinculoESoAsFuncoesDoMinisterio() {
-        Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT");
-        ana.definirFuncoes("LOUVOR", "Vocal");
-        ana.definirFuncoes("SALT", "Conselheiro");
+        Membro ana = membro(1, "Ana", "MEMBRO", "BEONE:LOUVOR", "BEONE:SALT");
+        ana.definirFuncoes("BEONE:LOUVOR", "Vocal");
+        ana.definirFuncoes("BEONE:SALT", "Conselheiro");
         Membro convidado = membro(2, "Visitante", "CONVIDADO");
         Membro pastor = membro(3, "Pr. João", "PASTOR");
         when(repo.findAllByOrderByNomeAsc()).thenReturn(List.of(ana, convidado, pastor));
@@ -62,9 +63,9 @@ class FuncoesPorMinisterioTest {
 
     @Test
     void editarFuncaoNumMinisterioNaoMexeNoOutro() {
-        Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT");
-        ana.definirFuncoes("LOUVOR", "Vocal");
-        ana.definirFuncoes("SALT", "Conselheiro");
+        Membro ana = membro(1, "Ana", "MEMBRO", "BEONE:LOUVOR", "BEONE:SALT");
+        ana.definirFuncoes("BEONE:LOUVOR", "Vocal");
+        ana.definirFuncoes("BEONE:SALT", "Conselheiro");
         when(repo.findById(1L)).thenReturn(Optional.of(ana));
 
         Membro corpo = new Membro();
@@ -72,8 +73,8 @@ class FuncoesPorMinisterioTest {
         corpo.setDepartamentos(List.of("LOUVOR", "SALT"));
         controller.atualizarMembro(1L, corpo, "LOUVOR");
 
-        assertEquals("Vocal, Violão", ana.getFuncoesPorDepartamento().get("LOUVOR"));
-        assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("SALT"));
+        assertEquals("Vocal, Violão", ana.getFuncoesPorDepartamento().get("BEONE:LOUVOR"));
+        assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("BEONE:SALT"));
     }
 
     @Test
@@ -96,18 +97,18 @@ class FuncoesPorMinisterioTest {
 
     @Test
     void sairDeUmMinisterioApagaFuncaoELiderancaSoDele() {
-        Membro caio = membro(1, "Caio", "LIDER", "LOUVOR", "JOIN");
-        caio.setLiderDe("LOUVOR, JOIN");
-        caio.definirFuncoes("LOUVOR", "Baixo");
-        caio.definirFuncoes("JOIN", "Coordenador");
+        Membro caio = membro(1, "Caio", "LIDER", "BEONE:LOUVOR", "BEONE:JOIN");
+        caio.setLiderDe("BEONE:LOUVOR, BEONE:JOIN");
+        caio.definirFuncoes("BEONE:LOUVOR", "Baixo");
+        caio.definirFuncoes("BEONE:JOIN", "Coordenador");
         when(repo.findById(1L)).thenReturn(Optional.of(caio));
 
         Membro corpo = new Membro();
         corpo.setDepartamentos(List.of("LOUVOR"));
         controller.atualizarMembro(1L, corpo, null);
 
-        assertEquals(Map.of("LOUVOR", "Baixo"), caio.getFuncoesPorDepartamento());
-        assertEquals("LOUVOR", caio.getLiderDe());
+        assertEquals(Map.of("BEONE:LOUVOR", "Baixo"), caio.getFuncoesPorDepartamento());
+        assertEquals("BEONE:LOUVOR", caio.getLiderDe());
     }
 
     @Test

@@ -44,6 +44,19 @@ public final class CatalogoUnidades {
         return List.copyOf(m.values());
     }
 
+    /** Mesmas regras do chaveNormalizada() do navegador: sem unidade = Be One; "MIDIA" antigo = Comunicação. */
+    public static String normalizar(String chave) {
+        String c = chave == null ? "" : chave.trim().toUpperCase(Locale.ROOT);
+        if (c.isEmpty()) return "";
+        if (c.equals("MIDIA")) return "BEONE:COMUNICAÇÃO";
+        return c.contains(":") ? c : "BEONE:" + c;
+    }
+
+    public static String ministerioDe(String chave) {
+        String c = normalizar(chave);
+        return c.substring(c.indexOf(':') + 1);
+    }
+
     public static Map<String, List<String>> funcoesDaUnidade(String unidade) {
         Map<String, List<String>> r = new LinkedHashMap<>();
         UNIDADES.stream().filter(u -> u.chave().equals(unidade)).findFirst()

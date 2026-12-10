@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.service.PdfService;
@@ -28,7 +29,7 @@ public class EscalaController {
     @GetMapping
     public List<Escala> listarEscalas(@RequestParam(required = false) String departamento) {
         if (departamento != null && !departamento.trim().isEmpty()) {
-            return escalaRepository.findByDepartamento(departamento);
+            return escalaRepository.findByDepartamento(CatalogoUnidades.normalizar(departamento));
         }
         return escalaRepository.findAll();
     }
@@ -85,6 +86,7 @@ public class EscalaController {
                 // Filtra pelo departamento primeiro, se houver
                 List<Escala> baseList;
                 if (departamento != null && !departamento.trim().isEmpty()) {
+                    departamento = CatalogoUnidades.normalizar(departamento);
                     baseList = escalaRepository.findByDepartamento(departamento);
                     nomeArquivo = "Escalas_" + departamento + ".pdf";
                 } else {

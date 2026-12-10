@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.service;
 
+import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.model.Louvor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +38,8 @@ public class PdfService {
             map.put("titulo", e.getTitulo() != null ? e.getTitulo() : "Evento sem título");
             
             // Variável pro Thymeleaf pintar a cor
-            map.put("departamento", e.getDepartamento() != null ? e.getDepartamento() : "LOUVOR");
+            // O template compara só o nome do ministério (LOUVOR, SALT...), sem a unidade
+            map.put("departamento", CatalogoUnidades.ministerioDe(chaveOuLouvor(e.getDepartamento())));
 
             String dataStr = e.getData();
             if (dataStr != null && dataStr.contains("-")) {
@@ -161,14 +163,7 @@ public class PdfService {
         }
 
         // 🔀 ROTEAMENTO DE TEMPLATES 
-        String templateName = "template-pdf-padrao"; 
-        
-        if (!escalasFormatadas.isEmpty()) {
-            String dept = (String) escalasFormatadas.get(0).get("departamento");
-            if ("LOUVOR".equalsIgnoreCase(dept)) {
-                templateName = "template-pdf-louvor"; 
-            }
-        }
+        String templateName = escalas.isEmpty() ? "template-pdf-padrao" : templatePara(escalas.get(0).getDepartamento());
 
         String html = templateEngine.process(templateName, context);
 
@@ -179,5 +174,14 @@ public class PdfService {
         renderer.createPDF(outputStream);
 
         return outputStream.toByteArray();
+    }
+
+    private static String chaveOuLouvor(String dept) {
+        return dept == null || dept.isBlank() ? "BEONE:LOUVOR" : dept;
+    }
+
+    public static String templatePara(String departamento) {
+        return CatalogoUnidades.ministerioDe(chaveOuLouvor(departamento)).equals("LOUVOR")
+                ? "template-pdf-louvor" : "template-pdf-padrao";
     }
 }
