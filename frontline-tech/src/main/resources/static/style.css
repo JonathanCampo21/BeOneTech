@@ -13,7 +13,7 @@
 body {
     background-color: var(--bg-color);
     color: var(--texto);
-    font-family: 'Urbanist', sans-serif;
+    font-family: var(--fonte-texto);
     overflow: hidden; 
 }
 

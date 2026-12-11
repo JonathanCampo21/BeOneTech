@@ -33,7 +33,7 @@
         .field-data { flex: 1; }
         .field-label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; margin-bottom: 5px; }
         
-        .field-input { width: 100%; background: transparent; border: none; color: var(--texto); font-size: 16px; font-family: 'Urbanist', sans-serif; outline: none; transition: 0.3s; padding: 0; }
+        .field-input { width: 100%; background: transparent; border: none; color: var(--texto); font-size: 16px; font-family: var(--fonte-texto); outline: none; transition: 0.3s; padding: 0; }
         .field-input:disabled { color: var(--texto); opacity: 1; }
         .field-input.editing { background: var(--fundo); border: 1px solid var(--primary); padding: 12px; border-radius: 6px; margin-top: 5px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 10%, transparent); }
         
@@ -41,14 +41,14 @@
         .btn-edit:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
         
         .btn-save-container { display: none; margin-top: 25px; }
-        .btn-save { width: 100%; padding: 15px; background: var(--primary); color: black; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Urbanist', sans-serif; font-size: 16px; transition: 0.3s; }
+        .btn-save { width: 100%; padding: 15px; background: var(--primary); color: black; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: var(--fonte-texto); font-size: 16px; transition: 0.3s; }
         .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 15px color-mix(in srgb, var(--primary) 30%, transparent); }
         
         .senha-section { display: none; background: var(--superficie-2); padding: 20px; border-radius: 8px; border: 1px solid var(--borda); margin-top: 20px; animation: fadeIn 0.3s ease; }
-        .senha-section input { width: 100%; padding: 12px; background: var(--fundo); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; outline: none; margin-bottom: 15px; font-family: 'Urbanist', sans-serif; }
+        .senha-section input { width: 100%; padding: 12px; background: var(--fundo); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; outline: none; margin-bottom: 15px; font-family: var(--fonte-texto); }
         .senha-section input:focus { border-color: var(--primary); }
 
-        .btn-outline { width: 100%; background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Urbanist', sans-serif; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px;}
+        .btn-outline { width: 100%; background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: var(--fonte-texto); display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px;}
         .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
         .cargo-badge { display: inline-block; padding: 5px 12px; background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 20px; border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
@@ -70,7 +70,7 @@
         .crop-container { width: 90%; max-width: 400px; height: 400px; background: #000; margin-bottom: 20px; }
         .crop-container img { max-width: 100%; display: block; }
         .crop-actions { display: flex; gap: 15px; width: 90%; max-width: 400px; }
-        .crop-btn { flex: 1; padding: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; font-family: 'Urbanist', sans-serif; border: none; font-size: 16px; transition: 0.2s;}
+        .crop-btn { flex: 1; padding: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; font-family: var(--fonte-texto); border: none; font-size: 16px; transition: 0.2s;}
         .crop-btn.cancel { background: transparent; color: var(--perigo); border: 1px solid var(--perigo); }
         .crop-btn.confirm { background: var(--primary); color: black; }
     </style>

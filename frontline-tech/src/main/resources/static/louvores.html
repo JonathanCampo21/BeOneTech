@@ -18,7 +18,7 @@
 
     <style>
         /* CSS ESPECÍFICO DESTA TELA */
-        .btn { padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Urbanist', sans-serif; transition: 0.2s; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;}
+        .btn { padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: var(--fonte-texto); transition: 0.2s; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;}
         .btn-primary { background: var(--primary); color: #000; }
         .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
         .btn-outline { background: transparent; border: 1px solid var(--borda); color: white; }
@@ -62,18 +62,18 @@
         .input-group { display: flex; flex-direction: column; gap: 5px; }
         .input-group.full { grid-column: span 2; }
         label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; font-weight: bold; }
-        input { padding: 12px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s; }
+        input { padding: 12px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; outline: none; font-family: var(--fonte-texto); width: 100%; transition: 0.3s; }
         input:focus { border-color: var(--primary); }
 
         #imgUpload { display: none; }
-        .custom-file-upload { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--text-dim); border-radius: 6px; cursor: pointer; font-family: 'Urbanist', sans-serif; font-weight: bold; transition: 0.3s; width: 100%; }
+        .custom-file-upload { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--text-dim); border-radius: 6px; cursor: pointer; font-family: var(--fonte-texto); font-weight: bold; transition: 0.3s; width: 100%; }
         .custom-file-upload:hover { border-color: var(--primary); color: white; background: var(--borda); }
         .custom-file-upload i { color: var(--primary); }
         .custom-file-upload.selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
         .admin-only, .boss-only { display: none !important; }
         
         .search-container { display: flex; margin-top: 20px; width: 100%; }
-        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: var(--texto); font-family: 'Urbanist', sans-serif; transition: 0.3s; }
+        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: var(--texto); font-family: var(--fonte-texto); transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); outline: none; }
 
         /* ESTILO DO USUÁRIO NA SIDEBAR (CLICÁVEL) */

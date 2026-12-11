@@ -48,7 +48,7 @@
         .escala-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; padding: 20px; margin-bottom: 20px; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda)); display: flex; flex-direction: column; gap: 15px; cursor: pointer; transition: 0.3s;}
         .escala-card:hover { background: var(--superficie-2); border-color: var(--primary); transform: translateY(-3px);}
         
-        .btn { padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: 'Urbanist', sans-serif; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; }
+        .btn { padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: var(--fonte-texto); transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; }
         .btn-primary { background: var(--primary); color: #000; width: 100%; margin-top: 20px; }
         .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
         .btn-icon { background: none; border: 1px solid var(--borda); padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; color: white;}
@@ -93,7 +93,7 @@
         
         .admin-only, .boss-only { display: none !important; }
 
-        .search-micro { width: 100%; margin-bottom: 10px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: 'Urbanist', sans-serif; transition: 0.3s; box-sizing: border-box;}
+        .search-micro { width: 100%; margin-bottom: 10px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: var(--fonte-texto); transition: 0.3s; box-sizing: border-box;}
         .search-micro:focus { border-color: var(--primary); outline: none; }
 
         .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
@@ -106,7 +106,7 @@
         /* Botões laterais arrumados */
         .btn-sidebar-acao { 
             width: 100%; background: transparent; padding: 12px; border-radius: 8px; 
-            font-weight: bold; cursor: pointer; font-family: 'Urbanist', sans-serif; 
+            font-weight: bold; cursor: pointer; font-family: var(--fonte-texto); 
             transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; 
         }
         .btn-trocar { color: var(--acao); border: 1px dashed var(--acao); margin-top: 20px; margin-bottom: 10px; }
@@ -191,8 +191,8 @@
         </div>
 
         <div style="display:grid; grid-template-columns: 2fr 1fr; gap:15px;">
-            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: 'Urbanist', sans-serif;">
-            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); color-scheme:dark; border-radius: 6px; font-family: 'Urbanist', sans-serif;">
+            <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: var(--fonte-texto);">
+            <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); color-scheme:dark; border-radius: 6px; font-family: var(--fonte-texto);">
         </div>
 
         <div class="builder-grid" id="gridConstrutor">

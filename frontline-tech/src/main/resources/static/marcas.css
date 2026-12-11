@@ -3,12 +3,12 @@
    A classe vai no <html> (marca-frontline / marca-beone / marca-base); o auth.js aplica a da unidade.
    ========================================= */
 
-@font-face { font-family: "Urbanist"; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Urbanist"; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0, U+A720-A7FF; }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url("fonts/archivo-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url("fonts/archivo-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("fonts/anton-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 @font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("fonts/anton-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("fonts/bricolage-grotesque-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("fonts/bricolage-grotesque-800-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
 @font-face { font-family: "Archivo Expandido"; font-weight: 900; font-display: swap; src: url("fonts/archivo-expandido-900-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 @font-face { font-family: "Archivo Expandido"; font-weight: 900; font-display: swap; src: url("fonts/archivo-expandido-900-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
 @font-face { font-family: "Permanent Marker"; font-weight: 400; font-display: swap; src: url("fonts/permanent-marker-400-latin.woff2") format("woff2"); }
@@ -18,7 +18,7 @@
     --acao: #3b82f6; --perigo: #ef4444; --perigo-forte: #dc2626; --sucesso: #10b981; --aviso: #f59e0b; --laranja: #ff5722;
     --fundo: #0a0a0a; --superficie: #111; --superficie-2: #1a1a1a; --borda: #333;
     --texto: #f3f4f6; --texto-suave: #9ca3af; --no-primary: #0a0a0a;
-    --fonte-titulo: "Urbanist", sans-serif; --caixa-titulo: none; --track-titulo: 0;
+    --fonte-titulo: "Archivo", sans-serif; --fonte-texto: "Archivo", sans-serif; --caixa-titulo: none; --track-titulo: 0;
     --bg-color: var(--fundo); --text-dim: var(--texto-suave);
 }
 
@@ -28,7 +28,7 @@ html.marca-beone {
     --texto: #f3ead8; --texto-suave: #b8ac96;
     --primary: #f6d77a; --no-primary: #1a1204;
     --azul: #1546d8; --tijolo: #b8432b;
-    --fonte-titulo: "Anton", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: .01em;
+    --fonte-titulo: "Anton", "Archivo", sans-serif; --fonte-texto: "Archivo", sans-serif; --caixa-titulo: uppercase; --track-titulo: .01em;
 }
 html.marca-base {
     --acao: #22d3ee; --perigo: #ff5c7a; --perigo-forte: #e23a5c; --sucesso: #5ee6a8; --aviso: #ffd600; --laranja: #ff6fd0;
@@ -36,7 +36,7 @@ html.marca-base {
     --texto: #f6f1ff; --texto-suave: #c4b7ec;
     --primary: #ff6fd0; --no-primary: #14082e;
     --roxo: #3412f0; --sombra-3d: #2a14c9; --amarelo: #ffd600; --ciano: #22d3ee;
-    --fonte-titulo: "Bricolage Grotesque", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.01em;
+    --fonte-titulo: "Bricolage Grotesque", "Archivo", sans-serif; --fonte-texto: "Bricolage Grotesque", "Archivo", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.01em;
 }
 html.marca-frontline {
     --acao: #2546e0; --perigo: #c4281d; --perigo-forte: #a51f16; --sucesso: #1f7a4d; --aviso: #b26a00; --laranja: #e2362a;
@@ -45,7 +45,7 @@ html.marca-frontline {
     --texto: #111; --texto-suave: #4d483e;
     --primary: #2546e0; --no-primary: #fff;
     --vermelho: #e2362a; --postit: #f7ef5a;
-    --fonte-titulo: "Archivo Expandido", "Urbanist", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.02em;
+    --fonte-titulo: "Archivo Expandido", "Archivo", sans-serif; --fonte-texto: "Archivo", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.02em;
 }
 
 html[class*="marca-"] body { background-color: var(--fundo); color: var(--texto); }

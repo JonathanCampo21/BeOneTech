@@ -32,13 +32,13 @@
 
         .membro-card > div:last-child { flex-shrink: 0; }
 
-        input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: 'Urbanist', sans-serif; width: 100%; transition: 0.3s;}
+        input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: var(--fonte-texto); width: 100%; transition: 0.3s;}
         input:focus, select:focus { border-color: var(--primary); }
         input:disabled { opacity: 0.5; cursor: not-allowed; }
         
         .admin-only, .boss-only { display: none !important; }
         .search-container { display: flex; margin-bottom: 20px; width: 100%; }
-        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: var(--texto); font-family: 'Urbanist', sans-serif; transition: 0.3s; }
+        .search-input { width: 100%; background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px 20px; border-radius: 8px; color: var(--texto); font-family: var(--fonte-texto); transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); outline: none; }
 
         .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; transition: 0.3s; border-radius: 8px;}
@@ -119,7 +119,7 @@
         <p style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0;"><i class="fas fa-tags"></i> Selecione a(s) função(ões) dele NESTE ministério:</p>
         <div class="funcoes-grid" id="listaFuncoes"></div>
         
-        <button id="btnSalvarMembro" onclick="salvarMembro()" style="width:100%; padding:15px; background:var(--primary); color:#000; border:none; border-radius:6px; font-weight:900; font-size:16px; cursor:pointer; font-family: 'Urbanist', sans-serif; text-transform: uppercase; letter-spacing: 1px;">Cadastrar Membro</button>
+        <button id="btnSalvarMembro" onclick="salvarMembro()" style="width:100%; padding:15px; background:var(--primary); color:#000; border:none; border-radius:6px; font-weight:900; font-size:16px; cursor:pointer; font-family: var(--fonte-texto); text-transform: uppercase; letter-spacing: 1px;">Cadastrar Membro</button>
     </div>
 
     <div class="search-container">
