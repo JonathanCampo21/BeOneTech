@@ -140,7 +140,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Visão geral</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -795,7 +795,7 @@
         const dataFmt = escala.data ? escala.data.split('-').reverse().join('/') : '';
         const link = window.location.origin + `/escala-wpp.html?id=${id}`;
         
-        const mensagem = `*ESCALA BE ONE TECH*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes e confirme sua presença no link:*\n${link}`;
+        const mensagem = `*ESCALA ${configDe(deptAtual).unidadeNome.toUpperCase()} · ${configDe(deptAtual).nome.toUpperCase()}*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes e confirme sua presença no link:*\n${link}`;
         
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`, '_blank');
     }

@@ -110,7 +110,7 @@
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
-    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Painel Executivo</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only" style="color: var(--primary);"><i class="fas fa-chart-pie"></i> Visão geral</a>
     <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
     
     <div style="flex-grow: 1;"></div> 
@@ -222,6 +222,7 @@
 
     const user = JSON.parse(localStorage.getItem('usuario')) || {cargo: 'MEMBRO'};
     const cargoUser = String(user.cargo).toUpperCase().trim();
+    const podeGerir = ['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser) || (cargoUser === 'LIDER' && ehLiderDe(user, chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR')));
     let louvoresDB = [];
     let idEditando = null;
     let imagemBase64 = "";
@@ -300,7 +301,7 @@
             const linkAdmin = document.getElementById('linkAdmin');
             if(linkAdmin) { linkAdmin.classList.remove('admin-only'); linkAdmin.style.display = 'flex'; }
         }
-        if (['DEV', 'LIDER'].includes(cargoUser)) {
+        if (podeGerir) {
             document.querySelectorAll('.boss-only').forEach(el => {
                 el.classList.remove('boss-only');
                 if(el.tagName !== 'BUTTON') el.style.display = 'flex';
@@ -319,7 +320,7 @@
 
     function renderizarGrid() {
         const grid = document.getElementById('gridLouvores');
-        const isChefia = ['DEV', 'LIDER'].includes(cargoUser);
+        const isChefia = podeGerir;
         const termoBusca = document.getElementById('buscaLouvor').value.toLowerCase();
 
         let filtrados = louvoresDB.filter(l => 
