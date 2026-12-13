@@ -89,10 +89,10 @@ class SenhaELoginTest {
 
         Membro corpo = new Membro();
         corpo.setSenha("nova");
-        membros.atualizarMembro(1L, corpo, null);
+        membros.atualizarMembro(1L, corpo, null, PermissaoFichaTest.como(1));
         assertTrue(salvo.confereSenha("nova"));
 
-        membros.atualizarMembro(1L, new Membro(), null); // sem senha: mantém
+        membros.atualizarMembro(1L, new Membro(), null, PermissaoFichaTest.como(1)); // sem senha: mantém
         assertTrue(salvo.confereSenha("nova"));
     }
 

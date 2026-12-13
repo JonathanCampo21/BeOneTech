@@ -24,6 +24,7 @@ class FuncoesPorMinisterioTest {
     void setUp() {
         repo = mock(MembroRepository.class);
         when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(repo.findById(99L)).thenReturn(Optional.of(membro(99, "Admin", "ADMIN")));
         controller = new MembroController();
         ReflectionTestUtils.setField(controller, "membroRepository", repo);
     }
@@ -71,7 +72,7 @@ class FuncoesPorMinisterioTest {
         Membro corpo = new Membro();
         corpo.setFuncao("Vocal, Violão");
         corpo.setDepartamentos(List.of("LOUVOR", "SALT"));
-        controller.atualizarMembro(1L, corpo, "LOUVOR");
+        controller.atualizarMembro(1L, corpo, "LOUVOR", PermissaoFichaTest.como(99));
 
         assertEquals("Vocal, Violão", ana.getFuncoesPorDepartamento().get("BEONE:LOUVOR"));
         assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("BEONE:SALT"));
@@ -87,7 +88,7 @@ class FuncoesPorMinisterioTest {
         // O que o Perfil envia (só dados pessoais), desserializado como o Spring faz
         Membro corpo = new com.fasterxml.jackson.databind.ObjectMapper()
                 .readValue("{\"nome\":\"Bia Souza\",\"whatsapp\":\"24988887777\"}", Membro.class);
-        controller.atualizarMembro(1L, corpo, null);
+        controller.atualizarMembro(1L, corpo, null, PermissaoFichaTest.como(99));
 
         assertEquals("LOUVOR", lider.getLiderDe());
         assertEquals("LIDER", lider.getCargo());
@@ -105,7 +106,7 @@ class FuncoesPorMinisterioTest {
 
         Membro corpo = new Membro();
         corpo.setDepartamentos(List.of("LOUVOR"));
-        controller.atualizarMembro(1L, corpo, null);
+        controller.atualizarMembro(1L, corpo, null, PermissaoFichaTest.como(99));
 
         assertEquals(Map.of("BEONE:LOUVOR", "Baixo"), caio.getFuncoesPorDepartamento());
         assertEquals("BEONE:LOUVOR", caio.getLiderDe());

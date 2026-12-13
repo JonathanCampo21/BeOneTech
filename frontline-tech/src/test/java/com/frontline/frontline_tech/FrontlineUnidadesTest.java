@@ -149,7 +149,8 @@ class FrontlineUnidadesTest {
 
         Membro corpo = new Membro();
         corpo.setDepartamentos(List.of("LOUVOR", "SALT")); // página antiga em cache
-        mc.atualizarMembro(9L, corpo, null);
+        when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
+        mc.atualizarMembro(9L, corpo, null, como(1));
 
         // BASE:LOUVOR entra sozinho: lidera o Louvor no Frontline
         assertEquals(List.of("BEONE:LOUVOR", "BEONE:SALT", "BASE:LOUVOR"), lider.getDepartamentos());

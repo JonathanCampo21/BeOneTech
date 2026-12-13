@@ -1,0 +1,103 @@
+package com.frontline.frontline_tech.config;
+
+import com.frontline.frontline_tech.model.Membro;
+
+import java.util.*;
+
+/**
+ * Quem pode mudar o quê numa ficha de membro. Compara a ficha antes e depois da mudança:
+ * cada um cuida dos próprios dados, quem lidera cuida do ministério dele, e a chefia cuida de todos.
+ */
+public final class PermissaoFicha {
+
+    private PermissaoFicha() {}
+
+    private static final Set<String> CHEFIA = Set.of("ADMIN", "DEV", "PASTOR");
+
+    /** Cópia da ficha num momento. Tire a de quem pede ANTES de mexer na ficha: pode ser a mesma. */
+    public record Retrato(Long id, String nome, String cargo, String whatsapp, String senha, String foto,
+                          Set<String> lidera, Set<String> depts, Map<String, String> funcoes) {
+        public static Retrato de(Membro m) {
+            return new Retrato(m.getId(), texto(m.getNome()), cargoDe(m.getCargo()), texto(m.getWhatsapp()), texto(m.getSenha()),
+                    texto(m.getFotoPerfil()), Set.copyOf(Membro.separar(m.getLiderDe())),
+                    m.getDepartamentos() == null ? Set.of() : Set.copyOf(m.getDepartamentos()), Map.copyOf(m.getFuncoesPorDepartamento()));
+        }
+
+        public boolean chefia() { return CHEFIA.contains(cargo); }
+
+        /** Lidera a área, direto ou pelo Frontline (FRONTLINE:LOUVOR cuida de BEONE:LOUVOR e BASE:LOUVOR). */
+        public boolean cuidaDe(String area) {
+            return chefia() || cargo.equals("LIDER")
+                    && (lidera.contains(area) || lidera.contains("FRONTLINE:" + CatalogoUnidades.ministerioDe(area)));
+        }
+    }
+
+    private static String texto(String s) { return s == null ? "" : s; }
+
+    private static String cargoDe(String c) {
+        String limpo = texto(c).trim().toUpperCase(Locale.ROOT);
+        return limpo.isEmpty() ? "MEMBRO" : limpo;
+    }
+
+    /** Motivo para recusar a mudança, ou null se pode. antes == null: ficha nova. */
+    public static String recusaMudar(Retrato quem, Retrato antes, Retrato depois) {
+        boolean nova = antes == null;
+        if (nova) antes = Retrato.de(new Membro());
+        boolean login = !nova && (!antes.nome.equals(depois.nome) || !antes.senha.equals(depois.senha));
+
+        if (quem.cargo.equals("PASTOR")) {
+            boolean mudouCargo = !antes.cargo.equals(depois.cargo);
+            if (mudouCargo && depois.cargo.equals("DEV")) return "Pastor não pode dar o cargo Dev.";
+            if (antes.cargo.equals("DEV") && (mudouCargo || login)) return "Pastor não pode mudar o acesso de um Dev.";
+        }
+        if (quem.chefia()) return null;
+        if (quem.cargo.equals("CONVIDADO")) return "Convidado só visualiza.";
+
+        boolean minha = !nova && Objects.equals(quem.id, antes.id);
+        if (nova && !quem.cargo.equals("LIDER")) return "Só quem lidera pode cadastrar membros.";
+        if (!minha && (login || !nova && !antes.foto.equals(depois.foto))) return "Nome, senha e foto só a própria pessoa ou a chefia podem mudar.";
+
+        if (!antes.cargo.equals(depois.cargo)) {
+            if (!quem.cargo.equals("LIDER") || CHEFIA.contains(antes.cargo) || !Set.of("MEMBRO", "LIDER", "CONVIDADO").contains(depois.cargo))
+                return "Só a chefia pode dar ou tirar este cargo.";
+            if (!depois.cargo.equals("LIDER") && !depois.lidera.isEmpty()) return "Esta pessoa ainda lidera outra área.";
+        }
+
+        Set<String> areas = diferenca(antes.depts, depois.depts);
+        areas.addAll(diferenca(antes.lidera, depois.lidera));
+        for (String d : uniao(antes.funcoes.keySet(), depois.funcoes.keySet()))
+            if (!Objects.equals(antes.funcoes.get(d), depois.funcoes.get(d))) areas.add(d);
+        // Sobra de um ministério em que a pessoa já não estava: limpar não é mexer na área dos outros
+        for (Iterator<String> i = areas.iterator(); i.hasNext(); ) {
+            String a = i.next();
+            if (!a.startsWith("FRONTLINE:") && !antes.depts.contains(a) && !depois.depts.contains(a)
+                    && !depois.lidera.contains(a) && !depois.funcoes.containsKey(a)) i.remove();
+        }
+        if (!areas.stream().allMatch(quem::cuidaDe)) return "Você só pode mudar o ministério que lidera.";
+
+        if (!minha && !nova && !antes.whatsapp.equals(depois.whatsapp)
+                && uniao(antes.depts, depois.depts).stream().noneMatch(quem::cuidaDe)) return "Esta pessoa não é do seu ministério.";
+        return null;
+    }
+
+    /** Motivo para recusar a exclusão da ficha, ou null se pode. */
+    public static String recusaExcluir(Retrato quem, Retrato alvo) {
+        if (quem.cargo.equals("PASTOR") && alvo.cargo.equals("DEV")) return "Pastor não pode excluir um Dev.";
+        if (quem.chefia()) return null;
+        Set<String> areas = uniao(alvo.depts, alvo.lidera);
+        return !alvo.chefia() && !areas.isEmpty() && areas.stream().allMatch(quem::cuidaDe) ? null
+                : "Só a chefia, ou quem lidera todos os ministérios da pessoa, pode excluir a ficha.";
+    }
+
+    private static Set<String> uniao(Set<String> a, Set<String> b) {
+        Set<String> u = new HashSet<>(a);
+        u.addAll(b);
+        return u;
+    }
+
+    private static Set<String> diferenca(Set<String> a, Set<String> b) {
+        Set<String> d = uniao(a, b);
+        d.removeIf(x -> a.contains(x) && b.contains(x));
+        return d;
+    }
+}

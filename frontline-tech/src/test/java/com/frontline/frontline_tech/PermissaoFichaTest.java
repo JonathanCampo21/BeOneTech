@@ -1,0 +1,167 @@
+package com.frontline.frontline_tech;
+
+import com.frontline.frontline_tech.controller.MembroController;
+import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.MembroRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.*;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class PermissaoFichaTest {
+
+    static final long ADMIN = 1, DEV = 2, PASTOR = 3, LIDER_BEONE = 4, LIDER_FRONT = 5, MEMBRO = 6, OUTRO = 7, CONVIDADO = 8;
+    private MembroRepository repo;
+    private MembroController mc;
+    private final Map<Long, Membro> fichas = new HashMap<>();
+
+    @BeforeEach
+    void setUp() {
+        ficha(ADMIN, "ADMIN", "");
+        ficha(DEV, "DEV", "", "BEONE:LOUVOR");
+        ficha(PASTOR, "PASTOR", "");
+        ficha(LIDER_BEONE, "LIDER", "BEONE:LOUVOR", "BEONE:LOUVOR");
+        ficha(LIDER_FRONT, "LIDER", "FRONTLINE:LOUVOR", "BEONE:LOUVOR", "BASE:LOUVOR");
+        ficha(MEMBRO, "MEMBRO", "", "BEONE:LOUVOR");
+        ficha(OUTRO, "MEMBRO", "", "BEONE:LOUVOR", "BEONE:SALT");
+        ficha(CONVIDADO, "CONVIDADO", "");
+        repo = mock(MembroRepository.class);
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(repo.findById(any())).thenAnswer(i -> Optional.ofNullable(fichas.get(i.<Long>getArgument(0))));
+        when(repo.findAll()).thenAnswer(i -> new ArrayList<>(fichas.values()));
+        mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", repo);
+    }
+
+    private void ficha(long id, String cargo, String lidera, String... depts) {
+        Membro m = new Membro();
+        m.setId(id);
+        m.setNome("Pessoa " + id);
+        m.setCargo(cargo);
+        m.setLiderDe(lidera);
+        m.setDepartamentos(new ArrayList<>(List.of(depts)));
+        fichas.put(id, m);
+    }
+
+    static Authentication como(long id) {
+        return new UsernamePasswordAuthenticationToken(String.valueOf(id), null, List.of());
+    }
+
+    private void muda(boolean pode, long quem, long alvo, String dept, Consumer<Membro> mudanca) {
+        Membro corpo = new Membro();
+        mudanca.accept(corpo);
+        clearInvocations(repo);
+        ResponseEntity<?> r = mc.atualizarMembro(alvo, corpo, dept, como(quem));
+        assertEquals(pode ? 200 : 409, r.getStatusCode().value(), String.valueOf(r.getBody()));
+        verify(repo, times(pode ? 1 : 0)).save(any());
+    }
+
+    @Test
+    void membroMudaSoOsPropriosDados() {
+        muda(true, MEMBRO, MEMBRO, null, m -> { m.setNome("Novo Nome"); m.setWhatsapp("24"); m.setSenha("nova"); m.setFotoPerfil("f"); });
+        muda(false, MEMBRO, OUTRO, null, m -> m.setSenha("x"));
+        muda(false, MEMBRO, OUTRO, null, m -> m.setWhatsapp("99"));
+    }
+
+    @Test
+    void ninguemSePromove() { // a ficha de quem pede é a mesma que muda: vale o cargo de antes
+        muda(false, MEMBRO, MEMBRO, null, m -> m.setCargo("ADMIN"));
+    }
+
+    @Test
+    void ninguemSeDaLideranca() {
+        muda(false, MEMBRO, MEMBRO, null, m -> m.setLiderDe("FRONTLINE:LOUVOR"));
+    }
+
+    @Test
+    void liderancaForaDosMinisteriosDaPessoaTambemEhRecusada() {
+        muda(false, LIDER_BEONE, LIDER_BEONE, null, m -> m.setLiderDe("BEONE:LOUVOR, BEONE:SALT"));
+    }
+
+    @Test
+    void liderCuidaSoDoProprioMinisterio() {
+        muda(true, LIDER_BEONE, OUTRO, "BEONE:LOUVOR", m -> { m.setFuncao("Vocal"); m.setWhatsapp("24"); m.setCargo("LIDER"); m.setLiderDe("BEONE:LOUVOR"); });
+        muda(true, LIDER_BEONE, OUTRO, null, m -> { m.setDepartamentos(List.of("BEONE:SALT")); m.setLiderDe(""); m.setCargo("MEMBRO"); });
+        muda(false, LIDER_BEONE, MEMBRO, "BEONE:SALT", m -> m.setFuncao("Conselheiro"));
+    }
+
+    @Test
+    void liderNaoDaCargoDeChefia() { muda(false, LIDER_BEONE, MEMBRO, null, m -> m.setCargo("PASTOR")); }
+
+    @Test
+    void liderNaoTrocaSenhaDeOutro() { muda(false, LIDER_BEONE, MEMBRO, null, m -> m.setSenha("x")); }
+
+    @Test
+    void liderDeUnidadeNaoDaLiderancaDoFrontline() {
+        muda(false, LIDER_BEONE, MEMBRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); });
+    }
+
+    @Test
+    void liderFrontlineTemAutonomiaNasDuasUnidades() {
+        muda(true, LIDER_FRONT, MEMBRO, "BASE:LOUVOR", m -> { m.setDepartamentos(List.of("BEONE:LOUVOR", "BASE:LOUVOR")); m.setFuncao("Baixo"); });
+        muda(true, LIDER_FRONT, MEMBRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); });
+    }
+
+    @Test
+    void pastorNaoMexeEmDev() {
+        muda(true, PASTOR, MEMBRO, null, m -> { m.setCargo("LIDER"); m.setSenha("x"); });
+        muda(true, PASTOR, DEV, "BEONE:LOUVOR", m -> m.setFuncao("Vocal"));
+        muda(false, PASTOR, OUTRO, null, m -> m.setCargo("DEV"));
+        muda(false, PASTOR, DEV, null, m -> m.setSenha("x"));
+        assertEquals(409, mc.excluirMembro(DEV, como(PASTOR)).getStatusCode().value());
+    }
+
+    @Test
+    void pastorNaoSeFazDev() { muda(false, PASTOR, PASTOR, null, m -> m.setCargo(" dev ")); }
+
+    @Test
+    void adminEDevDaoCargoDev() {
+        muda(true, ADMIN, MEMBRO, null, m -> m.setCargo("DEV"));
+        muda(true, DEV, OUTRO, null, m -> m.setCargo("DEV"));
+    }
+
+    @Test
+    void cadastroNovo() {
+        Membro novo = new Membro();
+        novo.setId(ADMIN); // id no corpo não pode sobrescrever a ficha de outra pessoa
+        novo.setNome("Gente Nova");
+        ResponseEntity<?> r = mc.adicionarMembro(novo, "BEONE:LOUVOR", como(LIDER_BEONE));
+        assertEquals(200, r.getStatusCode().value());
+        assertNull(((Membro) r.getBody()).getId());
+
+        for (long quem : new long[]{MEMBRO, CONVIDADO, LIDER_BEONE, PASTOR}) {
+            Membro m = new Membro();
+            m.setNome("Chefe Falso");
+            m.setCargo("DEV");
+            assertEquals(409, mc.adicionarMembro(m, "BEONE:LOUVOR", como(quem)).getStatusCode().value());
+        }
+        Membro vinculo = new Membro();
+        vinculo.setNome("Pessoa 6");
+        assertEquals(409, mc.adicionarMembro(vinculo, "BEONE:SALT", como(LIDER_BEONE)).getStatusCode().value());
+    }
+
+    @Test
+    void excluir() {
+        assertEquals(409, mc.excluirMembro(OUTRO, como(MEMBRO)).getStatusCode().value());
+        assertEquals(409, mc.excluirMembro(OUTRO, como(LIDER_BEONE)).getStatusCode().value()); // também é do SALT
+        assertEquals(409, mc.excluirMembro(DEV, como(LIDER_BEONE)).getStatusCode().value());
+        verify(repo, never()).deleteById(any());
+        assertEquals(200, mc.excluirMembro(MEMBRO, como(LIDER_BEONE)).getStatusCode().value());
+        assertEquals(200, mc.excluirMembro(OUTRO, como(PASTOR)).getStatusCode().value());
+    }
+
+    @Test
+    void semFichaLogadaNaoMudaNada() {
+        assertEquals(403, mc.atualizarMembro(MEMBRO, new Membro(), null, null).getStatusCode().value());
+        assertEquals(403, mc.excluirMembro(MEMBRO, como(99)).getStatusCode().value());
+    }
+}

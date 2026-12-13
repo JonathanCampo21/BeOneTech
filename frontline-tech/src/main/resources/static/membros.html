@@ -476,12 +476,12 @@
                 };
 
                 const res = await fetch(`/api/membros/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payloadAtualizado) });
-                if(res.ok) carregarMembros();
+                if(res.ok) carregarMembros(); else alert(await res.text());
             }
         } else {
             if (confirm(`Deseja EXCLUIR permanentemente o cadastro de ${nomeMembro} do sistema?`)) {
-                await fetch(`/api/membros/${id}`, { method: 'DELETE' });
-                carregarMembros();
+                const res = await fetch(`/api/membros/${id}`, { method: 'DELETE' });
+                if (res.ok) carregarMembros(); else alert(await res.text());
             }
         }
     }

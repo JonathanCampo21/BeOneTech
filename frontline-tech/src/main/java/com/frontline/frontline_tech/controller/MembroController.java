@@ -2,6 +2,8 @@ package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.config.LiderancaFrontline;
+import com.frontline.frontline_tech.config.PermissaoFicha;
+import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +61,9 @@ public class MembroController {
     // 3. POST: cria a ficha ou vincula uma ficha existente ao ministério atual.
     // As funções enviadas valem só para o ministério atual.
     @PostMapping
-    public ResponseEntity<Membro> adicionarMembro(@RequestBody Membro novoMembro, @RequestParam(required = false) String departamentoAtual) {
+    public ResponseEntity<?> adicionarMembro(@RequestBody Membro novoMembro, @RequestParam(required = false) String departamentoAtual, Authentication quem) {
+        Retrato autor = autor(quem);
+        if (autor == null) return ResponseEntity.status(403).build();
         if (novoMembro.getNome() == null || novoMembro.getNome().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
@@ -73,6 +77,7 @@ public class MembroController {
 
         Membro membro;
         String liderAntes = membroExistenteOpt.map(Membro::getLiderDe).orElse(null);
+        Retrato antes = membroExistenteOpt.map(Retrato::de).orElse(null);
         if (membroExistenteOpt.isPresent()) {
             membro = membroExistenteOpt.get();
             if (novoMembro.getLiderDe() != null) {
@@ -80,6 +85,7 @@ public class MembroController {
             }
         } else {
             membro = novoMembro;
+            membro.setId(null); // id no corpo sobrescreveria a ficha de outra pessoa
             membro.setNome(nomeFormatado);
             membro.setLiderDe(lideranca(membro.getLiderDe()));
             membro.setDepartamentos(new ArrayList<>());
@@ -105,23 +111,44 @@ public class MembroController {
         }
 
         LiderancaFrontline.sincronizar(membro, liderAntes);
+        String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
+        if (recusa != null) return recusar(recusa);
         Membro salvo = membroRepository.save(membro);
         if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
         return ResponseEntity.ok(salvo);
     }
 
     @DeleteMapping("/{id}")
-    public void excluirMembro(@PathVariable Long id) {
+    public ResponseEntity<?> excluirMembro(@PathVariable Long id, Authentication quem) {
+        Retrato autor = autor(quem);
+        if (autor == null) return ResponseEntity.status(403).build();
+        Membro membro = membroRepository.findById(id).orElse(null);
+        if (membro == null) return ResponseEntity.notFound().build();
+        String recusa = PermissaoFicha.recusaExcluir(autor, Retrato.de(membro));
+        if (recusa != null) return recusar(recusa);
         membroRepository.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
+
+    private Retrato autor(Authentication quem) {
+        return Membro.logado(quem, membroRepository::findById).map(Retrato::de).orElse(null);
+    }
+
+    // 409 e não 403: no site, 403 quer dizer login vencido e derruba a sessão
+    private static ResponseEntity<?> recusar(String motivo) {
+        return ResponseEntity.status(409).body(motivo);
     }
 
     // 4. PUT: altera só os campos enviados. "funcao" exige ?departamento= e vale só para esse ministério.
     @PutMapping("/{id}")
-    public ResponseEntity<Membro> atualizarMembro(@PathVariable Long id, @RequestBody Membro membroAtualizado,
-                                                  @RequestParam(required = false) String departamento) {
+    public ResponseEntity<?> atualizarMembro(@PathVariable Long id, @RequestBody Membro membroAtualizado,
+                                             @RequestParam(required = false) String departamento, Authentication quem) {
+        Retrato autor = autor(quem);
+        if (autor == null) return ResponseEntity.status(403).build();
         String dept = CatalogoUnidades.normalizar(departamento);
         return membroRepository.findById(id)
-                .map(membro -> {
+                .<ResponseEntity<?>>map(membro -> {
+                    Retrato antes = Retrato.de(membro);
                     String liderAntes = membro.getLiderDe();
                     if (membroAtualizado.getNome() != null && !membroAtualizado.getNome().trim().isEmpty()) {
                         membro.setNome(membroAtualizado.getNome().trim());
@@ -149,6 +176,9 @@ public class MembroController {
                     }
 
                     LiderancaFrontline.sincronizar(membro, liderAntes);
+                    // Recusada, a ficha alterada em memória não é salva
+                    String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
+                    if (recusa != null) return recusar(recusa);
                     Membro salvo = membroRepository.save(membro);
                     if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
                     return ResponseEntity.ok(salvo);
@@ -212,9 +242,8 @@ public class MembroController {
     }
 
     private boolean podeGerir(String area, Authentication quem) {
-        return Membro.logado(quem, membroRepository::findById)
-                .filter(m -> List.of("ADMIN", "DEV", "PASTOR").contains(String.valueOf(m.getCargo()).toUpperCase())
-                        || Membro.separar(m.getLiderDe()).contains(area)).isPresent();
+        Retrato autor = autor(quem);
+        return autor != null && autor.cuidaDe(area);
     }
 
     /** Liderança com chaves de unidade (página antiga pode mandar "LOUVOR"). A do Frontline não depende de ser membro. */
