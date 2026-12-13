@@ -118,7 +118,7 @@
 <script>
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
     const chefia = !!usuario && ['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase());
-    const AREAS = usuario ? cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE' && (chefia || lideranca(usuario).includes(c))) : [];
+    const AREAS = chefia ? cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE') : [];
     if (!usuario) window.location.replace('login.html');
     else if (!AREAS.length) window.location.replace('portal.html');
 
@@ -238,7 +238,7 @@
         listar();
     }
     if (AREAS.length) {
-        $('voltar').href = chefia ? 'painel_pastor.html' : 'frontline.html';
+        $('voltar').href = 'painel_pastor.html';
         abrirArea(area);
         buscar().catch(erro => { $('lideres').innerHTML = `<li class="vazio">${esc(erro.message)}</li>`; });
     }

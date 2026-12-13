@@ -108,7 +108,20 @@ class PermissaoFichaTest {
     @Test
     void liderFrontlineTemAutonomiaNasDuasUnidades() {
         muda(true, LIDER_FRONT, MEMBRO, "BASE:LOUVOR", m -> { m.setDepartamentos(List.of("BEONE:LOUVOR", "BASE:LOUVOR")); m.setFuncao("Baixo"); });
-        muda(true, LIDER_FRONT, MEMBRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); });
+        muda(true, LIDER_FRONT, MEMBRO, null, m -> { m.setLiderDe("BASE:LOUVOR"); m.setCargo("LIDER"); });
+    }
+
+    @Test
+    void liderancaDoFrontlineSoAChefiaDa() {
+        muda(false, LIDER_FRONT, MEMBRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); });
+    }
+
+    @Test
+    void liderFrontlineNaoTiraOutroLiderFrontline() {
+        ficha(OUTRO, "LIDER", "FRONTLINE:LOUVOR", "BEONE:LOUVOR", "BASE:LOUVOR");
+        muda(false, LIDER_FRONT, OUTRO, null, m -> { m.setLiderDe(""); m.setCargo("MEMBRO"); });
+        assertEquals(409, mc.excluirMembro(OUTRO, como(LIDER_FRONT)).getStatusCode().value());
+        muda(true, PASTOR, OUTRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR, FRONTLINE:KIDS"); m.setCargo("LIDER"); });
     }
 
     @Test

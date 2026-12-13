@@ -229,7 +229,7 @@ class FrontlineUnidadesTest {
     }
 
     @Test
-    void cadastrarLiderancaExigeSerDaChefiaOuLiderarAArea() {
+    void cadastrarLiderancaDoFrontlineSoAChefia() {
         MembroRepository membros = mock(MembroRepository.class);
         when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
         Membro alvo = pessoa(5L, "Nova Líder", "MEMBRO", "BEONE:SALT");
@@ -244,13 +244,15 @@ class FrontlineUnidadesTest {
         var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BASE:LOUVOR", "Vocal", "BEONE:SALT", "Apoio"));
         assertEquals(403, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(2)).getStatusCode().value());
         assertEquals(400, mc.salvarLiderancaFrontline("BASE:LOUVOR", dados, como(1)).getStatusCode().value());
-        assertEquals(200, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(3)).getStatusCode().value());
+        assertEquals(403, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(3)).getStatusCode().value());
+        assertEquals(200, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(1)).getStatusCode().value());
         assertEquals("LIDER", alvo.getCargo());
         assertEquals("BEONE:SALT, FRONTLINE:LOUVOR", alvo.getLiderDe());
         assertEquals(List.of("BEONE:SALT", "BEONE:LOUVOR", "BASE:LOUVOR"), alvo.getDepartamentos());
         // só mexe nas funções do ministério dessa liderança
         assertEquals(Map.of("BASE:LOUVOR", "Vocal"), alvo.getFuncoesPorDepartamento());
 
+        assertEquals(403, mc.removerLiderancaFrontline(5L, "FRONTLINE:LOUVOR", como(3)).getStatusCode().value());
         assertEquals(403, mc.removerLiderancaFrontline(5L, "FRONTLINE:LOUVOR", como(2)).getStatusCode().value());
         assertEquals(200, mc.removerLiderancaFrontline(5L, "FRONTLINE:LOUVOR", como(1)).getStatusCode().value());
         assertEquals("BEONE:SALT", alvo.getLiderDe());

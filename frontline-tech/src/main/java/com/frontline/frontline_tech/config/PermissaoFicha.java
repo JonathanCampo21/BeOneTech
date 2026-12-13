@@ -7,6 +7,7 @@ import java.util.*;
 /**
  * Quem pode mudar o quê numa ficha de membro. Compara a ficha antes e depois da mudança:
  * cada um cuida dos próprios dados, quem lidera cuida do ministério dele, e a chefia cuida de todos.
+ * Quem lidera no Frontline é escolha só da chefia.
  */
 public final class PermissaoFicha {
 
@@ -27,7 +28,7 @@ public final class PermissaoFicha {
 
         /** Lidera a área, direto ou pelo Frontline (FRONTLINE:LOUVOR cuida de BEONE:LOUVOR e BASE:LOUVOR). */
         public boolean cuidaDe(String area) {
-            return chefia() || cargo.equals("LIDER")
+            return chefia() || cargo.equals("LIDER") && !area.startsWith("FRONTLINE:")
                     && (lidera.contains(area) || lidera.contains("FRONTLINE:" + CatalogoUnidades.ministerioDe(area)));
         }
     }

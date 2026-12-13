@@ -194,7 +194,7 @@ public class MembroController {
     public ResponseEntity<?> salvarLiderancaFrontline(@RequestParam String area, @RequestBody DadosLideranca dados, Authentication quem) {
         String chave = CatalogoUnidades.normalizar(area);
         if (!LiderancaFrontline.existe(chave)) return ResponseEntity.badRequest().body("Área do Frontline desconhecida.");
-        if (!podeGerir(chave, quem)) return ResponseEntity.status(403).body("Só a chefia ou quem lidera esta área no Frontline pode mudar a liderança.");
+        if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode mudar a liderança do Frontline.");
 
         Membro membro;
         if (dados.id() != null) {
@@ -231,7 +231,7 @@ public class MembroController {
     @DeleteMapping("/{id}/lideranca-frontline")
     public ResponseEntity<?> removerLiderancaFrontline(@PathVariable Long id, @RequestParam String area, Authentication quem) {
         String chave = CatalogoUnidades.normalizar(area);
-        if (!podeGerir(chave, quem)) return ResponseEntity.status(403).body("Só a chefia ou quem lidera esta área no Frontline pode mudar a liderança.");
+        if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode mudar a liderança do Frontline.");
         Membro membro = membroRepository.findById(id).orElse(null);
         if (membro == null) return ResponseEntity.notFound().build();
         String antes = membro.getLiderDe();
@@ -241,9 +241,9 @@ public class MembroController {
         return ResponseEntity.ok(membroRepository.save(membro));
     }
 
-    private boolean podeGerir(String area, Authentication quem) {
+    private boolean ehChefia(Authentication quem) {
         Retrato autor = autor(quem);
-        return autor != null && autor.cuidaDe(area);
+        return autor != null && autor.chefia();
     }
 
     /** Liderança com chaves de unidade (página antiga pode mandar "LOUVOR"). A do Frontline não depende de ser membro. */
