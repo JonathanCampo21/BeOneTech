@@ -2,6 +2,7 @@ package com.frontline.frontline_tech;
 
 import com.frontline.frontline_tech.controller.MembroController;
 import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.AparelhoRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class PermissaoFichaTest {
         when(repo.findAll()).thenAnswer(i -> new ArrayList<>(fichas.values()));
         mc = new MembroController();
         ReflectionTestUtils.setField(mc, "membroRepository", repo);
+        ReflectionTestUtils.setField(mc, "aparelhoRepository", mock(AparelhoRepository.class));
     }
 
     private void ficha(long id, String cargo, String lidera, String... depts) {

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="auth.js"></script>
+    <script src="avisos.js" defer></script>
 
     <style>
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 30px; }
@@ -216,6 +217,7 @@
         <h2 style="font-size: 22px; margin-bottom: 5px; color: var(--texto);">Minhas Próximas Escalas</h2>
         <p id="resumoCompromissos" aria-live="polite" style="color: var(--text-dim); margin-bottom: 25px; font-size: 14px;">Escalas e reuniões em que você está, de todas as suas áreas.</p>
 
+        <div data-avisos="convite" style="margin-bottom: 24px;" hidden></div>
         <div id="listaCompromissos"></div>
         <div id="listaMinhasEscalas">
             <p style="color: gray; font-style: italic;">Buscando escalas na rede...</p>

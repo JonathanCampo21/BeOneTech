@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <script src="auth.js"></script>
+    <script src="avisos.js" defer></script>
     <style>
         .profile-card { background: var(--superficie); border: 1px solid var(--borda); border-radius: 15px; padding: 30px; max-width: 500px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         
@@ -164,6 +165,8 @@
         </div>
         
         <hr style="border: 0; border-top: 1px solid var(--borda); margin: 25px 0;">
+
+        <div data-avisos="ajuste" hidden></div>
         
         <button class="btn-outline" onclick="toggleSenha()">
             <i class="fas fa-key"></i> Alterar Minha Senha

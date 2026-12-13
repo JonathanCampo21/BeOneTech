@@ -1,11 +1,15 @@
 package com.frontline.frontline_tech.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.util.UUID;
 
 @Entity
+@DynamicUpdate // salvar a escala não pode desfazer a marca do lembrete, gravada por fora
 public class Escala {
 
     @Id
@@ -34,6 +38,11 @@ public class Escala {
     @Column(unique = true, length = 36)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String codigoLink;
+
+    // Data para a qual o lembrete já saiu: se a escala muda de dia, lembra de novo
+    @JsonIgnore
+    @Column(length = 10)
+    private String lembreteDe;
 
     @PrePersist
     @PreUpdate

@@ -142,3 +142,21 @@ html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-
 /* Liderança do Frontline dentro das unidades: o papel e a letra do Frontline, destacando do escuro */
 .selo-frontline { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px 4px 4px; border-radius: 999px; background: #f4f1e8; color: #111; font: 900 11px/1.2 "Archivo Expandido", sans-serif; letter-spacing: -.01em; }
 .selo-frontline .f-marca { width: 20px; height: 20px; font-size: 10px; }
+
+/* Avisos no celular (avisos.js) */
+.avisos { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 16px; padding: 18px 20px; border: 2px solid var(--borda); border-radius: 12px; background: var(--superficie); color: var(--texto); }
+.avisos[hidden] { display: none; }
+.avisos > i { font-size: 22px; color: var(--primary); }
+.avisos h3 { margin: 0 0 4px; font: 800 17px/1.25 var(--fonte-texto); text-transform: none; letter-spacing: 0; color: var(--texto); }
+.avisos p { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.45; color: var(--texto-suave); text-wrap: pretty; }
+.avisos .avisos-erro { margin-top: 6px; color: var(--perigo); font-weight: 700; }
+.avisos-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.avisos-botoes:empty { display: none; }
+.avisos button { min-height: 44px; padding: 0 16px; border: 2px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--no-primary); font: 800 15px var(--fonte-texto); cursor: pointer; }
+.avisos button.leve { background: transparent; border-color: transparent; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+.avisos button:hover { filter: brightness(1.1); }
+.avisos button:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+.avisos button:disabled { opacity: .7; cursor: default; }
+@media (max-width: 700px) { .avisos { grid-template-columns: auto 1fr; align-items: start; } .avisos-botoes { grid-column: 1 / -1; } .avisos-botoes .avisos-ligar { flex: 1; } }
+.profile-card .avisos { grid-template-columns: auto 1fr; align-items: start; background: var(--superficie-2); border-width: 1px; }
+.profile-card .avisos-botoes { grid-column: 1 / -1; }

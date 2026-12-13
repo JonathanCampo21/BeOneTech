@@ -9,6 +9,7 @@ import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.service.PdfService;
+import com.frontline.frontline_tech.service.AvisosService;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,6 +22,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class FrontlineUnidadesTest {
+
+    private final AvisosService avisos = mock(AvisosService.class);
 
     private Membro membroAntigo() {
         Membro m = new Membro();
@@ -81,6 +84,7 @@ class FrontlineUnidadesTest {
         EscalaRepository escalas = mock(EscalaRepository.class);
         EscalaController ec = new EscalaController();
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
         ec.listarEscalas("LOUVOR");
         verify(escalas).findByDepartamento("BEONE:LOUVOR");
     }
@@ -91,6 +95,7 @@ class FrontlineUnidadesTest {
         when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
         EscalaController ec = new EscalaController();
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala nova = new Escala();
         nova.setDepartamento("LOUVOR");
         assertEquals("BEONE:LOUVOR", ec.criarEscala(nova).getDepartamento());
@@ -187,9 +192,13 @@ class FrontlineUnidadesTest {
         when(membros.findById(8L)).thenReturn(Optional.of(pessoa(8L, "Intruso", "MEMBRO", "")));
         EscalaController ec = new EscalaController();
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
         ReflectionTestUtils.setField(ec, "membroRepository", membros);
 
+        when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
         assertEquals(200, ec.responderPresenca(1L, Map.of("resposta", "RECUSADO"), como(7)).getStatusCode().value());
+        ec.responderPresenca(1L, Map.of("resposta", "RECUSADO"), como(7));
+        verify(avisos, times(1)).presencaRecusada(any(), any()); // tocar de novo em "Não vou" não avisa duas vezes
         // guarda com o nome que está na escala, e a resposta da Ana continua lá
         assertTrue(e.getConfirmacoes().contains("\"José Lima\":\"RECUSADO\""));
         assertTrue(e.getConfirmacoes().contains("\"Ana\":\"CONFIRMADO\""));
@@ -281,6 +290,7 @@ class FrontlineUnidadesTest {
         EscalaRepository escalas = mock(EscalaRepository.class);
         EscalaController ec = new EscalaController();
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala culto = new Escala();
         culto.setTitulo("Culto");
         culto.setEquipe("Ana (Vocal)");

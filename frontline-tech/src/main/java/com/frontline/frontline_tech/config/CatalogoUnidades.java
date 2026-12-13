@@ -63,6 +63,12 @@ public final class CatalogoUnidades {
         return c.substring(c.indexOf(':') + 1);
     }
 
+    /** O nome do ministério como aparece nas telas: BASE:TECNICA → Técnica. */
+    public static String ministerio(String chave) {
+        String min = ministerioDe(chave);
+        return unidadeDe(chave).ministerios().stream().filter(m -> m.chave().equals(min)).map(Ministerio::nome).findFirst().orElse(min);
+    }
+
     /** A unidade da chave; desconhecida = Frontline (a primeira da lista). */
     public static Unidade unidadeDe(String chave) {
         String c = normalizar(chave);

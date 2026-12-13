@@ -8,6 +8,7 @@ import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
+import com.frontline.frontline_tech.service.AvisosService;
 import com.frontline.frontline_tech.service.PdfService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -38,6 +39,9 @@ public class EscalaController {
     @Autowired
     private PdfService pdfService;
 
+    @Autowired
+    private AvisosService avisos;
+
     // ATUALIZADO: Agora ele aceita filtrar pelo departamento se o Front-end pedir!
     @GetMapping
     public List<Escala> listarEscalas(@RequestParam(required = false) String departamento) {
@@ -62,7 +66,9 @@ public class EscalaController {
     @PostMapping
     public Escala criarEscala(@RequestBody Escala novaEscala) {
         novaEscala.setDepartamento(chaveDaEscala(novaEscala.getDepartamento()));
-        return escalaRepository.save(novaEscala);
+        Escala salva = escalaRepository.save(novaEscala);
+        avisos.escalaSalva(salva, null);
+        return salva;
     }
 
     // Aba aberta antes da troca para Frontline ainda manda "LOUVOR": guarda já com a unidade (vazio = Louvor, como na migração)
@@ -75,6 +81,7 @@ public class EscalaController {
     public ResponseEntity<Escala> atualizarEscala(@PathVariable Long id, @RequestBody Escala escalaAtualizada) {
         return escalaRepository.findById(id)
                 .map(escala -> {
+                    String equipeAntes = escala.getEquipe() == null ? "" : escala.getEquipe();
                     escala.setTitulo(escalaAtualizada.getTitulo());
                     escala.setData(escalaAtualizada.getData());
                     escala.setEquipe(escalaAtualizada.getEquipe());
@@ -87,6 +94,7 @@ public class EscalaController {
                     if (escalaAtualizada.getConfirmacoes() != null) escala.setConfirmacoes(escalaAtualizada.getConfirmacoes());
 
                     Escala salva = escalaRepository.save(escala);
+                    avisos.escalaSalva(salva, equipeAntes);
                     return ResponseEntity.ok(salva);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -109,16 +117,19 @@ public class EscalaController {
                 .map(l -> l.lastIndexOf('(') > 0 ? l.substring(0, l.lastIndexOf('(')) : l).map(String::trim)
                 .filter(n -> AuthController.normalizar(n).equals(eu)).findFirst();
         if (naLista.isEmpty() && !lideranca) return ResponseEntity.status(409).body("Você não está nesta escala.");
+        boolean jaTinhaRecusado;
         try {
             Map<String, Object> conf = new LinkedHashMap<>();
             if (escala.getConfirmacoes() != null && !escala.getConfirmacoes().isBlank())
                 conf.putAll(JSON.readValue(escala.getConfirmacoes(), new TypeReference<Map<String, Object>>() {}));
-            conf.put(naLista.orElse(membro.getNome()), resposta);
+            jaTinhaRecusado = "RECUSADO".equals(conf.put(naLista.orElse(membro.getNome()), resposta));
             escala.setConfirmacoes(JSON.writeValueAsString(conf));
         } catch (JsonProcessingException e) {
             return ResponseEntity.internalServerError().body("As respostas desta escala estão com defeito.");
         }
-        return ResponseEntity.ok(escalaRepository.save(escala));
+        Escala salva = escalaRepository.save(escala);
+        if ("RECUSADO".equals(resposta) && !jaTinhaRecusado) avisos.presencaRecusada(salva, membro);
+        return ResponseEntity.ok(salva);
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();

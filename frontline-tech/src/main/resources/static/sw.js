@@ -38,3 +38,19 @@ self.addEventListener('fetch', e => {
             .catch(() => caches.match(e.request).then(salva => salva || caches.match(ACORDANDO)))
     );
 });
+
+// Avisos no celular: o servidor manda {titulo, corpo, marca}; a mesma marca substitui o aviso anterior
+self.addEventListener('push', e => {
+    const a = e.data ? e.data.json() : {};
+    e.waitUntil(self.registration.showNotification(a.titulo || 'Frontline', {
+        body: a.corpo || '', tag: a.marca || 'frontline', icon: '/img/icone-192.png', lang: 'pt-BR',
+    }));
+});
+self.addEventListener('notificationclick', e => {
+    e.notification.close();
+    e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async abas => {
+        if (!abas.length) return clients.openWindow('/inicio.html');
+        await abas[0].focus();
+        return abas[0].navigate('/inicio.html').catch(() => {}); // aba que este app não controla: fica onde está
+    }));
+});

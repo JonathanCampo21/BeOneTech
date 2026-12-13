@@ -5,6 +5,7 @@ import com.frontline.frontline_tech.config.LiderancaFrontline;
 import com.frontline.frontline_tech.config.PermissaoFicha;
 import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.AparelhoRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,9 @@ public class MembroController {
 
     @Autowired
     private MembroRepository membroRepository;
+
+    @Autowired
+    private AparelhoRepository aparelhoRepository;
 
     // 1. LISTAR: só quem está vinculado ao ministério, e só com as funções DESTE ministério.
     // Sem ministério (visão geral do pastor / gestão de usuários), traz todos com todas as funções.
@@ -127,6 +131,7 @@ public class MembroController {
         String recusa = PermissaoFicha.recusaExcluir(autor, Retrato.de(membro));
         if (recusa != null) return recusar(recusa);
         membroRepository.deleteById(id);
+        aparelhoRepository.deleteByMembroId(id);
         return ResponseEntity.ok().build();
     }
 
