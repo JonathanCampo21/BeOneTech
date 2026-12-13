@@ -140,4 +140,16 @@ assert.strictEqual(h.fazTudo('A', 'BASE:LOUVOR'), false);
 assert.strictEqual(h.ehLiderFrontline(liderF, 'BASE:LOUVOR'), true);
 assert.strictEqual(h.ehLiderFrontline(pastor, 'BASE:LOUVOR'), false);
 
+// a hora da reunião mora no fim do título
+const hora = t => { const { assunto, hora } = h.separarHora(t); return [assunto, hora]; };
+assert.deepStrictEqual(hora('Alinhamento, 19h30'), ['Alinhamento', '19:30']);
+assert.deepStrictEqual(hora('Alinhamento às 9h'), ['Alinhamento', '09:00']);
+assert.deepStrictEqual(hora('Alinhamento 20:15'), ['Alinhamento', '20:15']);
+assert.deepStrictEqual(hora('Ensaio do culto das 10h no salão'), ['Ensaio do culto das 10h no salão', '']);
+assert.deepStrictEqual(hora('Metas 2027'), ['Metas 2027', '']);
+assert.deepStrictEqual(hora('Sala 99h'), ['Sala 99h', '']);
+assert.strictEqual(h.comHora('Alinhamento', '19:30'), 'Alinhamento, 19h30');
+assert.strictEqual(h.comHora('Alinhamento, 19h', '09:00'), 'Alinhamento, 9h'); // digitou no assunto também: vale o campo
+assert.strictEqual(h.comHora('Culto', ''), 'Culto');
+
 console.log('ok');

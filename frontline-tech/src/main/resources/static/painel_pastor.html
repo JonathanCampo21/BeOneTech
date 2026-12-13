@@ -121,6 +121,10 @@
         .campo { margin-bottom: 16px; }
         .campo label, .campo .rotulo { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
         .campo input, .campo select { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); font: 600 16px var(--fonte-texto); }
+        .dia-hora { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+        .dia-hora:has(> [hidden]) { grid-template-columns: 1fr; }
+        .campo[hidden] { display: none; }
+        @media (max-width: 340px) { .dia-hora { grid-template-columns: 1fr; gap: 0; } }
         .campo .ajuda { margin: 6px 0 0; font-size: 14px; color: var(--texto-suave); }
         .pills { display: flex; flex-wrap: wrap; gap: 8px; }
         .pills + .rotulo { margin-top: 14px; }
@@ -229,11 +233,11 @@
         </div>
         <div class="campo">
             <label for="evTitulo">Título</label>
-            <input type="text" id="evTitulo" placeholder="Ex.: Ensaio geral" autocomplete="off">
+            <input type="text" id="evTitulo" placeholder="Ex.: Ensaio geral" autocomplete="off" required>
         </div>
-        <div class="campo">
-            <label for="evData">Data</label>
-            <input type="date" id="evData">
+        <div class="dia-hora">
+            <div class="campo"><label for="evData">Dia</label><input type="date" id="evData" required></div>
+            <div class="campo"><label for="evHora">Hora</label><input type="time" id="evHora"></div>
         </div>
         <div class="campo">
             <span class="rotulo" id="rotuloNiveis">Para quem</span>
@@ -251,8 +255,11 @@
         <button class="fechar" type="button" onclick="fecharJanela('janelaEditar')" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
         <h2 id="tEditar">Editar evento</h2>
         <p class="data">Muda em todas as áreas deste evento.<span id="avisoRemarcar"> Se mudar o dia ou a hora, quem foi chamado recebe um aviso e confirma de novo.</span></p>
-        <div class="campo"><label for="editTitulo">Título</label><input type="text" id="editTitulo" autocomplete="off"></div>
-        <div class="campo"><label for="editData">Data</label><input type="date" id="editData"></div>
+        <div class="campo"><label for="editTitulo">Título</label><input type="text" id="editTitulo" autocomplete="off" required></div>
+        <div class="dia-hora">
+            <div class="campo"><label for="editData">Dia</label><input type="date" id="editData" required></div>
+            <div class="campo"><label for="editHora">Hora</label><input type="time" id="editHora"></div>
+        </div>
         <button class="btn-principal" type="button" id="btnSalvarEdicao" onclick="salvarEdicaoEvento()"><i class="fas fa-save" aria-hidden="true"></i> Salvar</button>
     </div>
 </div>
@@ -526,16 +533,30 @@
     function abrirEdicao() {
         const ev = eventosAgrupados[eventoAbertoChave];
         if (!ev) return;
-        document.getElementById('editTitulo').value = ev.titulo;
+        const reuniao = ev.tipo !== 'CULTO', { assunto, hora } = reuniao ? separarHora(ev.titulo) : { assunto: ev.titulo, hora: '' };
+        document.getElementById('editTitulo').value = assunto;
+        document.getElementById('editHora').value = hora;
+        pedirHora('editHora', reuniao);
         document.getElementById('editData').value = ev.data;
-        document.getElementById('avisoRemarcar').hidden = tipoEvento(ev.escalas[0].titulo) === 'CULTO';
+        document.getElementById('avisoRemarcar').hidden = !reuniao;
         fecharJanela('janelaEvento'); abrirJanela('janelaEditar');
+    }
+
+    // Só reunião tem hora
+    function pedirHora(id, reuniao) {
+        const hora = document.getElementById(id);
+        hora.closest('.campo').hidden = !reuniao; hora.required = reuniao;
+        if (!reuniao) hora.value = '';
+    }
+    // O navegador aponta o campo que falta
+    function completos(...ids) {
+        return ids.map(id => document.getElementById(id)).every(c => { if (c.type === 'text') c.value = c.value.trim(); return c.reportValidity(); });
     }
 
     async function salvarEdicaoEvento() {
         const ev = eventosAgrupados[eventoAbertoChave];
-        const titulo = document.getElementById('editTitulo').value.trim(), data = document.getElementById('editData').value;
-        if (!ev || !titulo || !data) { alert('Preencha o título e a data.'); return; }
+        if (!ev || !completos('editTitulo', 'editData', 'editHora')) return;
+        const titulo = comHora(document.getElementById('editTitulo').value, document.getElementById('editHora').value), data = document.getElementById('editData').value;
         const btn = document.getElementById('btnSalvarEdicao');
         btn.disabled = true;
         try {
@@ -595,15 +616,16 @@
             LIDERANCA: 'Chama só os líderes do nível escolhido. Aparece no Início de cada um, para confirmar, e avisa no celular de quem ativou os avisos.',
             CULTO: 'Cria a escala de cada ministério, para o líder montar a equipe. No culto do Frontline, quem monta é o líder do Frontline.',
         }[document.getElementById('evTipo').value];
+        pedirHora('evHora', document.getElementById('evTipo').value !== 'CULTO');
         montarPills();
     }
 
     async function salvarEvento() {
         const tipo = document.getElementById('evTipo').value;
-        const titulo = document.getElementById('evTitulo').value.trim();
+        if (!completos('evTitulo', 'evData', 'evHora')) return;
+        const titulo = comHora(document.getElementById('evTitulo').value, document.getElementById('evHora').value);
         const data = document.getElementById('evData').value;
         const areas = areasEscolhidas();
-        if (!titulo || !data) { alert('Preencha o título e a data.'); return; }
         if (document.getElementById('vaiPara').classList.contains('falta')) { alert(document.getElementById('vaiPara').textContent); return; }
 
         const btn = document.getElementById('btnAgendar');
@@ -619,7 +641,7 @@
             })));
             if (!respostas.every(r => r.ok)) throw new Error('escala ' + respostas.find(r => !r.ok).status);
             fecharJanela('janelaNovo');
-            document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = '';
+            document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = ''; document.getElementById('evHora').value = '';
             inicializarDashboard();
         } catch (e) { alert('Não foi possível agendar. Tente de novo.'); }
         finally { btn.disabled = false; }

@@ -65,6 +65,18 @@
   const tipoEvento = titulo => ({ '[LIDERANÇA] ': 'LIDERANCA', '': 'CULTO' })[prefixoDe(titulo)] || 'EQUIPE';
   const tituloLimpo = titulo => String(titulo || '').replace(prefixoDe(titulo).trim(), '').trim() || 'Sem título';
 
+  // A hora da reunião fica no fim do título ("Alinhamento, 19h30"): toda tela e todo aviso já mostram. No formulário ela tem campo próprio.
+  const HORA_NO_FIM = /[\s,–-]+(?:[àa]s\s+)?([01]?\d|2[0-3])\s?(?:h(?:s|oras)?|:(?=\d))([0-5]\d)?h?$/i;
+  const separarHora = titulo => {
+    const t = String(titulo || '').trim(), m = t.match(HORA_NO_FIM);
+    return m ? { assunto: t.slice(0, m.index), hora: `${m[1].padStart(2, '0')}:${m[2] || '00'}` } : { assunto: t, hora: '' };
+  };
+  const comHora = (assunto, hora) => {
+    if (!hora) return assunto;
+    const [h, min] = hora.split(':');
+    return `${separarHora(assunto).assunto}, ${Number(h)}h${min === '00' ? '' : min}`;
+  };
+
   // "José  Lima" = "jose lima": nome digitado e nome da ficha nem sempre batem letra por letra
   const nomeLimpo = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
   const nomeIgual = (a, b) => !!nomeLimpo(a) && nomeLimpo(a) === nomeLimpo(b);
@@ -108,6 +120,6 @@
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();

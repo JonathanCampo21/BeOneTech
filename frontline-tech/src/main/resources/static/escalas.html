@@ -73,6 +73,13 @@
         html:not(.marca-frontline) .dupla input { color-scheme: dark; } /* no Frontline, o ícone da data segue o claro/escuro */
         .dupla { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
         @media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } }
+        .campos-reuniao { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+        .campos-reuniao label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--texto); }
+        .campos-reuniao input { box-sizing: border-box; font-size: 16px; font-weight: 600; }
+        html:not(.marca-frontline) .campos-reuniao input { color-scheme: dark; }
+        .campos-reuniao input::placeholder { color: var(--texto-suave); opacity: 1; }
+        @media (max-width: 700px) { .campos-reuniao { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .campos-reuniao > :first-child { grid-column: 1 / -1; } }
+        @media (max-width: 340px) { .campos-reuniao { grid-template-columns: minmax(0, 1fr); } }
 
         .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; transition: 0.3s ease; }
         @media (max-width: 800px) { .builder-grid { grid-template-columns: 1fr; } }
@@ -271,9 +278,10 @@
             <button type="button" class="btn-icon" style="border: 0; min-width: 44px; min-height: 44px; color: var(--perigo); font-size: 20px;" onclick="fecharReuniao()" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <p style="margin: 0 0 16px; color: var(--texto-suave); font-size: 14px; max-width: 65ch;">Aparece no Início de quem você chamar, pedindo confirmação.<span id="avisoCiente"> A liderança do Frontline deste ministério também vê, só para ficar ciente.</span><span id="avisoRemarcar"> Se mudar o dia ou a hora, quem já estava chamado recebe um aviso e confirma de novo.</span></p>
-        <div class="dupla">
-            <input type="text" id="nomeReuniao" class="campo-data" placeholder="Assunto e hora (ex.: Alinhamento, 19h30)" maxlength="120">
-            <input type="date" id="dataReuniao" class="campo-data" aria-label="Data da reunião" onchange="renderizarConvidados()">
+        <div class="campos-reuniao">
+            <div><label for="nomeReuniao">Assunto</label><input type="text" id="nomeReuniao" class="campo-data" placeholder="Ex.: Alinhamento da equipe" maxlength="110" autocomplete="off" required></div>
+            <div><label for="dataReuniao">Dia</label><input type="date" id="dataReuniao" class="campo-data" onchange="renderizarConvidados()" required></div>
+            <div><label for="horaReuniao">Hora</label><input type="time" id="horaReuniao" class="campo-data" required></div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px;">
             <p class="quem-pode" id="quantosConvidados" style="margin: 0;" aria-live="polite"></p>
@@ -617,7 +625,9 @@
         document.getElementById('avisoRemarcar').hidden = !reuniao;
         convidados = new Set(reuniao ? equipeDe(reuniao).map(p => p.nome) : liderados().map(m => m.nome));
         deFora = [...convidados];
-        document.getElementById('nomeReuniao').value = reuniao ? tituloLimpo(reuniao.titulo) : '';
+        const { assunto, hora } = separarHora(reuniao ? tituloLimpo(reuniao.titulo) : '');
+        document.getElementById('nomeReuniao').value = assunto;
+        document.getElementById('horaReuniao').value = hora;
         document.getElementById('dataReuniao').value = data;
         document.getElementById('tituloReuniao').textContent = reuniao ? 'Editar reunião' : 'Marcar reunião';
         document.querySelector('#btnSalvarReuniao span').textContent = reuniao ? 'Salvar reunião' : 'Marcar reunião';
@@ -653,8 +663,10 @@
     }
 
     async function salvarReuniao() {
-        const titulo = document.getElementById('nomeReuniao').value.trim(), data = document.getElementById('dataReuniao').value;
-        if (!titulo || !data) return alert('Escreva o assunto e escolha a data.');
+        const [nome, dia, hora] = ['nomeReuniao', 'dataReuniao', 'horaReuniao'].map(id => document.getElementById(id));
+        nome.value = nome.value.trim();
+        if (![nome, dia, hora].every(c => c.reportValidity())) return; // o navegador aponta o campo que falta
+        const titulo = comHora(nome.value, hora.value), data = dia.value;
         if (!convidados.size) return alert('Chame pelo menos uma pessoa.');
         const antiga = idReuniaoEditada && escalasDB.find(e => e.id === idReuniaoEditada);
         // Marcada pela chefia geral é reunião de equipe comum; pelo líder, fica entre ele, a equipe e o Frontline
