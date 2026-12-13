@@ -15,101 +15,34 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <style>
-        :root {
-            --primary: #ff5722; /* Cor padrão, o JS vai mudar de acordo com o ministério! */
-        }
-        
-        body { 
-            background: #e5e7eb; 
-            font-family: var(--fonte-texto); 
-            margin: 0; 
-            padding: 20px; 
-            color: #111; 
-            display: flex; 
-            justify-content: center; 
-        }
-        .page-pdf { 
-            background: #ffffff; 
-            width: 100%; 
-            max-width: 800px; 
-            padding: 40px; 
-            border-radius: 8px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
-        }
-        .header { 
-            text-align: center; 
-            border-bottom: 3px solid var(--primary); 
-            padding-bottom: 20px; 
-            margin-bottom: 30px; 
-        }
-        .header h1 { margin: 0; font-size: 26px; text-transform: uppercase; font-weight: 900; }
-        .header p { margin: 5px 0 0 0; color: #555; font-size: 16px; font-weight: bold; }
-        
-        .section-title { 
-            font-size: 18px; 
-            font-weight: 900; 
-            color: var(--primary); 
-            margin-top: 30px; 
-            margin-bottom: 10px; 
-            border-bottom: 1px solid #ddd; 
-            padding-bottom: 5px; 
-            text-transform: uppercase;
-        }
-
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-        th { background: #f8f9fa; color: #333; font-weight: bold; text-transform: uppercase; font-size: 12px; }
-        
-        .badge { 
-            background: rgba(0, 0, 0, 0.05); 
-            color: var(--primary); 
-            padding: 4px 8px; 
-            border-radius: 4px; 
-            font-size: 12px; 
-            font-weight: bold; 
-        }
-
-        .btn-print { 
-            display: block; 
-            width: 100%; 
-            padding: 15px; 
-            background: var(--primary); 
-            color: white; 
-            text-align: center; 
-            border: none; 
-            border-radius: 8px; 
-            font-weight: bold; 
-            font-family: var(--fonte-texto); 
-            cursor: pointer; 
-            font-size: 16px; 
-            margin-top: 40px; 
-            transition: 0.3s; 
-        }
-        .btn-print:hover { filter: brightness(0.9); }
-
-        .msg-erro {
-            text-align: center;
-            color: #ef4444;
-            background: #fee2e2;
-            padding: 20px;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-
+        /* A página que abre pelo WhatsApp tem a cara da marca da escala (marcas.css); impressa, vira tinta no branco */
+        body { margin: 0; padding: 24px 16px; font-family: var(--fonte-texto); font-size: 16px; background: var(--fundo); color: var(--texto); }
+        .folha { width: 100%; max-width: 720px; margin: 0 auto; }
+        .marca-nome { display: inline-block; margin: 0 0 32px; text-align: left; }
+        .header { padding-bottom: 20px; border-bottom: 2px solid var(--borda); }
+        .header h1 { margin: 0; font-size: clamp(26px, 8vw, 40px); line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
+        .header p { margin: 8px 0 0; color: var(--texto-suave); font-weight: 600; }
+        .secao { margin: 32px 0 8px; font-size: 18px; line-height: 1.2; color: var(--tinta, var(--primary)); font-family: var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); font-weight: 800; }
+        html.marca-beone .secao { font-weight: 400; font-size: 21px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 8px 12px 0; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--texto) 22%, transparent); overflow-wrap: anywhere; }
+        th { color: var(--texto-suave); font-size: 14px; font-weight: 600; }
+        td + td, th + th { text-align: right; padding-right: 0; }
+        .vazia { color: var(--texto-suave); text-align: left; }
+        .btn-print { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 32px; padding: 12px 16px; border: 0; border-radius: 8px; background: var(--primary); color: var(--no-primary); font-family: var(--fonte-titulo); font-size: 15px; text-decoration: none; cursor: pointer; }
+        .btn-print:hover { filter: brightness(1.08); }
+        .msg-erro { margin-top: 24px; font-weight: 600; text-wrap: pretty; }
         @media print {
-            body { background: white; padding: 0; }
-            .page-pdf { box-shadow: none; padding: 0; }
+            html:root { --fundo: #fff; --texto: #111; --texto-suave: #444; --borda: #111; --tinta: #111; }
+            body { padding: 0; }
             .btn-print { display: none; }
-        }
-        @media (max-width: 600px) {
-            .page-pdf { padding: 20px; }
-            table, th, td { font-size: 13px; padding: 10px 5px; }
         }
     </style>
 </head>
 <body>
 
-<div class="page-pdf">
+<main class="folha">
+    <p class="marca-nome">frontline</p>
     <div class="header">
         <h1 id="tituloEscala">Carregando Escala...</h1>
         <p id="dataEscala">Buscando informações</p>
@@ -117,10 +50,12 @@
 
     <div id="conteudoEscala" style="display: none;"></div>
 
-    <div id="mensagemErro" class="msg-erro" style="display: none;"></div>
-</div>
+    <div id="mensagemErro" class="msg-erro" role="alert" style="display: none;"></div>
+</main>
 
 <script>
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    document.documentElement.classList.add('marca-frontline'); // até saber de quem é a escala
 
     async function carregarEscalaWpp() {
         const params = new URLSearchParams(window.location.search);
@@ -149,13 +84,13 @@
 
             if (!escala) { mostrarErro("Escala removida ou inexistente."); return; }
 
-            // Configuração do Ministério (Cor Mágica)
+            // Cor, letra e nome da marca
             const dept = chaveNormalizada(escala.departamento || 'LOUVOR');
             const config = configDe(dept);
-            // folha branca para imprimir/compartilhar: só a cor da unidade, sem o tema escuro
-            document.documentElement.style.setProperty('--primary', config.cor);
+            document.documentElement.classList.replace('marca-frontline', config.marca);
+            document.querySelector('.marca-nome').textContent = config.unidadeNome || 'Frontline';
 
-            document.getElementById('tituloEscala').innerHTML = `<i class="fas ${config.icone}"></i> ${tituloLimpo(escala.titulo)}`;
+            document.getElementById('tituloEscala').innerHTML = `<i class="fas ${config.icone}"></i> ${esc(tituloLimpo(escala.titulo))}`;
             document.getElementById('dataEscala').innerText = escala.data ? escala.data.split('-').reverse().join('/') : 'Data Indefinida';
 
             // Separação de Equipe
@@ -171,7 +106,7 @@
                     }
 
                     const fLow = funcao.toLowerCase();
-                    const htmlLinha = `<tr><td><strong>${nome}</strong></td><td>${funcao}</td></tr>`;
+                    const htmlLinha = `<tr><td><strong>${esc(nome)}</strong></td><td>${esc(funcao)}</td></tr>`;
                     
                     geral.push(htmlLinha); // Guarda todos aqui pra usar em outros ministérios
 
@@ -181,16 +116,16 @@
                 });
             }
 
-            const htmlVazia = '<tr><td colspan="2" style="text-align:center; color: gray;">Nenhum voluntário escalado</td></tr>';
+            const htmlVazia = '<tr><td colspan="2" class="vazia">Nenhum voluntário escalado</td></tr>';
             let htmlDinamico = '';
 
             // LÓGICA DE EXIBIÇÃO: Louvor (Banda/Vocal/Repertório) vs Outros (Tabela Única)
             if (ministerioDe(dept) === 'LOUVOR') {
                 htmlDinamico += `
-                    <div class="section-title"><i class="fas fa-microphone"></i> Vocal & Ministros</div>
+                    <h2 class="secao">Vocal & Ministros</h2>
                     <table><thead><tr><th>Nome</th><th>Função</th></tr></thead><tbody>${vocal.length > 0 ? vocal.join('') : htmlVazia}</tbody></table>
                     
-                    <div class="section-title"><i class="fas fa-guitar"></i> Banda</div>
+                    <h2 class="secao">Banda</h2>
                     <table><thead><tr><th>Nome</th><th>Instrumento</th></tr></thead><tbody>${banda.length > 0 ? banda.join('') : htmlVazia}</tbody></table>
                 `;
 
@@ -209,25 +144,25 @@
                         const compInfo = louvorOficial && louvorOficial.compasso ? louvorOficial.compasso : '--';
 
                         repertorioHtml.push(`<tr>
-                            <td><strong>${tituloPuro}</strong></td>
-                            <td style="text-align: center;"><span class="badge">${tomInfo}</span></td>
-                            <td style="text-align: center;">${bpmInfo}</td>
-                            <td style="text-align: center;">${compInfo}</td>
+                            <td><strong>${esc(tituloPuro)}</strong></td>
+                            <td><strong>${esc(tomInfo)}</strong></td>
+                            <td>${esc(bpmInfo)}</td>
+                            <td>${esc(compInfo)}</td>
                         </tr>`);
                     });
                 }
                 
                 htmlDinamico += `
-                    <div class="section-title"><i class="fas fa-list"></i> Repertório</div>
+                    <h2 class="secao">Repertório</h2>
                     <table>
-                        <thead><tr><th>Música</th><th style="text-align: center;">Tom</th><th style="text-align: center;">BPM</th><th style="text-align: center;">Compasso</th></tr></thead>
-                        <tbody>${repertorioHtml.length > 0 ? repertorioHtml.join('') : '<tr><td colspan="4" style="text-align:center; color: gray;">Nenhum repertório definido</td></tr>'}</tbody>
+                        <thead><tr><th>Música</th><th>Tom</th><th>BPM</th><th>Compasso</th></tr></thead>
+                        <tbody>${repertorioHtml.length > 0 ? repertorioHtml.join('') : '<tr><td colspan="4" class="vazia">Nenhum repertório definido</td></tr>'}</tbody>
                     </table>
                 `;
             } else {
                 // Outros Ministérios
                 htmlDinamico += `
-                    <div class="section-title"><i class="fas fa-users"></i> Equipe Escalada</div>
+                    <h2 class="secao">Equipe Escalada</h2>
                     <table><thead><tr><th>Nome</th><th>Função</th></tr></thead><tbody>${geral.length > 0 ? geral.join('') : htmlVazia}</tbody></table>
                 `;
             }
@@ -241,14 +176,14 @@
     }
 
     function mostrarErro(mensagem, pedirLogin) {
-        document.getElementById('tituloEscala').innerText = "Oops!";
+        document.getElementById('tituloEscala').innerText = "Escala não encontrada";
         document.getElementById('dataEscala').innerText = "";
         const divErro = document.getElementById('mensagemErro');
         divErro.innerText = mensagem;
         if (pedirLogin) {
             const entrar = document.createElement('a');
             entrar.href = 'login.html'; entrar.className = 'btn-print'; entrar.textContent = 'Entrar';
-            entrar.style.cssText = 'margin-top:20px; box-sizing:border-box; text-decoration:none; background:#111;';
+           
             divErro.append(entrar);
         }
         divErro.style.display = 'block';

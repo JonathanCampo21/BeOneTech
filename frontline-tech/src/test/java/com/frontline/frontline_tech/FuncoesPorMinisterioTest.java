@@ -63,6 +63,21 @@ class FuncoesPorMinisterioTest {
     }
 
     @Test
+    void listagemDoFrontlineJuntaAsDuasUnidadesSemRepetir() {
+        Membro ana = membro(1, "Ana", "MEMBRO", "BEONE:LOUVOR", "BASE:LOUVOR");
+        ana.definirFuncoes("BEONE:LOUVOR", "Vocal, Baixo");
+        ana.definirFuncoes("BASE:LOUVOR", "Vocal, Violão");
+        Membro bia = membro(2, "Bia", "MEMBRO", "BASE:LOUVOR", "BEONE:SALT");
+        bia.definirFuncoes("BEONE:SALT", "Conselheiro");
+        when(repo.findAllByOrderByNomeAsc()).thenReturn(List.of(ana, bia, membro(3, "Caio", "MEMBRO", "BASE:JOIN")));
+
+        List<Membro> louvor = controller.listarMembros("FRONTLINE:LOUVOR");
+        assertEquals(List.of("Ana", "Bia"), louvor.stream().map(Membro::getNome).toList());
+        assertEquals("Vocal, Baixo, Violão", louvor.get(0).getFuncao());
+        assertEquals("", louvor.get(1).getFuncao());
+    }
+
+    @Test
     void editarFuncaoNumMinisterioNaoMexeNoOutro() {
         Membro ana = membro(1, "Ana", "MEMBRO", "BEONE:LOUVOR", "BEONE:SALT");
         ana.definirFuncoes("BEONE:LOUVOR", "Vocal");

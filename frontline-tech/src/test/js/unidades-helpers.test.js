@@ -113,6 +113,23 @@ assert.strictEqual(h.papelNoEvento(pastor, equipe), 'LIDERA');
 assert.strictEqual(h.papelNoEvento(liderF, equipe), 'CIENTE');
 assert.strictEqual(h.papelNoEvento(liderBase, lid), 'CONFIRMA');
 assert.strictEqual(h.papelNoEvento(ana, lid), '');
+// reunião de liderança: só confirma quem lidera naquele nível; a da unidade, o líder do Frontline só sabe
+const lidF = { titulo: '[LIDERANÇA] Metas', departamento: 'FRONTLINE:LOUVOR', equipe: '', confirmacoes: '{"Antigo":"CONFIRMADO"}' };
+assert.strictEqual(h.papelNoEvento(liderF, lid), 'CIENTE');
+assert.strictEqual(h.papelNoEvento(liderF, lidF), 'CONFIRMA');
+assert.strictEqual(h.papelNoEvento(liderBase, lidF), '');
+assert.strictEqual(h.papelNoEvento({ nome: 'K', cargo: 'LIDER', liderDe: 'FRONTLINE:KIDS' }, lidF), '');
+assert.strictEqual(h.papelNoEvento(pastor, lidF), 'CONFIRMA');
+assert.deepStrictEqual(Array.from(h.chamadosLideranca([ana, liderBase, liderF, pastor, { nome: 'antigo', cargo: 'MEMBRO' }], lidF), m => m.nome), ['F', 'antigo']); // quem já respondeu continua na lista
+assert.strictEqual(h.respostaNaEscala(lidF, 'ANTIGO'), 'CONFIRMADO');
+assert.strictEqual(h.respostaNaEscala(lidF, 'F'), 'PENDENTE');
+assert.strictEqual(h.respostaNaEscala({ confirmacoes: 'quebrado' }, 'F'), 'PENDENTE');
+// culto do Frontline: quem está na escala confirma, o líder do Frontline cuida
+const cultoF = { titulo: 'Culto Frontline', departamento: 'FRONTLINE:LOUVOR', equipe: 'Ana Paula (Vocal)' };
+assert.strictEqual(h.papelNoEvento(ana, cultoF), 'CONFIRMA');
+assert.strictEqual(h.papelNoEvento(liderF, cultoF), 'LIDERA');
+assert.strictEqual(h.papelNoEvento(liderBase, cultoF), '');
+assert.strictEqual(h.nomeIgual('', null), false);
 assert.deepStrictEqual(Array.from(h.funcoesNoEvento({ nome: 'José Lima' }, culto)), ['Baixo', 'Violão']);
 
 // faz tudo: todas as funções do catálogo (com uma função só não vale destaque)

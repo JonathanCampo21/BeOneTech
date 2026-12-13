@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Entity
 public class Membro {
@@ -122,8 +123,10 @@ public class Membro {
     public String getFuncaoInformada() { return funcao; }
 
     // Restringe a resposta da API às funções de um ministério (não é salvo: o campo é @Transient).
-    public void escoparFuncaoAo(String departamento) {
-        this.funcao = funcoesPorDepartamento.getOrDefault(departamento, "");
+    /** Mais de um ministério (área do Frontline): as funções somadas, sem repetir. */
+    public void escoparFuncaoAo(List<String> departamentos) {
+        this.funcao = departamentos.stream().flatMap(d -> separar(funcoesPorDepartamento.get(d)).stream())
+                .distinct().collect(Collectors.joining(", "));
     }
 
     public String getFuncaoLegada() { return funcaoLegada; }

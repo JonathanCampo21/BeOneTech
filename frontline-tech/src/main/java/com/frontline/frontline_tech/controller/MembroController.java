@@ -39,10 +39,11 @@ public class MembroController {
             return todosOsMembros;
         }
         String dept = CatalogoUnidades.normalizar(departamento);
+        List<String> areas = LiderancaFrontline.comPessoas(dept);
         List<Membro> doMinisterio = todosOsMembros.stream()
-                .filter(m -> m.getDepartamentos() != null && m.getDepartamentos().contains(dept))
+                .filter(m -> m.getDepartamentos() != null && areas.stream().anyMatch(m.getDepartamentos()::contains))
                 .toList();
-        doMinisterio.forEach(m -> m.escoparFuncaoAo(dept));
+        doMinisterio.forEach(m -> m.escoparFuncaoAo(areas));
         return doMinisterio;
     }
 
@@ -118,7 +119,7 @@ public class MembroController {
         String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
         if (recusa != null) return recusar(recusa);
         Membro salvo = membroRepository.save(membro);
-        if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
+        if (!dept.isEmpty()) salvo.escoparFuncaoAo(List.of(dept));
         return ResponseEntity.ok(salvo);
     }
 
@@ -185,7 +186,7 @@ public class MembroController {
                     String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
                     if (recusa != null) return recusar(recusa);
                     Membro salvo = membroRepository.save(membro);
-                    if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
+                    if (!dept.isEmpty()) salvo.escoparFuncaoAo(List.of(dept));
                     return ResponseEntity.ok(salvo);
                 })
                 .orElse(ResponseEntity.notFound().build());

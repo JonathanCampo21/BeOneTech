@@ -206,11 +206,16 @@ class FrontlineUnidadesTest {
         assertEquals(409, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(8)).getStatusCode().value());
         assertEquals(400, ec.responderPresenca(1L, Map.of("resposta", "talvez"), como(7)).getStatusCode().value());
 
-        // reunião de liderança não tem lista: vale o nome de quem lidera
+        // reunião de liderança não tem lista: responde quem lidera naquele nível, e a chefia
         e.setTitulo("[LIDERANÇA] Metas");
         e.setEquipe("");
-        assertEquals(200, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(8)).getStatusCode().value());
-        assertTrue(e.getConfirmacoes().contains("\"Intruso\":\"CONFIRMADO\""));
+        e.setDepartamento("FRONTLINE:LOUVOR");
+        when(membros.findById(9L)).thenReturn(Optional.of(pessoa(9L, "Líder F", "LIDER", "FRONTLINE:LOUVOR")));
+        when(membros.findById(10L)).thenReturn(Optional.of(pessoa(10L, "Líder B", "LIDER", "BEONE:LOUVOR")));
+        when(membros.findById(11L)).thenReturn(Optional.of(pessoa(11L, "Pastor", "PASTOR", "")));
+        for (long id : new long[]{9, 11}) assertEquals(200, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(id)).getStatusCode().value());
+        for (long id : new long[]{8, 10}) assertEquals(409, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(id)).getStatusCode().value());
+        assertTrue(e.getConfirmacoes().contains("\"Líder F\":\"CONFIRMADO\""));
     }
 
     // ---- Liderança do Frontline ----

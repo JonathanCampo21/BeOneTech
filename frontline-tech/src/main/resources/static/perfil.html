@@ -96,7 +96,6 @@
         </div>
     </div>
 
-    <a href="frontline.html" id="linkLideranca" hidden><i class="fas fa-people-arrows"></i> Liderança</a>
     <a href="inicio.html"><i class="fas fa-home"></i> Início</a>
     <a href="dashboard.html"><i class="fas fa-lightbulb"></i> Sugestões</a>
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
@@ -347,15 +346,6 @@
     }
 
     carregarDados();
-</script>
-<script>
-    // Perfil aberto pela liderança do Frontline: o menu volta para a liderança, sem as telas de unidade
-    if (unidadeDe(localStorage.getItem('departamentoAtual') || '') === 'FRONTLINE') {
-        document.getElementById('linkLideranca').hidden = false;
-        ['inicio.html', 'dashboard.html', 'louvores.html', 'membros.html', 'escalas.html'].forEach(h => {
-            const a = document.querySelector(`#sidebar a[href="${h}"]`); if (a) a.remove();
-        });
-    }
 </script>
 </body>
 </html>

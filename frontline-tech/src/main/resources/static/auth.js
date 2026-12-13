@@ -96,6 +96,15 @@ document.addEventListener("DOMContentLoaded", () => {
         badgeDept.style.color = cfg.cor;
     }
 
+    // Área do Frontline: o menu volta para a tela de liderança, sem as telas que são de unidade
+    if (cfg.unidade === 'FRONTLINE') {
+        document.querySelectorAll('#sidebar > a[href="inicio.html"]').forEach(a => {
+            a.href = 'frontline.html';
+            a.innerHTML = '<i class="fas fa-people-arrows" aria-hidden="true"></i> Liderança';
+        });
+        document.querySelectorAll('#sidebar :is(a[href="dashboard.html"], a[href="louvores.html"], a[href="membros.html"])').forEach(a => a.remove());
+    }
+
     // Sugestões fica no menu de quem lidera o ministério; os outros sugerem pelo Repertório
     if (userLogado.cargo !== 'CONVIDADO' && !ehLiderDe(userLogado, cfg.chave)) {
         document.querySelectorAll('.sidebar a[href="dashboard.html"]').forEach(link => { link.style.display = 'none'; });

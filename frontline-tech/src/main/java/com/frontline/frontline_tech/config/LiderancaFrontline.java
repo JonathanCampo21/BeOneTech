@@ -22,6 +22,11 @@ public final class LiderancaFrontline {
                 .map(u -> u.chave() + ":" + min).toList();
     }
 
+    /** Onde estão as pessoas da área: a própria, ou o ministério em cada unidade quando ela é do Frontline. */
+    public static List<String> comPessoas(String area) {
+        return existe(area) ? ministeriosDe(area) : List.of(area);
+    }
+
     /**
      * Acerta os ministérios da ficha com a liderança atual. Quem deixou de liderar sai das listas em que
      * não tem função nem liderança própria. Devolve true se mudou algo.

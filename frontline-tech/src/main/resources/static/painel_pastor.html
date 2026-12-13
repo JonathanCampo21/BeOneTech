@@ -123,6 +123,9 @@
         .campo input, .campo select { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); font: 600 16px var(--fonte-texto); }
         .campo .ajuda { margin: 6px 0 0; font-size: 14px; color: var(--texto-suave); }
         .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pills + .rotulo { margin-top: 14px; }
+        .vai-para { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; background: var(--superficie-2); font-size: 15px; line-height: 1.45; }
+        .vai-para.falta { color: var(--perigo); font-weight: 700; }
         .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--borda); background: transparent; color: var(--texto); font-weight: 800; font-size: 15px; cursor: pointer; }
         .pill[aria-pressed="true"] { background: var(--texto); color: var(--fundo); }
         .btn-principal { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: var(--texto); color: var(--fundo); font: 900 15px "Archivo Expandido", sans-serif; text-transform: uppercase; cursor: pointer; }
@@ -137,6 +140,7 @@
         .bloco-area { margin-bottom: 18px; }
         .bloco-area h3 { margin: 0 0 6px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 8px; align-items: baseline; }
         .bloco-area h3 .u-BEONE, .bloco-area h3 .u-BASE { font-size: 19px; text-transform: uppercase; }
+        .bloco-area h3 .u-FRONTLINE { font: 900 17px/1.2 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
         .pessoas { list-style: none; margin: 0; padding: 0; }
         .pessoas li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 0; border-top: 1.5px solid var(--superficie-2); }
         .pessoas b { font-weight: 700; font-size: 16px; }
@@ -232,9 +236,12 @@
             <input type="date" id="evData">
         </div>
         <div class="campo">
-            <span class="rotulo" id="rotuloAreas">Para quem</span>
-            <div class="pills" id="pillsAreas" role="group" aria-labelledby="rotuloAreas"></div>
+            <span class="rotulo" id="rotuloNiveis">Para quem</span>
+            <div class="pills" id="pillsNiveis" role="group" aria-labelledby="rotuloNiveis"></div>
+            <span class="rotulo" id="rotuloMinisterios">Ministérios</span>
+            <div class="pills" id="pillsMinisterios" role="group" aria-labelledby="rotuloMinisterios"></div>
         </div>
+        <p class="vai-para" id="vaiPara" aria-live="polite"></p>
         <button class="btn-principal" type="button" id="btnAgendar" onclick="salvarEvento()"><i class="fas fa-check" aria-hidden="true"></i> Agendar</button>
     </div>
 </div>
@@ -296,6 +303,9 @@
     // Áreas em jogo: todas as das unidades, ou o ministério do líder nas duas unidades
     const ministerioArea = areaFrontline && ministerioDe(areaFrontline);
     const AREAS = ministeriosDasUnidades().filter(c => !areaFrontline || ministerioDe(c) === ministerioArea);
+    // Os eventos também podem ser do Frontline (culto do Frontline, reunião dos líderes do Frontline)
+    const AREAS_EVENTO = UNIDADES.find(u => u.chave === 'FRONTLINE').ministerios.map(m => 'FRONTLINE:' + m.chave)
+        .filter(c => !areaFrontline || c === areaFrontline).concat(AREAS);
     document.getElementById('linkCadastro').hidden = !['ADMIN', 'DEV', 'PASTOR'].includes(String((userLogado || {}).cargo).toUpperCase());
     const UNIDADES_VISTAS = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && AREAS.some(c => unidadeDe(c) === u.chave));
 
@@ -333,11 +343,11 @@
 
             const [resE, resF] = await Promise.all([fetch('/api/escalas', { headers: getHeaders }), fetch('/api/indisponibilidade', { headers: getHeaders })]);
             if (resE.status === 401 || resE.status === 403) { location.href = 'login.html'; return; } // login vencido
-            escalasGlobais = (resE.ok ? await resE.json() : []).filter(e => AREAS.includes(chaveNormalizada(e.departamento || 'LOUVOR'))
+            escalasGlobais = (resE.ok ? await resE.json() : []).filter(e => AREAS_EVENTO.includes(chaveNormalizada(e.departamento || 'LOUVOR'))
                 && (prefixoDe(e.titulo) !== '[LIDERADOS] ' || papelNoEvento(userLogado, e)));
             faltasGlobais = resF.ok ? await resF.json() : [];
 
-            desenharPanorama(); processarKpis(); processarFaltasUltimoCulto(); agruparEscalas(); gerarCalendario();
+            desenharPanorama(); processarKpis(); processarFaltasUltimoCulto(); agruparEscalas(); gerarCalendario(); contarConvidados();
         } catch (e) { console.error('Falha ao buscar dados', e); }
     }
 
@@ -448,7 +458,11 @@
             if (!lista.length) return '';
             return `<div class="eventos-grupo tipo-${tipo}"><h3><i class="fas ${ICONE_TIPO[tipo]}" aria-hidden="true"></i> ${GRUPO_TIPO[tipo]}</h3>` + lista.map(ev => {
                 const [, m, d] = ev.data.split('-');
-                const onde = [...new Set(ev.escalas.map(e => configDe(e.departamento).unidadeNome + (areaFrontline ? '' : ' · ' + configDe(e.departamento).nome)))];
+                const onde = UNIDADES.flatMap(u => {
+                    const dela = [...new Set(ev.escalas.map(e => chaveNormalizada(e.departamento)).filter(c => unidadeDe(c) === u.chave))];
+                    if (!dela.length) return [];
+                    return areaFrontline || dela.length === u.ministerios.length ? [u.nome] : dela.map(c => `${u.nome} · ${configDe(c).nome}`);
+                });
                 return `<button class="evento tipo-${tipo}" type="button" data-chave="${esc(ev.chave)}"><span class="dia"><b>${d}</b><small>${MESES[Number(m) - 1]}</small></span><span><strong>${esc(ev.titulo)}</strong><span class="sub">${esc(onde.join(', '))}</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>`;
             }).join('') + '</div>';
         }).join('');
@@ -477,10 +491,16 @@
 
         let html = '';
         if (ev.tipo === 'LIDERANCA') {
-            const lideres = membrosGlobais.filter(ehLider);
-            html = '<ul class="pessoas">' + (lideres.map(l => `<li><span><b>${esc(l.nome)}</b><small>${descricaoDe(l)}</small></span>${respostaDe(conf, l.nome)}</li>`).join('') || '<li>Nenhum líder encontrado.</li>') + '</ul>';
+            // Uma lista por nível chamado (Frontline, Be One, Base), com a resposta de cada líder
+            UNIDADES.forEach(u => {
+                const dela = ev.escalas.filter(e => unidadeDe(e.departamento) === u.chave);
+                if (!dela.length) return;
+                const lideres = semRepetir(dela.flatMap(e => chamadosLideranca(membrosGlobais, e)));
+                html += `<div class="bloco-area"><h3><span class="u-${u.chave}">${esc(u.nome)}</span></h3><ul class="pessoas">`
+                    + (lideres.map(l => `<li><span><b>${esc(l.nome)}</b><small>${descricaoDe(l)}</small></span>${respostaDe(conf, l.nome)}</li>`).join('') || '<li>Nenhum líder cadastrado.</li>') + '</ul></div>';
+            });
         } else {
-            ev.escalas.slice().sort((a, b) => AREAS.indexOf(chaveNormalizada(a.departamento)) - AREAS.indexOf(chaveNormalizada(b.departamento))).forEach(e => {
+            ev.escalas.slice().sort((a, b) => AREAS_EVENTO.indexOf(chaveNormalizada(a.departamento)) - AREAS_EVENTO.indexOf(chaveNormalizada(b.departamento))).forEach(e => {
                 const k = configDe(e.departamento), pessoas = pessoasDaEquipe(e);
                 html += `<div class="bloco-area"><h3><span class="u-${k.unidade}">${esc(k.unidadeNome)}</span><span class="u-${k.unidade}">${esc(k.nome)}</span></h3><ul class="pessoas">` +
                     (pessoas.map(p => `<li><span><b>${esc(p.nome)}</b>${p.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</span>${ev.tipo === 'EQUIPE' ? respostaDe(conf, p.nome) : ''}</li>`).join('')
@@ -524,60 +544,82 @@
         finally { btn.disabled = false; }
     }
 
-    // Para quem: no modo do líder, o ministério em cada unidade; no do pastor, "todos" de cada unidade e cada ministério
+    // Para quem: o nível (Frontline, Be One, Base) e os ministérios. No modo do líder do Frontline o ministério já é o dele.
+    let niveis = new Set(areaFrontline ? UNIDADES_VISTAS.map(u => u.chave) : ['BEONE']), ministerios = new Set(); // sem ministério marcado = todos
     function montarPills() {
-        const box = document.getElementById('pillsAreas');
-        const opcoes = areaFrontline
-            ? AREAS.map(c => [c, configDe(c).unidadeNome + ' · ' + configDe(c).nome, true])
-            : UNIDADES_VISTAS.flatMap(u => [[u.chave + ':*', u.nome + ' · todos', u.chave === 'BEONE']].concat(
-                AREAS.filter(c => unidadeDe(c) === u.chave).map(c => [c, u.nome + ' · ' + configDe(c).nome, false])));
-        box.innerHTML = '';
-        opcoes.forEach(([chave, rotulo, ligado]) => {
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'pill'; b.dataset.area = chave; b.textContent = rotulo;
-            b.setAttribute('aria-pressed', ligado);
-            b.onclick = () => {
-                const ligar = b.getAttribute('aria-pressed') !== 'true';
-                if (ligar) [...box.querySelectorAll('.pill')]
-                    .filter(p => unidadeDe(p.dataset.area) === unidadeDe(chave) && (chave.endsWith(':*') || p.dataset.area.endsWith(':*')))
-                    .forEach(p => p.setAttribute('aria-pressed', 'false'));
-                b.setAttribute('aria-pressed', ligar);
-            };
-            box.append(b);
-        });
+        const tipo = document.getElementById('evTipo').value;
+        // A equipe do Frontline é a das duas unidades: para ela, escolher Be One e Base
+        const opcoes = UNIDADES.filter(u => AREAS_EVENTO.some(c => unidadeDe(c) === u.chave) && !(tipo === 'EQUIPE' && u.chave === 'FRONTLINE'));
+        niveis = new Set([...niveis].filter(n => opcoes.some(u => u.chave === n)));
+        const doNivel = [...new Set(AREAS_EVENTO.filter(c => niveis.has(unidadeDe(c))).map(ministerioDe))];
+        ministerios = new Set([...ministerios].filter(m => doNivel.includes(m)));
+
+        const pill = (id, valor, rotulo, ligado) => `<button type="button" class="pill" data-${id}="${esc(valor)}" aria-pressed="${ligado}">${esc(rotulo)}</button>`;
+        document.getElementById('rotuloNiveis').textContent = tipo === 'LIDERANCA' ? 'Qual liderança' : tipo === 'CULTO' ? 'Culto de quem' : 'Equipe de quem';
+        document.getElementById('pillsNiveis').innerHTML = opcoes.map(u => pill('nivel', u.chave, u.nome, niveis.has(u.chave))).join('');
+        const umSo = !!areaFrontline || !doNivel.length;
+        document.getElementById('rotuloMinisterios').hidden = document.getElementById('pillsMinisterios').hidden = umSo;
+        document.getElementById('pillsMinisterios').innerHTML = umSo ? '' : pill('ministerio', '', 'Todos', !ministerios.size)
+            + doNivel.map(m => pill('ministerio', m, configDe(AREAS_EVENTO.find(c => ministerioDe(c) === m)).nome, ministerios.has(m))).join('');
+        contarConvidados();
     }
+    const areasEscolhidas = () => AREAS_EVENTO.filter(c => niveis.has(unidadeDe(c)) && (!ministerios.size || ministerios.has(ministerioDe(c))));
+    const equipeConvidada = d => (membrosPorArea[d] || []).filter(m => m.id !== userLogado.id);
+
+    // Antes de agendar: quem vai ser avisado
+    function contarConvidados() {
+        const tipo = document.getElementById('evTipo').value, areas = areasEscolhidas(), el = document.getElementById('vaiPara');
+        const lista = nomes => nomes.length > 6 ? `${nomes.slice(0, 5).join(', ')} e mais ${nomes.length - 5}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+        const chamados = semRepetir(tipo === 'LIDERANCA' ? membrosGlobais.filter(m => lideranca(m).some(c => areas.includes(c))) : areas.flatMap(equipeConvidada)).map(m => m.nome).sort((a, b) => a.localeCompare(b));
+        el.classList.toggle('falta', !areas.length || (tipo !== 'CULTO' && !chamados.length));
+        el.textContent = !areas.length ? 'Escolha para quem é o evento.'
+            : tipo === 'CULTO' ? `${areas.length === 1 ? 'Cria 1 escala' : `Cria ${areas.length} escalas`} para montar: ${lista(areas.map(c => `${configDe(c).nome} ${configDe(c).unidadeNome}`))}. Cada pessoa é avisada quando entrar na equipe.`
+            : !chamados.length ? (tipo === 'LIDERANCA' ? 'Ninguém está cadastrado como líder aqui ainda.' : 'Ainda não há voluntários aqui.')
+            : `${chamados.length === 1 ? 'Chama 1 pessoa' : `Chama ${chamados.length} pessoas`}: ${lista(chamados)}.`;
+    }
+
+    document.getElementById('janelaNovo').addEventListener('click', ev => {
+        const b = ev.target.closest('.pill'); if (!b) return;
+        const { nivel, ministerio } = b.dataset, alternar = (s, v) => s.delete(v) || s.add(v);
+        if (nivel) alternar(niveis, nivel);
+        else if (ministerio) alternar(ministerios, ministerio);
+        else ministerios.clear();
+        montarPills();
+        [...document.querySelectorAll('#janelaNovo .pill')].find(p => p.dataset.nivel === nivel && p.dataset.ministerio === ministerio)?.focus();
+    });
 
     function explicarTipo() {
         document.getElementById('ajudaTipo').textContent = {
             EQUIPE: 'Convida todos os voluntários das áreas escolhidas. Cada um vê no próprio Início e confirma presença.',
-            LIDERANCA: 'Só os líderes das áreas escolhidas veem e confirmam presença.',
-            CULTO: 'Cria a escala de cada área escolhida, para o líder montar a equipe.',
+            LIDERANCA: 'Chama só os líderes do nível escolhido. Aparece no Início de cada um, para confirmar, e avisa no celular de quem ativou os avisos.',
+            CULTO: 'Cria a escala de cada ministério, para o líder montar a equipe. No culto do Frontline, quem monta é o líder do Frontline.',
         }[document.getElementById('evTipo').value];
+        montarPills();
     }
 
     async function salvarEvento() {
         const tipo = document.getElementById('evTipo').value;
         const titulo = document.getElementById('evTitulo').value.trim();
         const data = document.getElementById('evData').value;
-        const marcadas = [...document.querySelectorAll('#pillsAreas .pill[aria-pressed="true"]')].map(p => p.dataset.area);
+        const areas = areasEscolhidas();
         if (!titulo || !data) { alert('Preencha o título e a data.'); return; }
-        if (!marcadas.length) { alert('Escolha para quem é o evento.'); return; }
-        const areas = [...new Set(marcadas.flatMap(c => c.endsWith(':*') ? AREAS.filter(a => unidadeDe(a) === unidadeDe(c)) : [c]))];
+        if (document.getElementById('vaiPara').classList.contains('falta')) { alert(document.getElementById('vaiPara').textContent); return; }
 
         const btn = document.getElementById('btnAgendar');
         btn.disabled = true;
         try {
-            await Promise.all(areas.map(d => fetch('/api/escalas', {
+            const respostas = await Promise.all(areas.map(d => fetch('/api/escalas', {
                 method: 'POST', headers: postHeaders,
                 body: JSON.stringify({
                     titulo: PREFIXO[tipo] + titulo, data, departamento: d, repertorio: '', confirmacoes: '{}',
                     // Reunião com a equipe: os convidados são os voluntários da área, e o Início de cada um mostra quem está na equipe
-                    equipe: tipo === 'EQUIPE' ? (membrosPorArea[d] || []).filter(m => m.id !== userLogado.id).map(m => m.nome).join('\n') : '',
+                    equipe: tipo === 'EQUIPE' ? equipeConvidada(d).map(m => m.nome).join('\n') : '',
                 }),
             })));
+            if (!respostas.every(r => r.ok)) throw new Error('escala ' + respostas.find(r => !r.ok).status);
             fecharJanela('janelaNovo');
             document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = '';
-            montarPills(); inicializarDashboard();
+            inicializarDashboard();
         } catch (e) { alert('Não foi possível agendar. Tente de novo.'); }
         finally { btn.disabled = false; }
     }
@@ -600,7 +642,7 @@
     function sair() { (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal')); location.href = 'login.html'; }
 
     if (!areaFrontline) document.getElementById('evTipo').value = 'CULTO';
-    montarPills(); explicarTipo(); inicializarDashboard();
+    explicarTipo(); inicializarDashboard();
 </script>
 </body>
 </html>

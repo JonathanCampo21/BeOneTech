@@ -44,7 +44,7 @@ public final class CatalogoUnidades {
         Map<String, Ministerio> m = new LinkedHashMap<>();
         for (Unidade u : unidades)
             for (Ministerio x : u.ministerios())
-                if (!SEM_FRONTLINE.contains(x.chave())) m.putIfAbsent(x.chave(), new Ministerio(x.chave(), x.nome(), x.icone(), List.of()));
+                if (!SEM_FRONTLINE.contains(x.chave())) m.putIfAbsent(x.chave(), x);
         return List.copyOf(m.values());
     }
 

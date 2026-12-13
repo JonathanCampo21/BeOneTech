@@ -18,6 +18,9 @@
     <script src="panorama.js"></script>
     <script src="ui.js" defer></script>
     <script src="auth.js"></script>
+    <link rel="stylesheet" href="compromissos.css">
+    <script src="compromissos.js"></script>
+    <script src="avisos.js" defer></script>
     <style>
         body { margin: 0; min-height: 100dvh; font-family: var(--fonte-texto); }
         main.pagina { position: relative; max-width: 720px; margin: 0 auto; padding: 0 0 64px; }
@@ -45,7 +48,6 @@
         .mobile-header { background: var(--superficie); border-bottom: 2px solid var(--borda); }
         .mobile-header .marca-f { display: flex; align-items: center; gap: 10px; font: 900 18px/1 "Archivo Expandido", sans-serif; }
         .hamburger-btn { color: var(--texto); min-width: 44px; min-height: 44px; }
-        @media (max-width: 850px) { #sidebar:not(.active) { box-shadow: none; } }
         /* --n: letras da linha mais longa; o nome do ministério encolhe para caber sempre numa linha */
         main.pagina { container-type: inline-size; }
         h1 { font-size: min(72px, calc((100cqi - 144px) / 8.1), calc((100cqi - 24px) / (var(--n, 9) * .9))) /* 144px: carimbo ao lado de "Frontline" */; line-height: .9; margin: 4px 0 0; white-space: nowrap; }
@@ -56,13 +58,23 @@
             display: grid; place-items: center; text-align: center; transform: rotate(12deg);
             color: var(--perigo); font: 900 calc(78px / (var(--n, 9) * .9))/1.25 "Archivo Expandido", sans-serif; text-transform: uppercase;
         }
-        .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin-top: 16px; border: 2.5px solid var(--borda); }
+        .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; border: 2.5px solid var(--borda); }
         .un { padding: 16px; min-width: 0; }
         .un + .un { border-left: 2.5px solid var(--borda); }
+        /* O culto do Frontline ocupa a linha de cima; as unidades dividem a de baixo */
+        .un.FRONTLINE { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; border-bottom: 2.5px solid var(--borda); }
+        .un.FRONTLINE + .un { border-left: 0; }
+        .un.FRONTLINE + .un:last-child { grid-column: 1 / -1; } /* ministério de uma unidade só */
+        .un.FRONTLINE .acoes { display: grid; gap: 8px; }
+        .un .acoes a { justify-content: center; gap: 10px; margin: 0; min-height: 48px; padding: 0 18px; border: 2px solid var(--borda); border-radius: 8px; font: 900 12px/1.2 "Archivo Expandido", sans-serif; text-transform: uppercase; text-decoration: none; }
+        .un .acoes a:hover { background: var(--texto); color: var(--fundo); }
+        .un .acoes a.cheio { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .un .acoes a.cheio:hover { filter: brightness(1.1); }
+        .un a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         .un small { display: block; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .un.BEONE small { color: var(--letra-beone); } .un.BASE small { color: var(--letra-base); }
         .un b { display: block; font: 900 clamp(24px, 6vw, 32px)/1.1 "Archivo Expandido", sans-serif; margin: 6px 0 2px; letter-spacing: -.02em; }
-        .un > span { font-size: 14px; color: var(--texto-suave); }
+        .un-txt { font-size: 14px; color: var(--texto-suave); }
         .duas { --sim: var(--sucesso); --falta: var(--perigo); }
         .un a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--texto); font-weight: 800; font-size: 14px; text-underline-offset: 3px; }
         .postit {
@@ -71,12 +83,20 @@
         }
         .postit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
         #panorama { margin-top: 36px; }
+        .sec + .resumo { margin: 8px 0 14px; color: var(--texto-suave); font-size: 15px; }
+        .compromissos { margin-bottom: 0; }
+        .compromisso { border: 2px solid var(--borda); border-radius: 0; }
+        #secCompromissos .avisos { margin-bottom: 14px; border-radius: 0; }
+        .quem-vai { grid-column: 1 / -1; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px solid var(--borda); list-style: none; }
+        .quem-vai li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
+        .quem-vai li span { color: var(--texto-suave); text-align: right; }
         .sec { display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .sec em { font-style: normal; color: var(--perigo); }
         .lista { list-style: none; padding: 0; margin: 6px 0 0; }
         .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--borda); font-size: 16px; font-weight: 600; }
         .lista li i { font-style: normal; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; text-align: right; }
         .vazio { color: var(--texto-suave); padding: 12px 0; }
+        @container (max-width: 520px) { .un.FRONTLINE { grid-template-columns: minmax(0, 1fr); gap: 14px; } .un.FRONTLINE .acoes { grid-template-columns: 1fr 1fr; } .un .acoes a { padding: 0 8px; } }
         @container (max-width: 520px) { .selo { display: none; } h1 { font-size: calc((100cqi - 24px) / (var(--n, 9) * .9)); } }
     </style>
 </head>
@@ -94,7 +114,7 @@
     <p class="grupo">Áreas que você lidera</p>
     <nav id="navAreas" aria-label="Áreas do Frontline"></nav>
     <p class="grupo" id="grupoUnidades"></p>
-    <nav id="navUnidades" aria-label="Esta área nas unidades"></nav>
+    <nav id="navUnidades" aria-label="Telas desta área"></nav>
     <p class="grupo">Geral</p>
     <a href="portal.html"><i class="fas fa-th-large" aria-hidden="true"></i> Portal</a>
     <a href="perfil.html"><i class="fas fa-user" aria-hidden="true"></i> Meu perfil</a>
@@ -109,10 +129,17 @@
     <div class="duas" id="duas" aria-live="polite"><p class="un">Carregando…</p></div>
     <aside class="postit" id="postit" hidden aria-label="Pendências"><ul id="pendencias"></ul></aside>
 
+    <section id="secCompromissos">
+        <h2 class="sec">Seus compromissos</h2>
+        <p class="resumo" id="resumoCompromissos" aria-live="polite"></p>
+        <div data-avisos="convite" hidden></div>
+        <div id="listaCompromissos"></div>
+    </section>
+
     <section id="panorama"></section>
 
     <section id="secReunioes" hidden>
-        <h2 class="sec">Reuniões nas unidades</h2>
+        <h2 class="sec">Reuniões do ministério</h2>
         <ul class="lista" id="reunioes"></ul>
     </section>
 
@@ -148,36 +175,76 @@
         window.location.href = 'inicio.html';
     }
 
+    const buscarEscalas = () => fetch('/api/escalas').then(r => jsonOu(r, [])).catch(() => []);
+    const daArea = (escalas, c) => escalas.filter(e => chaveNormalizada(e.departamento || 'LOUVOR') === c);
+
+    // Escalas e reuniões em que a pessoa está, de todas as áreas, com Vou / Não vou (o mesmo do Início das unidades)
+    function mostrarMeus(escalas) {
+        const lista = document.getElementById('listaCompromissos'), resumo = document.getElementById('resumoCompromissos');
+        const grupos = agruparCompromissos(escalas.filter(e => e.data && e.data >= hoje), usuario, chave);
+        mostrarCompromissos(lista, resumo, grupos, {
+            user: usuario, verDetalhes: abrirQuemVai,
+            recarregar: async () => mostrarMeus(await buscarEscalas()),
+        });
+        if (!grupos.length) resumo.textContent = 'Nenhuma escala ou reunião marcada para você.';
+    }
+
+    // Abre a lista de quem está no evento, e o que cada um respondeu, dentro do próprio cartão
+    function abrirQuemVai(e, ev) {
+        const b = ev.target.closest('.ver'), cartao = b.closest('.compromisso'), aberta = cartao.querySelector('.quem-vai');
+        b.textContent = aberta ? 'Ver detalhes' : 'Fechar detalhes';
+        b.setAttribute('aria-expanded', !aberta);
+        if (aberta) return aberta.remove();
+        const pessoas = {};
+        (tipoEvento(e.titulo) === 'LIDERANCA' ? chamadosLideranca(membrosDaTela, e) : equipeDe(e)).forEach(p => {
+            (pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, funcoes: [] }).funcoes.push(p.funcao);
+        });
+        const ul = document.createElement('ul');
+        ul.className = 'quem-vai';
+        const linha = (nome, texto) => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; li.firstChild.textContent = nome; li.lastChild.textContent = texto; ul.append(li); };
+        Object.values(pessoas).forEach(p => linha(p.nome, [tipoEvento(e.titulo) === 'CULTO' && p.funcoes.filter(Boolean).join(', '),
+            { CONFIRMADO: 'vai', RECUSADO: 'não vai', PENDENTE: 'sem resposta' }[respostaNaEscala(e, p.nome)]].filter(Boolean).join(' · ')));
+        String(e.repertorio || '').split('\n').filter(Boolean).forEach((m, i) => linha(m, i ? '' : 'Repertório'));
+        if (!ul.children.length) linha('A lista de quem foi chamado aparece na área da reunião.', '');
+        cartao.append(ul);
+    }
+    let membrosDaTela = [];
+
     async function carregar() {
-        const [indisp, louvores] = await Promise.all([
+        const [indisp, louvores, escalas] = await Promise.all([
             fetch('/api/indisponibilidade').then(r => jsonOu(r, [])).catch(() => []),
             ministerio === 'LOUVOR' ? fetch('/api/louvores').then(r => jsonOu(r, [])).catch(() => []) : Promise.resolve([]),
+            buscarEscalas(),
         ]);
         const dados = await Promise.all(unidades.map(async u => {
             const c = u.chave + ':' + ministerio;
-            const q = '?departamento=' + encodeURIComponent(c);
-            const [escalas, membros] = await Promise.all([
-                fetch('/api/escalas' + q).then(r => jsonOu(r, [])).catch(() => []),
-                fetch('/api/membros' + q).then(r => jsonOu(r, [])).catch(() => []),
-            ]);
-            return { u, c, escala: proxima(escalas), escalas, membros };
+            const membros = await fetch('/api/membros?departamento=' + encodeURIComponent(c)).then(r => jsonOu(r, [])).catch(() => []);
+            return { u, c, membros };
         }));
+        membrosDaTela = semRepetir(dados.flatMap(d => d.membros));
+        mostrarMeus(escalas);
 
         const duas = document.getElementById('duas');
         duas.innerHTML = '';
         const avisos = [];
-        dados.forEach(({ u, c, escala, membros }) => {
+        const frontline = UNIDADES.find(u => u.chave === 'FRONTLINE');
+        [{ u: frontline, c: chave }, ...dados].forEach(({ u, c }) => {
+            const escala = proxima(daArea(escalas, c));
             const box = document.createElement('div');
             box.className = 'un ' + u.chave;
             const dia = escala ? diaDaSemana(escala.data).slice(0, 3) : '';
             const culto = proximoCulto(escala ? [escala] : [], c, hoje), escalados = culto ? culto.total : 0;
-            box.innerHTML = `<small></small><b></b><span></span>${respostasHtml(culto)}<br><a href="#"></a>`;
+            box.innerHTML = `<div><small></small><b></b><span class="un-txt"></span>${respostasHtml(culto)}</div>` + (u === frontline
+                ? `<div class="acoes"><a class="cheio" href="escalas.html"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Montar escala</a><a href="escalas.html?modo=REUNIAO"><i class="fas fa-users" aria-hidden="true"></i> Marcar reunião</a></div>`
+                : '<a href="#"></a>');
             box.querySelector('small').textContent = u.nome + (dia ? ' · ' + dia : '');
             box.querySelector('b').textContent = escala ? escala.data.split('-').reverse().slice(0, 2).join('/') : 'Sem escala';
-            box.querySelector('span').textContent = escala ? `${escalados} ${escalados === 1 ? 'escalado' : 'escalados'}` : 'Nenhuma escala marcada';
-            const link = box.querySelector('a');
-            link.textContent = `Abrir ${u.nome} · ${cfg.nome}`;
-            link.onclick = ev => { ev.preventDefault(); abrirUnidade(c); };
+            box.querySelector('.un-txt').textContent = !escala ? 'Nenhuma escala marcada' : escalados ? `${escalados} ${escalados === 1 ? 'escalado' : 'escalados'}` : 'Falta montar a equipe';
+            if (u !== frontline) {
+                const link = box.querySelector('a');
+                link.textContent = `Abrir ${u.nome} · ${cfg.nome}`;
+                link.onclick = ev => { ev.preventDefault(); abrirUnidade(c); };
+            }
             duas.append(box);
             avisos.push(...pendencias(escala, configDe(c).funcoes, indisp, louvores));
         });
@@ -194,8 +261,9 @@
             soLideram: new Set(dados.flatMap(d => d.membros).map(m => nomeLimpo(m.nome)).filter(n => !contados.has(n))).size,
         });
 
-        // Reuniões dos líderes das unidades com a equipe deles: aqui é só para saber
-        const reunioes = dados.flatMap(({ u, escalas }) => escalas.filter(e => e.data >= hoje && tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e)).map(e => ({ ...e, u })))
+        // Reuniões que não são com a pessoa: as que ela marcou no Frontline e as das unidades, só para saber
+        const reunioes = [frontline, ...unidades].flatMap(u => daArea(escalas, u.chave + ':' + ministerio)
+                .filter(e => e.data >= hoje && tipoEvento(e.titulo) !== 'CULTO' && !['', 'CONFIRMA'].includes(papelNoEvento(usuario, e))).map(e => ({ ...e, u })))
             .sort((a, b) => a.data.localeCompare(b.data));
         document.getElementById('secReunioes').hidden = !reunioes.length;
         reunioes.forEach(e => {
@@ -245,12 +313,16 @@
             a.onclick = ev => { ev.preventDefault(); localStorage.setItem('departamentoAtual', c); location.reload(); };
             nav.append(a);
         });
-        document.getElementById('grupoUnidades').textContent = cfg.nome + ' nas unidades';
+        document.getElementById('grupoUnidades').textContent = cfg.nome;
         const navU = document.getElementById('navUnidades');
         const visao = document.createElement('a');
         visao.href = 'painel_pastor.html?area=' + encodeURIComponent(chave);
         visao.innerHTML = '<i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visão geral</span>';
         navU.append(visao);
+        const escalar = document.createElement('a');
+        escalar.href = 'escalas.html';
+        escalar.innerHTML = '<i class="fas fa-calendar-plus" aria-hidden="true"></i><span>Escalas e reuniões</span>';
+        navU.append(escalar);
         if (['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase())) { // liderança do Frontline: só a chefia escolhe
             const cadastro = document.createElement('a');
             cadastro.href = 'lideranca_frontline.html?area=' + encodeURIComponent(chave);

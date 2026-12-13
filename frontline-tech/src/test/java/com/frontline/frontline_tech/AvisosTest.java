@@ -63,8 +63,24 @@ class AvisosTest {
         assertFalse(equipe.corpo().contains("["), equipe.corpo());
 
         Escala lideres = escala("[LIDERANÇA] Planejamento", "2026-12-15", "");
-        assertEquals(Set.of(3L, 5L), salvar(lideres, null).para());
+        assertEquals(Set.of(3L), salvar(lideres, null).para()); // só o nível escolhido: o líder do Frontline não é chamado
         assertTrue(RegrasAvisos.aoSalvar(lideres, "", membros, HOJE).isEmpty()); // editar não chama de novo
+    }
+
+    @Test
+    void reuniaoDaLiderancaDoFrontlineChamaSoOsLideresDoFrontline() {
+        Escala e = escala("[LIDERANÇA] Planejamento", "2026-12-15", "");
+        e.setDepartamento("FRONTLINE:LOUVOR");
+        assertEquals(Set.of(5L), salvar(e, null).para());
+        assertTrue(salvar(e, null).corpo().contains("Louvor Frontline"));
+    }
+
+    @Test
+    void cultoDoFrontlineAvisaGenteDasDuasUnidades() {
+        Escala e = escala("Culto Frontline", "2026-12-19", "José Lima (Vocal)\nAna (Baixo)\nLíder Base (Violão)");
+        e.setDepartamento("FRONTLINE:LOUVOR");
+        assertEquals(Set.of(1L, 2L, 4L), salvar(e, null).para()); // a Ana do Kids não
+        assertEquals(Set.of(5L), RegrasAvisos.aoRecusar(e, membros.get(1), membros, HOJE).orElseThrow().para());
     }
 
     @Test

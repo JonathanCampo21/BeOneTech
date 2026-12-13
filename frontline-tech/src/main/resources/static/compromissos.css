@@ -1,0 +1,43 @@
+/* Compromissos da pessoa (compromissos.js): Início e tela do Frontline */
+.compromissos { display: grid; gap: 12px; margin-bottom: 35px; }
+.compromisso { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 16px 20px; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--cor-item) 45%, var(--borda)); border-radius: 12px; }
+.compromisso .quando { min-width: 60px; text-align: center; line-height: 1.1; }
+.compromisso .quando b { display: block; font-family: var(--fonte-titulo); font-size: 28px; font-weight: inherit; color: var(--cor-item); font-variant-numeric: tabular-nums; }
+html.marca-base .compromisso .quando b { font-weight: 800; }
+.compromisso .quando span { font-size: 13px; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; }
+.compromisso h4 { margin: 0; font-family: var(--fonte-titulo); letter-spacing: var(--track-titulo); font-size: 19px; line-height: 1.2; color: var(--texto); text-wrap: balance; }
+html.marca-beone .compromisso h4 { font-weight: 400; text-transform: uppercase; letter-spacing: .02em; }
+.compromisso p { margin: 4px 0 0; font-size: 14px; color: var(--texto-suave); }
+.compromisso p strong { color: var(--texto); }
+.compromisso .ver { min-height: 44px; padding: 0; background: none; border: 0; color: var(--cor-item); font: 700 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.resposta { display: flex; align-items: center; gap: 8px; }
+.resposta .btn-rsvp { flex: none; min-height: 48px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+.resposta .btn-rsvp:disabled { opacity: .6; cursor: wait; }
+.resposta .dito { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.resposta .dito.sim { color: var(--sucesso); } .resposta .dito.nao { color: var(--perigo); } .resposta .dito.ciente { color: var(--texto-suave); }
+.resposta .mudar { min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--texto-suave); font: 600 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 700px) {
+    .compromisso { grid-template-columns: auto minmax(0, 1fr); padding: 16px; gap: 4px 16px; }
+    .compromisso .resposta { grid-column: 1 / -1; }
+    .compromisso .resposta:not(.respondida) .btn-rsvp { flex: 1; }
+}
+
+.btn-rsvp { padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; transition: 0.2s; font-family: var(--fonte-texto);}
+.btn-rsvp.yes { background: var(--sucesso); color: #000; }
+.btn-rsvp.yes:hover { background: #059669; transform: translateY(-2px);}
+.btn-rsvp.no { background: transparent; border: 1px solid var(--perigo); color: var(--perigo); }
+.btn-rsvp.no:hover { background: var(--perigo-forte); color: #fff; transform: translateY(-2px);}
+
+/* Cor da unidade do compromisso, legível no escuro das unidades e no papel do Frontline */
+.compromisso.un-FRONTLINE { --cor-item: #9fb0ff; }
+.compromisso.un-BEONE { --cor-item: #f6d77a; }
+.compromisso.un-BASE { --cor-item: #ff6fd0; }
+html.marca-frontline .compromisso.un-FRONTLINE { --cor-item: var(--acao); }
+html.marca-frontline .compromisso.un-BEONE { --cor-item: var(--letra-beone); }
+html.marca-frontline .compromisso.un-BASE { --cor-item: var(--letra-base); }
+.espera { color: var(--aviso); }
+html.marca-frontline .espera { color: var(--perigo); } /* o âmbar não tem contraste no papel */
+html.marca-frontline .btn-rsvp { border-radius: 8px; font-weight: 800; }
+html.marca-frontline .btn-rsvp.yes { color: var(--fundo); }
+html.marca-frontline .btn-rsvp.yes:hover { background: var(--sucesso); filter: brightness(1.1); }
+html.marca-frontline .btn-rsvp.no:hover { color: var(--fundo); }

@@ -30,6 +30,9 @@ class CatalogoUnidadesTest {
     @Test
     void frontlineEhUniaoSemRepetir() {
         assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "SALT", "JOIN", "KIDS", "TECNICA"), ministerios("FRONTLINE"));
+        // o líder do Frontline monta escala com as mesmas funções das unidades
+        assertEquals(CatalogoUnidades.funcoesDaUnidade("BEONE").get("KIDS"), CatalogoUnidades.funcoesDaUnidade("FRONTLINE").get("KIDS"));
+        assertEquals(CatalogoUnidades.funcoesDaUnidade("BASE").get("TECNICA"), CatalogoUnidades.funcoesDaUnidade("FRONTLINE").get("TECNICA"));
     }
 
     @Test

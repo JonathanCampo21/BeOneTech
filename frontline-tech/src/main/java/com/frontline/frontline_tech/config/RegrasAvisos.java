@@ -32,7 +32,7 @@ public final class RegrasAvisos {
         boolean reuniao = PdfService.ehReuniao(e.getTitulo());
 
         Set<Long> para;
-        if (deLideranca(e)) para = equipeAntes == null ? lideresDe(e, membros) : Set.of();
+        if (deLideranca(e)) para = equipeAntes == null ? ids(membros, m -> chamadoParaReuniao(e, m)) : Set.of();
         else {
             Set<String> novos = nomes(e.getEquipe());
             novos.removeAll(nomes(equipeAntes));
@@ -71,7 +71,13 @@ public final class RegrasAvisos {
         try { return LocalDate.parse(String.valueOf(e.getData())); } catch (DateTimeParseException x) { return null; }
     }
 
-    private static boolean deLideranca(Escala e) {
+    /** Reunião de liderança chama só quem lidera naquele nível: a de BEONE:LOUVOR não chama o líder do Frontline, e vice-versa. */
+    public static boolean chamadoParaReuniao(Escala e, Membro m) {
+        String area = CatalogoUnidades.normalizar(e.getDepartamento());
+        return Membro.separar(m.getLiderDe()).stream().map(CatalogoUnidades::normalizar).anyMatch(area::equals);
+    }
+
+    public static boolean deLideranca(Escala e) {
         return e.getTitulo() != null && e.getTitulo().contains("[LIDERANÇA]");
     }
 
@@ -88,11 +94,11 @@ public final class RegrasAvisos {
 
     /** Fichas com esses nomes. Nome repetido: vale quem é do ministério; se ninguém for, é alguém de outro que também serve. */
     private static Set<Long> fichas(Set<String> nomes, Escala e, List<Membro> membros) {
-        String area = CatalogoUnidades.normalizar(e.getDepartamento());
+        List<String> areas = LiderancaFrontline.comPessoas(CatalogoUnidades.normalizar(e.getDepartamento()));
         Set<Long> r = new HashSet<>();
         for (String n : nomes) {
             List<Membro> iguais = membros.stream().filter(m -> limpo(m.getNome()).equals(n)).toList();
-            Set<Long> daqui = ids(iguais, m -> m.getDepartamentos() != null && m.getDepartamentos().contains(area));
+            Set<Long> daqui = ids(iguais, m -> m.getDepartamentos() != null && areas.stream().anyMatch(m.getDepartamentos()::contains));
             r.addAll(daqui.isEmpty() ? ids(iguais, m -> true) : daqui);
         }
         return r;

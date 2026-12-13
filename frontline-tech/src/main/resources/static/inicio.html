@@ -14,7 +14,10 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
+    <link rel="stylesheet" href="compromissos.css">
+    <script>if (unidadeDe(localStorage.getItem('departamentoAtual')) === 'FRONTLINE') location.replace('frontline.html'); // o Início do líder do Frontline é a tela dele</script>
     <script src="auth.js"></script>
+    <script src="compromissos.js"></script>
     <script src="avisos.js" defer></script>
 
     <style>
@@ -57,29 +60,7 @@
         .escala-info p { margin: 5px 0 0 0; font-size: 13px; color: var(--text-dim); }
 
         /* Meus compromissos: cada um na cor da unidade dele, com a resposta no próprio cartão */
-        .compromissos { display: grid; gap: 12px; margin-bottom: 35px; }
-        .compromisso { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 16px 20px; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--cor-item) 45%, var(--borda)); border-radius: 12px; }
-        .compromisso .quando { min-width: 60px; text-align: center; line-height: 1.1; }
-        .compromisso .quando b { display: block; font-family: var(--fonte-titulo); font-size: 28px; font-weight: inherit; color: var(--cor-item); font-variant-numeric: tabular-nums; }
-        html.marca-base .compromisso .quando b { font-weight: 800; }
-        .compromisso .quando span { font-size: 13px; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; }
-        .compromisso h4 { margin: 0; font-family: var(--fonte-titulo); letter-spacing: var(--track-titulo); font-size: 19px; line-height: 1.2; color: var(--texto); text-wrap: balance; }
-        html.marca-beone .compromisso h4 { font-weight: 400; text-transform: uppercase; letter-spacing: .02em; }
-        .compromisso p { margin: 4px 0 0; font-size: 14px; color: var(--texto-suave); }
-        .compromisso p strong { color: var(--texto); }
-        .compromisso .ver { min-height: 44px; padding: 0; background: none; border: 0; color: var(--cor-item); font: 700 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-        .resposta { display: flex; align-items: center; gap: 8px; }
-        .resposta .btn-rsvp { flex: none; min-height: 48px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
-        .resposta .btn-rsvp:disabled { opacity: .6; cursor: wait; }
-        .resposta .dito { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
-        .resposta .dito.sim { color: var(--sucesso); } .resposta .dito.nao { color: var(--perigo); } .resposta .dito.ciente { color: var(--texto-suave); }
-        .resposta .mudar { min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--texto-suave); font: 600 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-        @media (max-width: 700px) {
-            .compromisso { grid-template-columns: auto minmax(0, 1fr); padding: 16px; gap: 4px 16px; }
-            .compromisso .resposta { grid-column: 1 / -1; }
-            .compromisso .resposta:not(.respondida) .btn-rsvp { flex: 1; }
-            .detalhe-grid { grid-template-columns: 1fr !important; }
-        }
+        @media (max-width: 700px) { .detalhe-grid { grid-template-columns: 1fr !important; } }
 
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 1001;}
         .genie-overlay.active { opacity: 1; pointer-events: all; }
@@ -103,12 +84,6 @@
         .rsvp-area { background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; text-align: center; }
         .rsvp-status { font-size: 12px; text-transform: uppercase; font-weight: bold; margin-bottom: 15px; color: var(--text-dim); }
         .rsvp-buttons { display: flex; gap: 10px; justify-content: center; }
-        .btn-rsvp { padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; flex: 1; transition: 0.2s; font-family: var(--fonte-texto);}
-        .btn-rsvp.yes { background: var(--sucesso); color: #000; }
-        .btn-rsvp.yes:hover { background: #059669; transform: translateY(-2px);}
-        .btn-rsvp.no { background: transparent; border: 1px solid var(--perigo); color: var(--perigo); }
-        .btn-rsvp.no:hover { background: var(--perigo-forte); color: #fff; transform: translateY(-2px);}
-
         .area-chamada { background: var(--superficie); border: 1px dashed var(--borda); border-radius: 12px; padding: 20px; margin-top: 20px; }
         .area-chamada h4 { margin: 0 0 15px 0; color: var(--primary); font-size: 14px; text-transform: uppercase; display: flex; align-items: center; gap: 8px;}
         .chamada-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borda); }
@@ -461,12 +436,10 @@
                 const proximas = todasEscalas.filter(e => e.data && e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
                 const deptoDe = e => chaveNormalizada(e.departamento || 'LOUVOR');
 
-                // O que é comigo vem de todas as áreas; o que eu só lidero, da área aberta
-                renderizarCompromissos(agruparCompromissos(proximas.filter(e => {
-                    const papel = papelNoEvento(user, e);
-                    return papel === 'CONFIRMA' || (papel === 'CIENTE' && deptoDe(e) === deptAtual);
-                })));
-                renderizarEscalasEmPilha(proximas.filter(e => deptoDe(e) === deptAtual && papelNoEvento(user, e) === 'LIDERA'));
+                compromissos = agruparCompromissos(proximas, user, deptAtual);
+                mostrarCompromissos(document.getElementById('listaCompromissos'), document.getElementById('resumoCompromissos'), compromissos,
+                    { user, recarregar: carregarTudo, verDetalhes: (e, ev) => abrirEscalaModal(e.id, ev) });
+                renderizarEscalasEmPilha(proximas.filter(e => deptoDe(e) === deptAtual && papelNoEvento(user, e) === 'LIDERA')); // o que eu só lidero: da área aberta
             }
         } catch (error) { console.error(error); }
     }
@@ -521,81 +494,8 @@
         }, 40);
     }
 
-    // Reunião marcada para várias áreas é um registro por área: para quem está em duas, é um compromisso só
-    function agruparCompromissos(escalas) {
-        const grupos = {};
-        escalas.forEach(e => {
-            const chave = tipoEvento(e.titulo) === 'CULTO' ? e.id : `${e.data}|${e.titulo}`;
-            (grupos[chave] = grupos[chave] || []).push(e);
-        });
-        return Object.values(grupos).map(g => g.sort((a, b) => (chaveNormalizada(b.departamento) === deptAtual) - (chaveNormalizada(a.departamento) === deptAtual)))
-            .sort((a, b) => a[0].data.localeCompare(b[0].data));
-    }
-
     const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let compromissos = [];
-
-    function minhaResposta(escala) {
-        let conf = {};
-        try { conf = JSON.parse(escala.confirmacoes || '{}'); } catch (e) {}
-        const nome = Object.keys(conf).find(n => nomeIgual(n, user.nome));
-        return nome ? conf[nome] : 'PENDENTE';
-    }
-
-    function renderizarCompromissos(grupos) {
-        compromissos = grupos;
-        const pendentes = grupos.filter(g => papelNoEvento(user, g[0]) === 'CONFIRMA' && g.some(e => minhaResposta(e) === 'PENDENTE')).length;
-        document.getElementById('resumoCompromissos').innerHTML = pendentes
-            ? `<strong style="color: var(--aviso);">${pendentes === 1 ? '1 compromisso espera' : pendentes + ' compromissos esperam'} a sua resposta.</strong>`
-            : 'Escalas e reuniões em que você está, de todas as suas áreas.';
-        document.getElementById('listaCompromissos').innerHTML = grupos.length ? `<div class="compromissos">${grupos.map((g, i) => {
-            const e = g[0], cfg = configDe(e.departamento || 'LOUVOR'), tipo = tipoEvento(e.titulo);
-            const [, mes, dia] = e.data.split('-');
-            const funcoes = funcoesNoEvento(user, e);
-            const onde = g.map(x => configDe(x.departamento || 'LOUVOR')).map(c => `${c.nome} · ${c.unidadeNome}`);
-            const oQue = tipo === 'CULTO' ? (funcoes.length ? `Você: <strong>${esc(funcoes.join(', '))}</strong>` : 'Você está na escala')
-                : tipo === 'LIDERANCA' ? 'Reunião de liderança' : 'Reunião da equipe';
-            return `<article class="compromisso" style="--cor-item: ${cfg.cor};">
-                <div class="quando"><b>${dia}</b><span>${MESES_CURTOS[Number(mes) - 1]}</span></div>
-                <div><h4>${esc(tituloLimpo(e.titulo))}</h4><p>${oQue}<br>${esc(onde.length > 2 ? onde.length + ' áreas' : onde.join(' e '))}</p>
-                    <button type="button" class="ver" onclick="abrirEscalaModal(${e.id}, event)">Ver detalhes</button></div>
-                ${areaDeResposta(g, i)}
-            </article>`;
-        }).join('')}</div>` : '';
-    }
-
-    function areaDeResposta(g, i, mudando) {
-        if (papelNoEvento(user, g[0]) === 'CIENTE') return '<div class="resposta respondida"><span class="dito ciente"><i class="fas fa-eye" aria-hidden="true"></i> Só para você saber</span></div>';
-        const r = g.some(e => minhaResposta(e) === 'PENDENTE') ? 'PENDENTE' : minhaResposta(g[0]);
-        if (r === 'PENDENTE' || mudando) return `<div class="resposta">
-            <button type="button" class="btn-rsvp yes" onclick="responderCompromisso(${i}, 'CONFIRMADO', this)"><i class="fas fa-check" aria-hidden="true"></i> Vou</button>
-            <button type="button" class="btn-rsvp no" onclick="responderCompromisso(${i}, 'RECUSADO', this)"><i class="fas fa-times" aria-hidden="true"></i> Não vou</button></div>`;
-        return `<div class="resposta respondida"><span class="dito ${r === 'CONFIRMADO' ? 'sim' : 'nao'}"><i class="fas ${r === 'CONFIRMADO' ? 'fa-check' : 'fa-times'}" aria-hidden="true"></i> ${r === 'CONFIRMADO' ? 'Você vai' : 'Você não vai'}</span>
-            <button type="button" class="mudar" onclick="mudarResposta(${i}, this)">Mudar</button></div>`;
-    }
-
-    function mudarResposta(i, botao) {
-        const cartao = botao.closest('.compromisso');
-        cartao.querySelector('.resposta').outerHTML = areaDeResposta(compromissos[i], i, true);
-        cartao.querySelector('.resposta button').focus();
-    }
-
-    async function responderCompromisso(i, resposta, botao) {
-        botao.parentElement.querySelectorAll('button').forEach(b => { b.disabled = true; });
-        if (!await enviarResposta(compromissos[i], resposta)) botao.parentElement.querySelectorAll('button').forEach(b => { b.disabled = false; });
-    }
-
-    /** Responde em todas as áreas do mesmo compromisso e atualiza a tela. */
-    async function enviarResposta(escalas, resposta) {
-        try {
-            const r = await Promise.all(escalas.map(e => fetch(`/api/escalas/${e.id}/presenca`, {
-                method: 'PUT', headers: { ...getHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ resposta }) })));
-            if (!r.every(x => x.ok)) throw new Error(await r.find(x => !x.ok).text());
-        } catch (e) { console.error(e); alert('Não foi possível guardar a sua resposta. Tente de novo.'); return false; }
-        await carregarTudo();
-        return true;
-    }
 
     function renderizarEscalasEmPilha(escalas) {
         const container = document.getElementById('listaMinhasEscalas');
@@ -750,21 +650,13 @@
 
         let htmlEquipe = '';
         let nomesParaChamada = [];
-        const confJSON = escalaAtualAberta.confirmacoes ? JSON.parse(escalaAtualAberta.confirmacoes) : {};
 
         if (isReuniao) {
-            const lideresDoDepto = membrosGlobais.filter(m => {
-                const c = String(m.cargo).toUpperCase();
-                if (['PASTOR', 'DEV', 'ADMIN'].includes(c)) return true;
-                
-                // ficha antiga de líder sem "líder de": vale o ministério dele
-                if (c === 'LIDER') return ehLiderDe({ liderDe: m.liderDe || (m.departamentos || []).join(',') }, deptoDaEscala);
-                return false;
-            });
+            const lideresDoDepto = chamadosLideranca(membrosGlobais, escalaAtualAberta);
 
             if (lideresDoDepto.length > 0) {
                 lideresDoDepto.forEach(lider => {
-                    let status = confJSON[lider.nome] || 'PENDENTE';
+                    let status = respostaNaEscala(escalaAtualAberta, lider.nome);
                     let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
                     let badge = status === 'CONFIRMADO' ? 'Confirmado' : (status === 'RECUSADO' ? 'Ausente' : 'Pendente');
                     
@@ -796,7 +688,7 @@
         const papel = papelNoEvento(user, escalaAtualAberta);
         document.getElementById('rsvpAreaContainer').style.display = papel === 'CONFIRMA' ? 'block' : 'none';
         if (papel === 'CONFIRMA') {
-            const status = minhaResposta(escalaAtualAberta);
+            const status = respostaNaEscala(escalaAtualAberta, user.nome);
             let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
             let txtVis = status === 'RECUSADO' ? 'NÃO VOU' : status;
             document.getElementById('statusPresenca').innerHTML = `Seu status: <span style="color: ${cor};">${txtVis}</span>`;
@@ -823,7 +715,7 @@
     async function responderEscala(resposta) {
         if (!escalaAtualAberta) return;
         const grupo = compromissos.find(g => g.some(e => e.id === escalaAtualAberta.id)) || [escalaAtualAberta];
-        if (await enviarResposta(grupo, resposta)) fecharEscalaModal();
+        if (await enviarResposta(grupo, resposta)) { fecharEscalaModal(); carregarTudo(); }
     }
 
     async function carregarTabelaDeChamada(nomesNaEscala, dataDoEvento) {

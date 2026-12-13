@@ -35,7 +35,7 @@
     }
 
     (funcoesDoMinisterio || []).forEach(f => {
-      if (!equipe.some(p => p.funcao.split(',').map(norm).includes(norm(f)))) avisos.push(`falta ${f} na ${unidade} ${dia}`);
+      if (!equipe.some(p => p.funcao.split(',').map(norm).includes(norm(f)))) avisos.push(`falta ${f} ${unidade === 'Frontline' ? 'no' : 'na'} ${unidade} ${dia}`);
     });
     return avisos;
   }

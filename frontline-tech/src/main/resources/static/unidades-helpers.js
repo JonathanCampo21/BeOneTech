@@ -67,7 +67,7 @@
 
   // "José  Lima" = "jose lima": nome digitado e nome da ficha nem sempre batem letra por letra
   const nomeLimpo = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
-  const nomeIgual = (a, b) => nomeLimpo(a) === nomeLimpo(b);
+  const nomeIgual = (a, b) => !!nomeLimpo(a) && nomeLimpo(a) === nomeLimpo(b);
   /** Linhas "Nome (Função)" da equipe. */
   const equipeDe = escala => String((escala && escala.equipe) || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     const i = l.lastIndexOf('(');
@@ -80,7 +80,8 @@
   function papelNoEvento(user, escala) {
     const chave = chaveNormalizada(escala.departamento || 'LOUVOR'), tipo = tipoEvento(escala.titulo);
     const lidera = ehLiderDe(user, chave) || user.cargo === 'CONVIDADO';
-    if (tipo === 'LIDERANCA') return lidera ? 'CONFIRMA' : '';
+    // Chama só quem lidera naquele nível; a reunião da unidade, o líder do Frontline só fica sabendo
+    if (tipo === 'LIDERANCA') return lideranca(user).includes(chave) || VEEM_TUDO.includes(user.cargo) ? 'CONFIRMA' : lidera ? 'CIENTE' : '';
     if (equipeDe(escala).some(p => nomeIgual(p.nome, user.nome))) return 'CONFIRMA';
     if (tipo === 'EQUIPE') {
       if (lideranca(user).includes(chave)) return 'LIDERA';
@@ -90,12 +91,23 @@
     return lidera ? 'LIDERA' : '';
   }
 
+  /** CONFIRMADO, RECUSADO ou PENDENTE. */
+  function respostaNaEscala(escala, nome) {
+    let conf = {};
+    try { conf = JSON.parse(escala.confirmacoes || '{}') || {}; } catch (e) { /* resposta com defeito conta como pendente */ }
+    return conf[Object.keys(conf).find(n => nomeIgual(n, nome))] || 'PENDENTE';
+  }
+
+  /** Reunião de liderança não tem lista: são os líderes daquele nível, e quem já respondeu. */
+  const chamadosLideranca = (membros, escala) => membros.filter(m => lideranca(m).includes(chaveNormalizada(escala.departamento))
+    || respostaNaEscala(escala, m.nome) !== 'PENDENTE');
+
   /** Tem todas as funções do ministério. */
   function fazTudo(funcoes, chave) {
     const todas = configDe(chave).funcoes, dela = String(funcoes || '').split(',').map(f => f.trim());
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();

@@ -1,6 +1,7 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
+import com.frontline.frontline_tech.config.RegrasAvisos;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -111,12 +112,13 @@ public class EscalaController {
         if (escala == null || membro == null) return ResponseEntity.notFound().build();
 
         // Guarda com o nome como está na escala: é por ele que as telas procuram a resposta
-        boolean lideranca = escala.getTitulo() != null && escala.getTitulo().contains("[LIDERANÇA]");
+        boolean chamado = RegrasAvisos.deLideranca(escala)
+                && (RegrasAvisos.chamadoParaReuniao(escala, membro) || List.of("PASTOR", "DEV", "ADMIN").contains(membro.getCargo()));
         String eu = AuthController.normalizar(membro.getNome());
         Optional<String> naLista = String.valueOf(escala.getEquipe()).lines()
                 .map(l -> l.lastIndexOf('(') > 0 ? l.substring(0, l.lastIndexOf('(')) : l).map(String::trim)
                 .filter(n -> AuthController.normalizar(n).equals(eu)).findFirst();
-        if (naLista.isEmpty() && !lideranca) return ResponseEntity.status(409).body("Você não está nesta escala.");
+        if (naLista.isEmpty() && !chamado) return ResponseEntity.status(409).body("Você não está nesta escala.");
         boolean jaTinhaRecusado;
         try {
             Map<String, Object> conf = new LinkedHashMap<>();
