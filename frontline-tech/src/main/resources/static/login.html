@@ -149,10 +149,9 @@
                         window.location.href = 'painel_pastor.html';
                     } 
                     else {
-                        // Um ministério só (unidade ou Frontline): entra direto. Mais de um, ou nenhum: Portal.
-                        const cards = cardsDoPortal(JSON.parse(localStorage.getItem('usuario')));
-                        if (cards.length === 1) {
-                            const cfg = configDe(cards[0]);
+                        const area = areaDeEntrada(JSON.parse(localStorage.getItem('usuario')));
+                        if (area) {
+                            const cfg = configDe(area);
                             localStorage.setItem('departamentoAtual', cfg.chave);
                             localStorage.setItem('corAtual', cfg.cor);
                             window.location.href = cfg.unidade === 'FRONTLINE' ? 'frontline.html' : 'inicio.html';

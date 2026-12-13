@@ -48,6 +48,18 @@ assert.strictEqual(h.cardsDoPortal({ cargo: 'DEV' }).length, 4 + 3 + 3);
 assert.strictEqual(h.cardsDoPortal({ cargo: 'CONVIDADO' }).length, 10);
 assert.strictEqual(h.ehLiderDe({ cargo: 'CONVIDADO' }, 'BEONE:LOUVOR'), false);
 
+// depois do login: um ministério só (ou liderando um só) entra direto; senão escolhe no Portal
+const entrada = (cargo, liderDe, ...departamentos) => h.areaDeEntrada({ cargo, liderDe, departamentos });
+assert.strictEqual(entrada('MEMBRO', '', 'BEONE:LOUVOR'), 'BEONE:LOUVOR');
+assert.strictEqual(entrada('MEMBRO', '', 'BEONE:LOUVOR', 'BEONE:KIDS'), null);
+assert.strictEqual(entrada('LIDER', 'BEONE:LOUVOR', 'BEONE:LOUVOR'), 'BEONE:LOUVOR');
+assert.strictEqual(entrada('LIDER', 'BEONE:LOUVOR', 'BEONE:LOUVOR', 'BASE:LOUVOR'), 'BEONE:LOUVOR');
+assert.strictEqual(entrada('LIDER', 'BEONE:LOUVOR, BEONE:KIDS', 'BEONE:LOUVOR', 'BEONE:KIDS'), null);
+assert.strictEqual(entrada('LIDER', 'BEONE:LOUVOR, BASE:LOUVOR', 'BEONE:LOUVOR', 'BASE:LOUVOR'), null);
+assert.strictEqual(entrada('LIDER', 'FRONTLINE:LOUVOR', 'BEONE:LOUVOR', 'BASE:LOUVOR'), null);
+assert.strictEqual(entrada('DEV', 'BEONE:LOUVOR', 'BEONE:LOUVOR'), null);
+assert.strictEqual(entrada('MEMBRO', ''), null);
+
 // config de chave desconhecida não quebra a página
 const x = h.configDe('BEONE:XYZ');
 assert.strictEqual(x.funcoes.length, 0);

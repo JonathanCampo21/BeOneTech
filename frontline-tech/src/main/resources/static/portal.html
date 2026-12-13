@@ -174,10 +174,12 @@
     const SOBRE = { FRONTLINE: 'Liderança das duas unidades', BEONE: 'Jovens · sábado', BASE: 'Adolescentes · sexta' };
     const unidades = UNIDADES.filter(u => cards.some(c => unidadeDe(c) === u.chave));
     const areasDe = u => cards.filter(c => unidadeDe(c) === u.chave);
+    if (cards.length === 1) entrarDept(cards[0], true); // nada a escolher
 
     const paineis = document.getElementById('paineis');
     unidades.forEach((u, i) => {
-        const n = areasDe(u).length;
+        const suas = areasDe(u), n = suas.length;
+        const resumo = n === 1 ? configDe(suas[0]).nome : `${n} áreas`;
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'painel ' + u.marca + (i === 0 ? ' ativo' : '');
@@ -186,12 +188,12 @@
         b.querySelector('.vertical').textContent = u.chave === 'FRONTLINE' ? 'frontline' : u.nome;
         b.querySelector('h2').textContent = u.chave === 'FRONTLINE' ? 'frontline' : u.nome;
         b.querySelector('p').textContent = SOBRE[u.chave] || '';
-        b.querySelector('.entrar').innerHTML = `${n} ${n === 1 ? 'área' : 'áreas'} <i class="fas fa-arrow-right" aria-hidden="true"></i>`;
-        b.setAttribute('aria-label', `${u.nome}: ${n} ${n === 1 ? 'área' : 'áreas'}`);
+        b.querySelector('.entrar').innerHTML = `${resumo} <i class="fas fa-arrow-right" aria-hidden="true"></i>`;
+        b.setAttribute('aria-label', `${u.nome}: ${resumo}`);
         const ativar = () => paineis.querySelectorAll('.painel').forEach(p => p.classList.toggle('ativo', p === b));
         b.addEventListener('mouseenter', ativar);
         b.addEventListener('focus', ativar);
-        b.onclick = () => { location.hash = u.chave; };
+        b.onclick = () => { if (n === 1) entrarDept(suas[0]); else location.hash = u.chave; };
         paineis.append(b);
     });
 
@@ -225,11 +227,12 @@
     window.addEventListener('hashchange', mostrar);
     mostrar();
 
-    function entrarDept(chave) {
+    function entrarDept(chave, semVoltar) {
         const cfg = configDe(chave);
         localStorage.setItem('departamentoAtual', cfg.chave);
         localStorage.setItem('corAtual', cfg.cor);
-        window.location.href = cfg.unidade === 'FRONTLINE' ? 'frontline.html' : 'inicio.html';
+        const tela = cfg.unidade === 'FRONTLINE' ? 'frontline.html' : 'inicio.html';
+        if (semVoltar) window.location.replace(tela); else window.location.href = tela;
     }
 
     function deslogarSistema() {

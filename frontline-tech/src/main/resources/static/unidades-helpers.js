@@ -46,6 +46,16 @@
     return todas.filter(c => meus.has(c));
   }
 
+  /** Área em que a pessoa cai depois do login, ou null quando precisa escolher no Portal. */
+  function areaDeEntrada(user) {
+    const cards = cardsDoPortal(user);
+    if (cards.length === 1) return cards[0];
+    if (!user || user.cargo !== 'LIDER') return null;
+    // Lidera um ministério só: cai nele, mesmo servindo em outros (que ficam no Portal)
+    const lidera = cards.filter(c => lideranca(user).includes(c));
+    return lidera.length === 1 && unidadeDe(lidera[0]) !== 'FRONTLINE' ? lidera[0] : null;
+  }
+
   const ministeriosDasUnidades = () => (window.UNIDADES || []).filter(u => u.chave !== 'FRONTLINE')
     .flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
 
@@ -87,5 +97,5 @@
   }
 
   Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, ministeriosDasUnidades });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();
