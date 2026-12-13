@@ -37,8 +37,9 @@
             background: transparent; border: 2px solid var(--borda); border-radius: 8px; color: var(--texto);
             text-decoration: none; cursor: pointer;
         }
+        .topo .btn-modo { order: 1; margin-left: 8px; }
         .btn-topo:hover { background: var(--texto); color: var(--fundo); }
-        @media (max-width: 560px) { .topo { flex-wrap: wrap; } .acoes-topo { margin-left: 0; width: 100%; } .acoes-topo .btn-topo { flex: 1 1 auto; justify-content: center; } .acoes-topo .btn-modo { flex: none; } }
+        @media (max-width: 560px) { .topo { flex-wrap: wrap; } .acoes-topo { margin-left: 0; width: 100%; } .acoes-topo .btn-topo { flex: 1 1 auto; justify-content: center; } .topo .btn-modo { order: 0; margin-left: auto; } }
         .btn-topo.sair { color: var(--perigo); border-color: var(--perigo); }
         .btn-topo.sair:hover { background: var(--perigo); color: var(--superficie); }
 
@@ -154,11 +155,11 @@
 <div class="pagina">
     <header class="topo">
         <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
+        <button class="btn-modo" type="button"></button>
         <nav class="acoes-topo" aria-label="Navegação">
             <a class="btn-topo botao" id="linkJuntos" href="frontline.html" hidden><i class="fas fa-people-arrows" aria-hidden="true"></i> Liderança</a>
             <a class="btn-topo botao" id="linkCadastro" href="lideranca_frontline.html" hidden><i class="fas fa-user-plus" aria-hidden="true"></i> Cadastrar liderança</a>
             <a class="btn-topo botao" href="portal.html"><i class="fas fa-th-large" aria-hidden="true"></i> Portal</a>
-            <button class="btn-topo btn-modo" type="button"></button>
             <button class="btn-topo botao sair" type="button" onclick="sair()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
         </nav>
     </header>

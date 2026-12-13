@@ -38,7 +38,10 @@
         #sidebar a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         #sidebar .btn-sair { color: var(--perigo); margin-top: auto; }
         #sidebar .btn-sair i { color: var(--perigo); }
-        :is(.marca-f, .mobile-header) .btn-modo { margin-left: auto; }
+        .mobile-header .btn-modo { margin-left: auto; }
+        .no-canto { position: absolute; top: 22px; right: 24px; z-index: 1; }
+        @media (max-width: 1200px) { main.pagina { padding-top: 36px; } } /* sem margem ao lado do título, ele desce */
+        @media (max-width: 850px) { .no-canto { display: none; } main.pagina { padding-top: 0; } }
         .mobile-header { background: var(--superficie); border-bottom: 2px solid var(--borda); }
         .mobile-header .marca-f { display: flex; align-items: center; gap: 10px; font: 900 18px/1 "Archivo Expandido", sans-serif; }
         .hamburger-btn { color: var(--texto); min-width: 44px; min-height: 44px; }
@@ -86,7 +89,7 @@
 </header>
 
 <aside class="sidebar" id="sidebar">
-    <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline<button class="btn-modo" type="button"></button></div>
+    <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</div>
     <div class="quem"><strong id="quemNome"></strong><span id="quemCargo"></span></div>
     <p class="grupo">Áreas que você lidera</p>
     <nav id="navAreas" aria-label="Áreas do Frontline"></nav>
@@ -99,6 +102,7 @@
 </aside>
 
 <div class="main-content">
+<button class="btn-modo no-canto" type="button"></button>
 <main class="pagina">
     <h1><span id="nomeMinisterio"></span><span class="linha-juntos"><span class="bloco">Frontline</span><span class="selo" aria-hidden="true" id="selo"></span></span></h1>
 

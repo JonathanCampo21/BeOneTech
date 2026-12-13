@@ -60,7 +60,12 @@ html.modo-escuro.marca-frontline {
 html.modo-escuro.marca-frontline .f-marca { background: #f4f1e8; color: #121110; }
 html.modo-escuro.marca-frontline #sidebar a:not(.active) i { color: #9fb0ff; }
 html.modo-escuro.marca-frontline #sidebar a.un-base i { color: var(--letra-base); }
-.btn-modo { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font-size: 16px; cursor: pointer; }
+.f-marca { flex: none; }
+/* Troca de modo: cada peça muda de cor na hora e quem anima é a tela inteira (modo.js) */
+html.trocando-modo, html.trocando-modo *, html.trocando-modo *::before, html.trocando-modo *::after { transition: none !important; }
+html.tinta::view-transition-old(root), html.tinta::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* O botão fica sempre no canto superior direito, separado do Sair */
+.btn-modo { flex: none; box-sizing: border-box; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font-size: 16px; cursor: pointer; }
 .btn-modo:hover { background: var(--texto); color: var(--fundo); }
 
 html[class*="marca-"] body { background-color: var(--fundo); color: var(--texto); }
