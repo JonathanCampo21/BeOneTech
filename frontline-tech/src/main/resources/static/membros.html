@@ -436,7 +436,7 @@
             if(res.ok) { 
                 const area = configDe(deptAtual).nome;
                 const aviso = idMembroSendoEditado ? `${nome.split(' ')[0]} foi atualizado(a) em ${area}.`
-                    : membroEncontradoNoScanner ? `${nome.split(' ')[0]} agora também serve em ${area}.`
+                    : membroEncontradoNoScanner ? `${nome.split(' ')[0]} agora também serve ${unidadeDe(deptAtual) === 'BASE' ? 'na Base' : 'no Be One'}, em ${area}.`
                     : "Membro criado com sucesso! Entre em contato com o Jonathan Campos para ele cadastrar o membro no sistema.";
                 resetarFormulario(); 
                 carregarMembros(); 
