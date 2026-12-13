@@ -10,9 +10,11 @@
     <title>Frontline - Juntos</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="marcas.css">
+    <link rel="stylesheet" href="panorama.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="/unidades.js"></script>
     <script src="frontline-pendencias.js"></script>
+    <script src="panorama.js"></script>
     <script src="ui.js" defer></script>
     <script src="auth.js"></script>
     <style>
@@ -52,13 +54,15 @@
         .un small { display: block; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .un.BEONE small { color: #1546d8; } .un.BASE small { color: #3412f0; }
         .un b { display: block; font: 900 clamp(24px, 6vw, 32px)/1.1 "Archivo Expandido", sans-serif; margin: 6px 0 2px; letter-spacing: -.02em; }
-        .un span { font-size: 14px; color: var(--texto-suave); }
+        .un > span { font-size: 14px; color: var(--texto-suave); }
+        .duas { --sim: var(--sucesso); --falta: var(--perigo); --pend: #b9b1a0; }
         .un a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--texto); font-weight: 800; font-size: 14px; text-underline-offset: 3px; }
         .postit {
             width: max-content; max-width: 220px; margin: 22px 6px -8px auto; padding: 12px 14px 14px; background: var(--postit);
             font: 400 15px/1.2 "Permanent Marker", cursive; transform: rotate(3deg); box-shadow: 0 8px 14px -8px rgba(0,0,0,.45);
         }
         .postit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+        #panorama { margin-top: 36px; }
         .sec { display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .sec em { font-style: normal; color: #c4281d; }
         .lista { list-style: none; padding: 0; margin: 6px 0 0; }
@@ -95,6 +99,8 @@
 
     <div class="duas" id="duas" aria-live="polite"><p class="un">Carregando…</p></div>
     <aside class="postit" id="postit" hidden aria-label="Pendências"><ul id="pendencias"></ul></aside>
+
+    <section id="panorama"></section>
 
     <section id="secReunioes" hidden>
         <h2 class="sec">Reuniões nas unidades</h2>
@@ -153,8 +159,8 @@
             const box = document.createElement('div');
             box.className = 'un ' + u.chave;
             const dia = escala ? diaDaSemana(escala.data).slice(0, 3) : '';
-            const escalados = escala ? String(escala.equipe || '').split('\n').filter(l => l.trim()).length : 0;
-            box.innerHTML = `<small></small><b></b><span></span><br><a href="#"></a>`;
+            const culto = proximoCulto(escala ? [escala] : [], c, hoje), escalados = culto ? culto.total : 0;
+            box.innerHTML = `<small></small><b></b><span></span>${respostasHtml(culto)}<br><a href="#"></a>`;
             box.querySelector('small').textContent = u.nome + (dia ? ' · ' + dia : '');
             box.querySelector('b').textContent = escala ? escala.data.split('-').reverse().slice(0, 2).join('/') : 'Sem escala';
             box.querySelector('span').textContent = escala ? `${escalados} ${escalados === 1 ? 'escalado' : 'escalados'}` : 'Nenhuma escala marcada';
@@ -169,6 +175,13 @@
         const lista = document.getElementById('pendencias');
         resumoPendencias(avisos).forEach(t => { const li = document.createElement('li'); li.textContent = t; lista.append(li); });
         postit.hidden = avisos.length === 0;
+
+        const membros = Object.fromEntries(dados.map(d => [d.u.chave, servem(d.membros, d.c)]));
+        const contados = new Set(Object.values(membros).flat().map(m => m.id));
+        if (unidades.length) montarPanorama(document.getElementById('panorama'), {
+            titulo: 'Pessoas por função', unidades, membros, linhas: linhasPorFuncao(ministerio, membros),
+            soLideram: new Set(dados.flatMap(d => d.membros).map(m => m.id).filter(id => !contados.has(id))).size,
+        });
 
         // Reuniões dos líderes das unidades com a equipe deles: aqui é só para saber
         const reunioes = dados.flatMap(({ u, escalas }) => escalas.filter(e => e.data >= hoje && tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e)).map(e => ({ ...e, u })))
@@ -186,7 +199,7 @@
         const ul = document.getElementById('servemNasDuas');
         const porId = {};
         // Líder do Frontline está na lista das duas por liderar; aqui só conta se também tiver função
-        dados.forEach(({ u, c, membros }) => membros.filter(m => m.funcao || !ehLiderFrontline(m, c)).forEach(m => {
+        dados.forEach(({ u, c, membros }) => servem(membros, c).forEach(m => {
             (porId[m.id] = porId[m.id] || { nome: m.nome, onde: [] }).onde.push((m.funcao ? (fazTudo(m.funcao, c) ? 'Todas as funções' : m.funcao) + ' · ' : '') + u.nome);
         }));
         const nasDuas = Object.values(porId).filter(p => p.onde.length > 1).sort((a, b) => a.nome.localeCompare(b.nome));
