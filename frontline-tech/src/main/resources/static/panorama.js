@@ -3,16 +3,25 @@
 (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-  const idDe = m => m.id || m.nome;
   const separar = t => String(t || '').split(',').map(x => x.trim()).filter(Boolean);
 
   /** Líder do Frontline aparece na lista das duas unidades por liderar; só conta como pessoa de lá se tiver função. */
-  const servem = (membros, area) => (membros || []).filter(m => m.funcao || !ehLiderFrontline(m, area));
+  const servem = (membros, area) => semRepetir((membros || []).filter(m => m.funcao || !ehLiderFrontline(m, area)));
+
+  /** Cada pessoa uma vez, pelo nome: dois cadastros da mesma pessoa ("José" e "Jose ") viram um, com as funções somadas. */
+  function semRepetir(membros) {
+    const pessoas = {};
+    membros.forEach(m => {
+      const k = nomeLimpo(m.nome), ja = pessoas[k];
+      pessoas[k] = ja ? { ...ja, funcao: [...new Set(separar(ja.funcao).concat(separar(m.funcao)))].join(', ') } : m;
+    });
+    return Object.values(pessoas);
+  }
 
   /** Pessoas (sem repetir) de cada unidade e quantas estão nas duas. porUnidade: { BEONE: [membro], BASE: [membro] } */
   function dividir(porUnidade) {
     const onde = {};
-    Object.entries(porUnidade).forEach(([u, ms]) => ms.forEach(m => (onde[idDe(m)] = onde[idDe(m)] || new Set()).add(u)));
+    Object.entries(porUnidade).forEach(([u, ms]) => ms.forEach(m => (onde[nomeLimpo(m.nome)] = onde[nomeLimpo(m.nome)] || new Set()).add(u)));
     const r = { total: 0, duas: 0, so: {}, em: {} };
     Object.keys(porUnidade).forEach(u => { r.so[u] = r.em[u] = 0; });
     Object.values(onde).forEach(us => {
@@ -84,6 +93,13 @@
         + (dados.porMinisterio ? `<span class="pan-escala${v.proximo ? '' : ' falta'}">${escalaTxt(v)}</span>` : '') + '</span>';
     }
 
+    // Na visão Frontline, o total da linha conta uma vez só quem está nas duas unidades
+    function totalDaLinha(l) {
+      if (Object.keys(l.un).length < 2) return '';
+      const d = dividir(Object.fromEntries(Object.entries(l.un).map(([u, v]) => [u, v.pessoas])));
+      return d.total ? `<small>${plural(d.total, 'pessoa', 'pessoas')}${d.duas ? ` · ${d.duas} nas duas` : ''}</small>` : '';
+    }
+
     function linhaHtml(l, i, us) {
       const detalhe = us.filter(u => l.un[u.chave]).map(u => {
         const v = l.un[u.chave];
@@ -92,7 +108,7 @@
           + (v.area ? `<a href="inicio.html" data-area="${esc(v.area)}">Abrir ${esc(u.nome)} · ${esc(l.nome)}</a>` : '') + '</div>';
       }).join('');
       return `<li><button type="button" class="pan-linha" aria-expanded="false" aria-controls="pan-d${i}">
-        <span class="pan-nome">${l.icone ? `<i class="fas ${l.icone}" aria-hidden="true"></i>` : ''}${esc(l.nome)}</span>
+        <span class="pan-nome">${l.icone ? `<i class="fas ${l.icone}" aria-hidden="true"></i>` : ''}${esc(l.nome)}${us.length > 1 ? totalDaLinha(l) : ''}</span>
         <span class="pan-barras">${us.map(u => barra(l, u, us.length > 1)).join('')}</span>
         <i class="fas fa-chevron-down pan-seta" aria-hidden="true"></i></button>
         <div class="pan-detalhe" id="pan-d${i}" hidden>${detalhe}</div></li>`;
@@ -146,10 +162,34 @@
 
     el.classList.add('pan');
     el.innerHTML = `<div class="pan-cab"><h2>${esc(dados.titulo)}</h2>${varias ? `<div class="pan-modos" role="group" aria-label="Ver as unidades">
-      <button type="button" data-modo="JUNTOS">Juntos</button>${unidades.map(u => `<button type="button" data-modo="${u.chave}">${esc(u.nome)}</button>`).join('')}</div>` : ''}</div><div class="pan-corpo"></div>`;
-    el.querySelectorAll('.pan-modos button').forEach(b => b.onclick = () => { modo = b.dataset.modo; desenhar(); });
+      <span class="pan-marcador" aria-hidden="true"></span><button type="button" data-modo="JUNTOS">Frontline</button>${unidades.map(u => `<button type="button" data-modo="${u.chave}">${esc(u.nome)}</button>`).join('')}</div>` : ''}</div><div class="pan-corpo"></div>`;
+    const botoes = [...el.querySelectorAll('.pan-modos button')], marcador = el.querySelector('.pan-marcador');
+    const moverMarcador = () => {
+      const b = botoes.find(x => x.dataset.modo === modo);
+      marcador.style.width = b.offsetWidth + 'px';
+      marcador.style.translate = b.offsetLeft + 'px 0';
+    };
+    botoes.forEach((b, i) => b.onclick = () => {
+      const antes = botoes.findIndex(x => x.dataset.modo === modo);
+      if (i === antes) return;
+      modo = b.dataset.modo;
+      desenhar();
+      moverMarcador();
+      entrar(i > antes ? 1 : -1);
+    });
     desenhar();
+    if (varias) new ResizeObserver(moverMarcador).observe(el.querySelector('.pan-modos')); // gira a tela, carrega a fonte
+
+    // A tela entra pelo lado do botão tocado e as barras crescem; o conteúdo já está pronto, a animação só acompanha
+    function entrar(lado) {
+      const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, easing = 'cubic-bezier(.16,1,.3,1)';
+      const corpo = el.querySelector('.pan-corpo');
+      corpo.getAnimations().forEach(a => a.cancel());
+      corpo.animate([{ opacity: 0, transform: calmo ? 'none' : `translateX(${lado * 48}px)` }, { opacity: 1, transform: 'none' }], { duration: calmo ? 150 : 380, easing });
+      if (!calmo) corpo.querySelectorAll('.pan-trilho i').forEach((b, i) =>
+        b.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 450, delay: Math.min(60 + i * 20, 220), easing, fill: 'backwards' }));
+    }
   }
 
-  Object.assign(window, { servem, dividir, linhasPorFuncao, proximoCulto, respostasHtml, montarPanorama });
+  Object.assign(window, { servem, semRepetir, dividir, linhasPorFuncao, proximoCulto, respostasHtml, montarPanorama });
 })();

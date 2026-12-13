@@ -22,6 +22,11 @@ const lider = { id: 4, nome: 'Lia', funcao: '', liderDe: 'FRONTLINE:LOUVOR' };
 assert.deepStrictEqual(limpo(window.servem([ana, lider], 'BEONE:LOUVOR')).map(p => p.id), [1]);
 assert.strictEqual(window.servem([{ ...lider, funcao: 'Vocal' }], 'BEONE:LOUVOR').length, 1);
 
+// a mesma pessoa com dois cadastros (acento, espaço) conta uma vez, com as funções somadas
+const dobrado = window.servem([{ id: 8, nome: 'José', funcao: 'Vocal' }, { id: 9, nome: 'jose ', funcao: 'Vocal, Baixo' }], 'BEONE:LOUVOR');
+assert.deepStrictEqual(limpo(dobrado), [{ id: 8, nome: 'José', funcao: 'Vocal, Baixo' }]);
+assert.strictEqual(window.dividir({ BEONE: [{ id: 8, nome: 'José' }], BASE: [{ id: 9, nome: 'Jose' }] }).total, 1);
+
 // quem está nas duas conta uma vez; repetido na mesma unidade (dois ministérios) também
 assert.deepStrictEqual(limpo(window.dividir({ BEONE: [ana, ana, bia], BASE: [ana, caio] })),
   { total: 3, duas: 1, so: { BEONE: 1, BASE: 1 }, em: { BEONE: 2, BASE: 2 } });

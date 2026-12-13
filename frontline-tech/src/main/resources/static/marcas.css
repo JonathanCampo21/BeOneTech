@@ -44,9 +44,24 @@ html.marca-frontline {
     --fundo: #f4f1e8; --superficie: #fffdf7; --superficie-2: #ebe6d8; --borda: #111;
     --texto: #111; --texto-suave: #4d483e;
     --primary: #2546e0; --no-primary: #fff;
-    --vermelho: #e2362a; --postit: #f7ef5a;
+    --vermelho: #e2362a; --postit: #f7ef5a; --campo: #fff; --pend: #b9b1a0;
+    --letra-beone: #1546d8; --letra-base: #3412f0; /* o nome das unidades escrito no papel */
     --fonte-titulo: "Archivo Expandido", "Archivo", sans-serif; --fonte-texto: "Archivo", sans-serif; --caixa-titulo: uppercase; --track-titulo: -.02em;
 }
+
+/* Modo escuro (modo.js): o papel do Frontline vira tinta. Be One e Base já são escuros e não mudam. */
+html.modo-escuro.marca-frontline {
+    color-scheme: dark;
+    --fundo: #121110; --superficie: #1c1a18; --superficie-2: #2a2724; --borda: #f4f1e8;
+    --texto: #f4f1e8; --texto-suave: #bdb6a6; --primary: #3a5bff; --campo: #121110; --pend: #7d7566;
+    --acao: #9fb0ff; --perigo: #ff8574; --perigo-forte: #ff8574; --sucesso: #6fcf9b; --aviso: #f0a540;
+    --letra-beone: #9fb0ff; --letra-base: #ff8fd8;
+}
+html.modo-escuro.marca-frontline .f-marca { background: #f4f1e8; color: #121110; }
+html.modo-escuro.marca-frontline #sidebar a:not(.active) i { color: #9fb0ff; }
+html.modo-escuro.marca-frontline #sidebar a.un-base i { color: var(--letra-base); }
+.btn-modo { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font-size: 16px; cursor: pointer; }
+.btn-modo:hover { background: var(--texto); color: var(--fundo); }
 
 html[class*="marca-"] body { background-color: var(--fundo); color: var(--texto); }
 html[class*="marca-"] h1, html[class*="marca-"] .main-content h2, html[class*="marca-"] .main-content h3 {

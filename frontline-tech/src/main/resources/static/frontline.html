@@ -7,9 +7,10 @@
     <link rel="apple-touch-icon" href="/img/icone-180.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Frontline - Juntos</title>
+    <title>Frontline - Liderança</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="marcas.css">
+    <script src="modo.js"></script>
     <link rel="stylesheet" href="panorama.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="/unidades.js"></script>
@@ -33,43 +34,47 @@
         #sidebar a:hover { background: var(--superficie-2); color: var(--texto); }
         #sidebar a.active { background: var(--primary); color: #fff; }
         #sidebar a.active i { color: #fff; }
-        #sidebar a.un-beone i { color: #1546d8; } #sidebar a.un-base i { color: #3412f0; }
+        #sidebar a.un-beone i { color: var(--letra-beone); } #sidebar a.un-base i { color: var(--letra-base); }
         #sidebar a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         #sidebar .btn-sair { color: var(--perigo); margin-top: auto; }
         #sidebar .btn-sair i { color: var(--perigo); }
+        :is(.marca-f, .mobile-header) .btn-modo { margin-left: auto; }
         .mobile-header { background: var(--superficie); border-bottom: 2px solid var(--borda); }
         .mobile-header .marca-f { display: flex; align-items: center; gap: 10px; font: 900 18px/1 "Archivo Expandido", sans-serif; }
         .hamburger-btn { color: var(--texto); min-width: 44px; min-height: 44px; }
         @media (max-width: 850px) { #sidebar:not(.active) { box-shadow: none; } }
-        h1 { font-size: clamp(42px, 11vw, 72px); line-height: .9; margin: 4px 0 0; max-width: 9ch; }
-        h1 .bloco { display: inline-block; background: var(--primary); color: #fff; padding: 2px 10px 0; margin-top: 6px; }
+        /* --n: letras da linha mais longa; o nome do ministério encolhe para caber sempre numa linha */
+        main.pagina { container-type: inline-size; }
+        h1 { font-size: min(72px, calc((100cqi - 144px) / 8.1), calc((100cqi - 24px) / (var(--n, 9) * .9))) /* 144px: carimbo ao lado de "Frontline" */; line-height: .9; margin: 4px 0 0; white-space: nowrap; }
+        .linha-juntos { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        h1 .bloco { display: inline-block; background: var(--primary); color: #fff; padding: 2px 10px 0; margin-top: .16em; }
         .selo {
-            position: absolute; right: 0; top: 0; width: 104px; height: 104px; border: 2.5px solid #c4281d; border-radius: 50%;
+            flex: none; width: 104px; height: 104px; margin: 8px 4px 0 0; border: 2.5px solid var(--perigo); border-radius: 50%;
             display: grid; place-items: center; text-align: center; transform: rotate(12deg);
-            color: #c4281d; font: 900 9px/1.25 "Archivo Expandido", sans-serif; text-transform: uppercase;
+            color: var(--perigo); font: 900 calc(78px / (var(--n, 9) * .9))/1.25 "Archivo Expandido", sans-serif; text-transform: uppercase;
         }
-        .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin-top: 28px; border: 2.5px solid var(--borda); }
+        .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin-top: 16px; border: 2.5px solid var(--borda); }
         .un { padding: 16px; min-width: 0; }
         .un + .un { border-left: 2.5px solid var(--borda); }
         .un small { display: block; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
-        .un.BEONE small { color: #1546d8; } .un.BASE small { color: #3412f0; }
+        .un.BEONE small { color: var(--letra-beone); } .un.BASE small { color: var(--letra-base); }
         .un b { display: block; font: 900 clamp(24px, 6vw, 32px)/1.1 "Archivo Expandido", sans-serif; margin: 6px 0 2px; letter-spacing: -.02em; }
         .un > span { font-size: 14px; color: var(--texto-suave); }
-        .duas { --sim: var(--sucesso); --falta: var(--perigo); --pend: #b9b1a0; }
+        .duas { --sim: var(--sucesso); --falta: var(--perigo); }
         .un a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--texto); font-weight: 800; font-size: 14px; text-underline-offset: 3px; }
         .postit {
-            width: max-content; max-width: 220px; margin: 22px 6px -8px auto; padding: 12px 14px 14px; background: var(--postit);
+            width: max-content; max-width: 220px; margin: 22px 6px -8px auto; padding: 12px 14px 14px; background: var(--postit); color: #111;
             font: 400 15px/1.2 "Permanent Marker", cursive; transform: rotate(3deg); box-shadow: 0 8px 14px -8px rgba(0,0,0,.45);
         }
         .postit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
         #panorama { margin-top: 36px; }
         .sec { display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
-        .sec em { font-style: normal; color: #c4281d; }
+        .sec em { font-style: normal; color: var(--perigo); }
         .lista { list-style: none; padding: 0; margin: 6px 0 0; }
         .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--borda); font-size: 16px; font-weight: 600; }
         .lista li i { font-style: normal; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; text-align: right; }
         .vazio { color: var(--texto-suave); padding: 12px 0; }
-        @media (max-width: 420px) { .selo { width: 84px; height: 84px; font-size: 7px; } }
+        @container (max-width: 520px) { .selo { display: none; } h1 { font-size: calc((100cqi - 24px) / (var(--n, 9) * .9)); } }
     </style>
 </head>
 <body>
@@ -77,10 +82,11 @@
 <header class="mobile-header">
     <button class="hamburger-btn" onclick="toggleMenu()" aria-label="Abrir menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
     <span class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</span>
+    <button class="btn-modo" type="button"></button>
 </header>
 
 <aside class="sidebar" id="sidebar">
-    <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</div>
+    <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline<button class="btn-modo" type="button"></button></div>
     <div class="quem"><strong id="quemNome"></strong><span id="quemCargo"></span></div>
     <p class="grupo">Áreas que você lidera</p>
     <nav id="navAreas" aria-label="Áreas do Frontline"></nav>
@@ -94,8 +100,7 @@
 
 <div class="main-content">
 <main class="pagina">
-    <div class="selo" aria-hidden="true" id="selo"></div>
-    <h1><span id="nomeMinisterio"></span><br><span class="bloco">Juntos</span></h1>
+    <h1><span id="nomeMinisterio"></span><span class="linha-juntos"><span class="bloco">Frontline</span><span class="selo" aria-hidden="true" id="selo"></span></span></h1>
 
     <div class="duas" id="duas" aria-live="polite"><p class="un">Carregando…</p></div>
     <aside class="postit" id="postit" hidden aria-label="Pendências"><ul id="pendencias"></ul></aside>
@@ -121,6 +126,8 @@
     const ministerio = ministerioDe(chave);
     const cfg = configDe(chave);
     document.getElementById('nomeMinisterio').textContent = cfg.nome;
+    document.querySelector('h1').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "frontline" tem 9
+    document.getElementById('selo').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "juventude" tem 9
     document.getElementById('selo').innerHTML = `${cfg.nome}<br>da<br>juventude`;
 
     const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
@@ -177,10 +184,10 @@
         postit.hidden = avisos.length === 0;
 
         const membros = Object.fromEntries(dados.map(d => [d.u.chave, servem(d.membros, d.c)]));
-        const contados = new Set(Object.values(membros).flat().map(m => m.id));
+        const contados = new Set(Object.values(membros).flat().map(m => nomeLimpo(m.nome)));
         if (unidades.length) montarPanorama(document.getElementById('panorama'), {
             titulo: 'Pessoas por função', unidades, membros, linhas: linhasPorFuncao(ministerio, membros),
-            soLideram: new Set(dados.flatMap(d => d.membros).map(m => m.id).filter(id => !contados.has(id))).size,
+            soLideram: new Set(dados.flatMap(d => d.membros).map(m => nomeLimpo(m.nome)).filter(n => !contados.has(n))).size,
         });
 
         // Reuniões dos líderes das unidades com a equipe deles: aqui é só para saber
@@ -197,12 +204,12 @@
 
         // Quem está nas duas unidades deste ministério
         const ul = document.getElementById('servemNasDuas');
-        const porId = {};
+        const porNome = {};
         // Líder do Frontline está na lista das duas por liderar; aqui só conta se também tiver função
         dados.forEach(({ u, c, membros }) => servem(membros, c).forEach(m => {
-            (porId[m.id] = porId[m.id] || { nome: m.nome, onde: [] }).onde.push((m.funcao ? (fazTudo(m.funcao, c) ? 'Todas as funções' : m.funcao) + ' · ' : '') + u.nome);
+            (porNome[nomeLimpo(m.nome)] = porNome[nomeLimpo(m.nome)] || { nome: m.nome, onde: [] }).onde.push((m.funcao ? (fazTudo(m.funcao, c) ? 'Todas as funções' : m.funcao) + ' · ' : '') + u.nome);
         }));
-        const nasDuas = Object.values(porId).filter(p => p.onde.length > 1).sort((a, b) => a.nome.localeCompare(b.nome));
+        const nasDuas = Object.values(porNome).filter(p => p.onde.length > 1).sort((a, b) => a.nome.localeCompare(b.nome));
         document.getElementById('qtdDuas').textContent = nasDuas.length ? `${nasDuas.length} ${nasDuas.length === 1 ? 'pessoa' : 'pessoas'}` : '';
         if (unidades.length < 2) ul.innerHTML = `<li class="vazio">Este ministério existe só na ${unidades[0] ? unidades[0].nome : 'unidade'}.</li>`;
         else if (!nasDuas.length) ul.innerHTML = '<li class="vazio">Ninguém serve nas duas unidades ainda.</li>';

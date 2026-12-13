@@ -66,8 +66,8 @@
   const tituloLimpo = titulo => String(titulo || '').replace(prefixoDe(titulo).trim(), '').trim() || 'Sem título';
 
   // "José  Lima" = "jose lima": nome digitado e nome da ficha nem sempre batem letra por letra
-  const nomeIgual = (a, b) => [a, b].map(s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase())
-    .every((s, _, par) => s && s === par[0]);
+  const nomeLimpo = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const nomeIgual = (a, b) => nomeLimpo(a) === nomeLimpo(b);
   /** Linhas "Nome (Função)" da equipe. */
   const equipeDe = escala => String((escala && escala.equipe) || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     const i = l.lastIndexOf('(');
@@ -96,6 +96,6 @@
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();
