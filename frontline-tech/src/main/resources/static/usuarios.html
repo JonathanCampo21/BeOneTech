@@ -138,10 +138,14 @@
         <h3 id="tituloForm"><i class="fas fa-user-plus highlight"></i> Criar Novo Acesso</h3>
         <div class="form-row">
             <div>
-                <label style="font-size: 12px; color: gray;">Vincular a Membro Existente:</label>
+                <label for="selectMembro" style="font-size: 12px; color: gray;">Pessoa:</label>
                 <select id="selectMembro">
                     <option value="">-- Selecione o Membro --</option>
                 </select>
+            </div>
+            <div id="boxNome" hidden>
+                <label for="novoNome" style="font-size: 12px; color: gray;">Nome (é com ele que a pessoa entra):</label>
+                <input type="text" id="novoNome" placeholder="Nome e sobrenome" autocomplete="off">
             </div>
             <div>
                 <label style="font-size: 12px; color: gray;">Definir Nível:</label>
@@ -229,7 +233,8 @@
             const res = await fetch('/api/membros');
             membrosDB = await res.json();
             const select = document.getElementById('selectMembro');
-            select.innerHTML = '<option value="">-- Selecione o Membro --</option>' + membrosDB.filter(podeMexer).map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
+            select.innerHTML = '<option value="">-- Selecione o Membro --</option><option value="NOVA">+ Pessoa nova, sem ministério</option>' + membrosDB.filter(podeMexer).map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
+            mostrarNome();
             renderizarTabela();
         } catch (e) { console.error("Erro ao carregar dados", e); }
     }
@@ -260,6 +265,11 @@
         }).join('');
     }
 
+    function mostrarNome() {
+        document.getElementById('boxNome').hidden = document.getElementById('selectMembro').value !== 'NOVA';
+    }
+    document.getElementById('selectMembro').addEventListener('change', mostrarNome);
+
     function mostrarFrontline() {
         document.getElementById('boxFrontline').hidden = document.getElementById('novoCargo').value !== 'LIDER';
     }
@@ -277,7 +287,11 @@
         const senha = document.getElementById('novaSenha').value;
         if(!idMembro) return alert("Selecione um membro!");
 
-        const membro = membrosDB.find(m => m.id == idMembro);
+        const nova = idMembro === 'NOVA', nome = document.getElementById('novoNome').value.trim();
+        if (nova && !nome) return alert("Escreva o nome da pessoa.");
+        // O login é pelo nome: repetido, um entraria com os dados do outro
+        if (nova && membrosDB.some(m => nomeIgual(m.nome, nome))) return alert("Já existe alguém com este nome. Escolha a pessoa na lista ou use outro nome.");
+        const membro = nova ? { nome } : membrosDB.find(m => m.id == idMembro);
         // Quem já tem acesso pode só mudar o cargo; senha em branco mantém a atual
         if(!senha && !membro.temAcesso) return alert("Defina uma senha para este membro!");
         membro.cargo = cargo; 
@@ -293,8 +307,8 @@
             membro.funcao = "";
         }
 
-        const res = await fetch(`/api/membros/${idMembro}`, { 
-            method: 'PUT', 
+        const res = await fetch(nova ? '/api/membros' : `/api/membros/${idMembro}`, { 
+            method: nova ? 'POST' : 'PUT', 
             headers: { 'Content-Type': 'application/json' }, 
             body: JSON.stringify(membro) 
         });
@@ -303,6 +317,7 @@
             alert("Acesso configurado com sucesso!"); 
             document.getElementById('selectMembro').value = '';
             document.getElementById('novaSenha').value = '';
+            document.getElementById('novoNome').value = '';
             marcarFrontline(null);
             document.getElementById('tituloForm').innerHTML = '<i class="fas fa-user-plus highlight"></i> Criar Novo Acesso';
             carregarDados(); 
@@ -325,6 +340,7 @@
         document.getElementById('novoCargo').value = u.cargo;
         marcarFrontline(u);
         mostrarFrontline();
+        mostrarNome();
         document.getElementById('novaSenha').value = '';
         document.getElementById('novaSenha').placeholder = u.temAcesso ? 'Nova senha (em branco mantém a atual)' : 'Senha inicial';
         document.getElementById('tituloForm').innerHTML = '<i class="fas fa-edit highlight"></i> Editando Acesso';
