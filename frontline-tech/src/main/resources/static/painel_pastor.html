@@ -362,6 +362,7 @@
             membrosGlobais = Object.values(unicos);
 
             const [resE, resF] = await Promise.all([fetch('/api/escalas', { headers: getHeaders }), fetch('/api/indisponibilidade', { headers: getHeaders })]);
+            if (resE.status === 401 || resE.status === 403) { location.href = 'login.html'; return; } // login vencido
             escalasGlobais = (resE.ok ? await resE.json() : []).filter(e => AREAS.includes(chaveNormalizada(e.departamento || 'LOUVOR'))
                 && (prefixoDe(e.titulo) !== '[LIDERADOS] ' || papelNoEvento(userLogado, e)));
             faltasGlobais = resF.ok ? await resF.json() : [];

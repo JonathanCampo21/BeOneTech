@@ -124,9 +124,10 @@
 
     async function carregarEscalaWpp() {
         const params = new URLSearchParams(window.location.search);
-        const idEscala = params.get('id');
+        const codigo = params.get('c');
+        const idEscala = params.get('id'); // links antigos: só abrem para quem fez login
 
-        if (!idEscala) { mostrarErro("Link inválido. Escala não encontrada."); return; }
+        if (!codigo && !idEscala) { mostrarErro("Link inválido. Escala não encontrada."); return; }
 
         const token = localStorage.getItem('token');
         const headers = { 'Content-Type': 'application/json' };
@@ -134,17 +135,17 @@
 
         try {
             const [resEscalas, resLouvores] = await Promise.all([
-                fetch('/api/escalas', { headers }),
+                fetch(codigo ? `/api/escalas/link/${encodeURIComponent(codigo)}` : '/api/escalas', { headers }),
                 fetch('/api/louvores', { headers })
             ]);
 
             if (resEscalas.status === 403 || resEscalas.status === 401) {
-                mostrarErro("Acesso Negado! O servidor exige login para ver a escala. Peça ao TI para liberar a rota pública."); return;
+                mostrarErro("Este link é antigo. Entre no site para ver a escala ou peça um link novo ao seu líder.", true); return;
             }
+            if (!resEscalas.ok && resEscalas.status !== 404) throw new Error(resEscalas.status);
 
-            const escalas = await resEscalas.json();
             const louvoresGlobais = resLouvores.ok ? await resLouvores.json() : [];
-            const escala = escalas.find(e => e.id == idEscala);
+            const escala = resEscalas.status === 404 ? null : codigo ? await resEscalas.json() : (await resEscalas.json()).find(e => e.id == idEscala);
 
             if (!escala) { mostrarErro("Escala removida ou inexistente."); return; }
 
@@ -239,11 +240,17 @@
         } catch (error) { mostrarErro("Erro de conexão com o banco de dados."); }
     }
 
-    function mostrarErro(mensagem) {
+    function mostrarErro(mensagem, pedirLogin) {
         document.getElementById('tituloEscala').innerText = "Oops!";
         document.getElementById('dataEscala').innerText = "";
         const divErro = document.getElementById('mensagemErro');
         divErro.innerText = mensagem;
+        if (pedirLogin) {
+            const entrar = document.createElement('a');
+            entrar.href = 'login.html'; entrar.className = 'btn-print'; entrar.textContent = 'Entrar';
+            entrar.style.cssText = 'margin-top:20px; box-sizing:border-box; text-decoration:none; background:#111;';
+            divErro.append(entrar);
+        }
         divErro.style.display = 'block';
     }
 

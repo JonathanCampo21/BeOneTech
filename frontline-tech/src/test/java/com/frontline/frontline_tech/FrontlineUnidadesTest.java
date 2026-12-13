@@ -272,4 +272,25 @@ class FrontlineUnidadesTest {
         assertFalse(novo.isTemAcesso());
         assertEquals(List.of("BEONE:LOUVOR", "BASE:LOUVOR"), novo.getDepartamentos());
     }
+
+    @Test
+    void linkDoWhatsappAbreSoAEscalaDoCodigoENuncaReuniao() {
+        EscalaRepository escalas = mock(EscalaRepository.class);
+        EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        Escala culto = new Escala();
+        culto.setTitulo("Culto");
+        culto.setEquipe("Ana (Vocal)");
+        culto.garantirCodigoLink();
+        String codigo = culto.getCodigoLink();
+        culto.garantirCodigoLink();
+        assertEquals(codigo, culto.getCodigoLink()); // editar a escala não quebra o link já enviado
+        Escala reuniao = new Escala();
+        reuniao.setTitulo("[LIDERANÇA] Reunião");
+        when(escalas.findByCodigoLink(codigo)).thenReturn(Optional.of(culto));
+        when(escalas.findByCodigoLink("r")).thenReturn(Optional.of(reuniao));
+        assertEquals("Ana (Vocal)", ec.abrirPeloLink(codigo).getBody().equipe());
+        assertEquals(404, ec.abrirPeloLink("r").getStatusCode().value());
+        assertEquals(404, ec.abrirPeloLink("1").getStatusCode().value());
+    }
 }

@@ -47,6 +47,18 @@ public class EscalaController {
         return escalaRepository.findAll();
     }
 
+    /** O que a folha do link do WhatsApp mostra; sem as respostas de presença. */
+    public record EscalaDoLink(String titulo, String data, String departamento, String equipe, String repertorio) {}
+
+    // Única leitura sem login. Reunião não vai por link.
+    @GetMapping("/link/{codigo}")
+    public ResponseEntity<EscalaDoLink> abrirPeloLink(@PathVariable String codigo) {
+        return escalaRepository.findByCodigoLink(codigo)
+                .filter(e -> !PdfService.ehReuniao(e.getTitulo()))
+                .map(e -> ResponseEntity.ok(new EscalaDoLink(e.getTitulo(), e.getData(), e.getDepartamento(), e.getEquipe(), e.getRepertorio())))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PostMapping
     public Escala criarEscala(@RequestBody Escala novaEscala) {
         novaEscala.setDepartamento(chaveDaEscala(novaEscala.getDepartamento()));

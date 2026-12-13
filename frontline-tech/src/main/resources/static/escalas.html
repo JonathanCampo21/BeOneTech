@@ -958,7 +958,7 @@
         
         const mensagem = tipoEvento(escala.titulo) === 'EQUIPE'
             ? `*REUNIÃO ${cabeca}*\n\nOlá equipe! Reunião marcada: *${tituloLimpo(escala.titulo)}* (${dataFmt}).\n\n👉 *Confirme sua presença no Início do site:*\n${window.location.origin}`
-            : `*ESCALA ${cabeca}*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes:*\n${window.location.origin}/escala-wpp.html?id=${id}\n\n*Confirme sua presença no Início do site:*\n${window.location.origin}`;
+            : `*ESCALA ${cabeca}*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes:*\n${window.location.origin}/escala-wpp.html?c=${escala.codigoLink}\n\n*Confirme sua presença no Início do site:*\n${window.location.origin}`;
         
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`, '_blank');
     }

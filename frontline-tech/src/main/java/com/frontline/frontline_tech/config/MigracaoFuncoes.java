@@ -49,10 +49,11 @@ public class MigracaoFuncoes implements CommandLineRunner {
             if (mudouFuncoes || mudouSenha || mudouUnidade || mudouLideranca) repository.save(m);
         }
         for (Escala e : escalas.findAll()) {
-            if (prefixarUnidade(e)) {
-                escalas.save(e);
-                unidades++;
-            }
+            boolean mudouUnidade = prefixarUnidade(e);
+            boolean semCodigo = e.getCodigoLink() == null;
+            if (semCodigo) e.garantirCodigoLink();
+            if (mudouUnidade) unidades++;
+            if (mudouUnidade || semCodigo) escalas.save(e);
         }
         if (unidades > 0) log.info(">>> Unidades: {} fichas e escalas passaram para a Be One.", unidades);
         if (migrados > 0) log.info(">>> Funções por ministério: {} fichas migradas do formato antigo.", migrados);

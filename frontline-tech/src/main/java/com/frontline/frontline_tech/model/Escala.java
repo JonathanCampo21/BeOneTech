@@ -1,6 +1,9 @@
 package com.frontline.frontline_tech.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+
+import java.util.UUID;
 
 @Entity
 public class Escala {
@@ -26,6 +29,17 @@ public class Escala {
     // Guardará as confirmações (Verde/Vermelho) em JSON
     @Column(columnDefinition = "TEXT")
     private String confirmacoes;
+
+    // Código do link do WhatsApp: quem tem abre só esta escala, sem login. Aleatório porque o id dá para adivinhar.
+    @Column(unique = true, length = 36)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String codigoLink;
+
+    @PrePersist
+    @PreUpdate
+    public void garantirCodigoLink() { if (codigoLink == null) codigoLink = UUID.randomUUID().toString(); }
+
+    public String getCodigoLink() { return codigoLink; }
 
     // --- Getters e Setters ---
 
