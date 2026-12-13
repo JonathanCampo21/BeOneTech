@@ -114,3 +114,11 @@ html.marca-base :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .b
     .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-toggle-stack, .btn-print, .btn-submit, .btn-upload-avatar, .btn-excluir, .btn-edit-card) { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .02em; border-radius: 999px; }
 html.marca-beone :is(.badge, .status-badge, .cargo-badge, .tag-funcao, .vinculo-tag, .tag-outros-depts) { border-radius: 2px; letter-spacing: .06em; }
 html.marca-base :is(.badge, .status-badge, .cargo-badge, .tag-funcao, .vinculo-tag, .tag-outros-depts) { border-radius: 999px; }
+
+/* ---------- Selos ---------- */
+/* Faz todas as funções do ministério: cor que nenhuma outra etiqueta da marca usa */
+.selo-tudo { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 4px; background: var(--azul, #2546e0); color: #fff; font: 800 12px/1.2 var(--fonte-texto); white-space: nowrap; }
+html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-radius: 999px; }
+/* Liderança do Frontline dentro das unidades: o papel e a letra do Frontline, destacando do escuro */
+.selo-frontline { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px 4px 4px; border-radius: 999px; background: #f4f1e8; color: #111; font: 900 11px/1.2 "Archivo Expandido", sans-serif; letter-spacing: -.01em; }
+.selo-frontline .f-marca { width: 20px; height: 20px; font-size: 10px; }

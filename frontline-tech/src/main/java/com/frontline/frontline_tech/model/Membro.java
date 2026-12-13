@@ -16,6 +16,7 @@ import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -24,7 +25,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 @Entity
 public class Membro {
@@ -92,6 +95,12 @@ public class Membro {
     private String fotoPerfil;
 
     // --- Getters e Setters ---
+
+    /** A ficha de quem fez a requisição (o token guarda o id). */
+    public static Optional<Membro> logado(Authentication quem, Function<Long, Optional<Membro>> buscar) {
+        String id = quem == null ? "" : String.valueOf(quem.getPrincipal());
+        return id.matches("\\d+") ? buscar.apply(Long.parseLong(id)) : Optional.empty();
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

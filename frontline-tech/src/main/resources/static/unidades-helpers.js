@@ -49,13 +49,43 @@
   const ministeriosDasUnidades = () => (window.UNIDADES || []).filter(u => u.chave !== 'FRONTLINE')
     .flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
 
-  // Eventos são escalas; o título diz o tipo: "[LIDERANÇA] ..." (só líderes) ou "[EQUIPE] ..." (reunião com os convidados da equipe)
-  const tipoEvento = titulo => {
-    const t = String(titulo || '');
-    return t.includes('[LIDERANÇA]') ? 'LIDERANCA' : t.includes('[EQUIPE]') ? 'EQUIPE' : 'CULTO';
-  };
-  const tituloLimpo = titulo => String(titulo || '').replace('[LIDERANÇA]', '').replace('[EQUIPE]', '').trim() || 'Sem título';
+  // Eventos são escalas; o título diz o tipo: "[LIDERANÇA] ..." (só líderes), "[EQUIPE] ..." (reunião com os convidados da equipe)
+  // ou "[LIDERADOS] ..." (reunião que o líder do ministério marca com os liderados: acima dele, só o líder do Frontline vê)
+  const prefixoDe = titulo => (String(titulo || '').match(/\[(LIDERANÇA|EQUIPE|LIDERADOS)\]/) || [''])[0].replace(/\]$/, '] ');
+  const tipoEvento = titulo => ({ '[LIDERANÇA] ': 'LIDERANCA', '': 'CULTO' })[prefixoDe(titulo)] || 'EQUIPE';
+  const tituloLimpo = titulo => String(titulo || '').replace(prefixoDe(titulo).trim(), '').trim() || 'Sem título';
 
-  Object.assign(window, { tipoEvento, tituloLimpo, chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal,
-                          ministeriosDasUnidades });
+  // "José  Lima" = "jose lima": nome digitado e nome da ficha nem sempre batem letra por letra
+  const nomeIgual = (a, b) => [a, b].map(s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase())
+    .every((s, _, par) => s && s === par[0]);
+  /** Linhas "Nome (Função)" da equipe. */
+  const equipeDe = escala => String((escala && escala.equipe) || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const i = l.lastIndexOf('(');
+    return { nome: (i > 0 ? l.slice(0, i) : l).trim(), funcao: i > 0 ? l.slice(i + 1, l.lastIndexOf(')')).trim() : '' };
+  });
+  const funcoesNoEvento = (user, escala) => equipeDe(escala).filter(p => nomeIgual(p.nome, user.nome)).map(p => p.funcao).filter(Boolean);
+  const ehLiderFrontline = (membro, chave) => lideranca(membro).includes('FRONTLINE:' + ministerioDe(chave));
+
+  /** O que o evento é para a pessoa: CONFIRMA (pede presença), LIDERA (cuida dele), CIENTE (só sabe) ou '' (não vê). */
+  function papelNoEvento(user, escala) {
+    const chave = chaveNormalizada(escala.departamento || 'LOUVOR'), tipo = tipoEvento(escala.titulo);
+    const lidera = ehLiderDe(user, chave) || user.cargo === 'CONVIDADO';
+    if (tipo === 'LIDERANCA') return lidera ? 'CONFIRMA' : '';
+    if (equipeDe(escala).some(p => nomeIgual(p.nome, user.nome))) return 'CONFIRMA';
+    if (tipo === 'EQUIPE') {
+      if (lideranca(user).includes(chave)) return 'LIDERA';
+      if (ehLiderFrontline(user, chave)) return 'CIENTE';
+      if (prefixoDe(escala.titulo) === '[LIDERADOS] ') return '';
+    }
+    return lidera ? 'LIDERA' : '';
+  }
+
+  /** Tem todas as funções do ministério. */
+  function fazTudo(funcoes, chave) {
+    const todas = configDe(chave).funcoes, dela = String(funcoes || '').split(',').map(f => f.trim());
+    return todas.length > 1 && todas.every(f => dela.includes(f));
+  }
+
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, fazTudo, ehLiderFrontline,
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, ministeriosDasUnidades });
 })();

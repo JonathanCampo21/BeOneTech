@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.service;
 
+import com.lowagie.text.pdf.BaseFont;
 import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.model.Louvor;
@@ -11,10 +12,20 @@ import org.xhtmlrenderer.pdf.ITextRenderer;
 import com.frontline.frontline_tech.repository.LouvorRepository;
 
 import java.io.ByteArrayOutputStream;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
 import java.util.*;
 
 @Service
 public class PdfService {
+
+    private static final Locale PT = Locale.forLanguageTag("pt-BR");
+    private static final String REUNIAO = "\\[(LIDERANÇA|EQUIPE|LIDERADOS)\\]";
+    // Um arquivo por peso: no HTML da folha, font-family é o nome do arquivo
+    private static final List<String> FONTES = List.of("anton", "archivo-500", "archivo-800", "archivo-expandido-900", "bricolage-500", "bricolage-800");
 
     @Autowired
     private TemplateEngine templateEngine;
@@ -22,31 +33,27 @@ public class PdfService {
     @Autowired
     private LouvorRepository louvorRepository;
 
-    public byte[] gerarPdfEscala(List<Escala> escalas) throws Exception {
+    /** mes = "2026-12" na folha mensal, null na de um culto só; frontline = quem emite é da liderança do Frontline. */
+    public byte[] gerarPdfEscala(List<Escala> escalas, String mes, boolean frontline) throws Exception {
 
         List<Louvor> bancoDeLouvores = louvorRepository.findAll();
         List<Map<String, Object>> escalasFormatadas = new ArrayList<>();
-        boolean isIndividual = escalas.size() == 1;
+        boolean isIndividual = mes == null && escalas.size() == 1;
 
         for (Escala e : escalas) {
-            // 🛑 FILTRO DE LIDERANÇA: Pula as reuniões na impressão mensal!
-            if (!isIndividual && e.getTitulo() != null && e.getTitulo().contains("[LIDERANÇA]")) {
-                continue;
-            }
-
             Map<String, Object> map = new HashMap<>();
-            map.put("titulo", e.getTitulo() != null ? e.getTitulo() : "Evento sem título");
+            map.put("titulo", e.getTitulo() != null ? e.getTitulo().replaceFirst(REUNIAO + "\\s*", "") : "Evento sem título");
             
-            // Variável pro Thymeleaf pintar a cor
-            // O template compara só o nome do ministério (LOUVOR, SALT...), sem a unidade
-            map.put("departamento", CatalogoUnidades.ministerioDe(chaveOuLouvor(e.getDepartamento())));
-
-            String dataStr = e.getData();
-            if (dataStr != null && dataStr.contains("-")) {
-                String[] p = dataStr.split("-");
-                if (p.length == 3) dataStr = p[2] + "/" + p[1] + "/" + p[0];
+            try {
+                LocalDate dia = LocalDate.parse(String.valueOf(e.getData()));
+                map.put("dia", String.format("%02d", dia.getDayOfMonth()));
+                map.put("mes", dia.getMonth().getDisplayName(TextStyle.SHORT, PT).replace(".", ""));
+                map.put("semana", dia.getDayOfWeek().getDisplayName(TextStyle.FULL, PT).replace("-feira", ""));
+            } catch (DateTimeParseException semData) {
+                map.put("dia", "--");
+                map.put("mes", "");
+                map.put("semana", "sem data");
             }
-            map.put("data", dataStr != null ? dataStr : "Data não definida");
 
             Map<String, String> vocalMap = new LinkedHashMap<>();
             Map<String, String> bandaMap = new LinkedHashMap<>();
@@ -156,19 +163,23 @@ public class PdfService {
         context.setVariable("escalas", escalasFormatadas);
         context.setVariable("isIndividual", isIndividual);
 
-        if (!escalasFormatadas.isEmpty()) {
-            context.setVariable("escala", escalasFormatadas.get(0));
-        } else {
-            context.setVariable("escala", new HashMap<>());
-        }
+        String chave = escalas.isEmpty() ? "BEONE:LOUVOR" : chaveOuLouvor(escalas.get(0).getDepartamento());
+        String marca = marcaPara(chave, frontline);
+        context.setVariable("marca", marca);
+        context.setVariable("unidade", CatalogoUnidades.unidadeDe(chave).nome());
+        context.setVariable("ministerio", CatalogoUnidades.unidadeDe(chave).ministerios().stream()
+                .filter(m -> m.chave().equals(CatalogoUnidades.ministerioDe(chave))).map(CatalogoUnidades.Ministerio::nome)
+                .findFirst().orElse(CatalogoUnidades.ministerioDe(chave)));
+        context.setVariable("louvor", CatalogoUnidades.ministerioDe(chave).equals("LOUVOR"));
+        context.setVariable("periodo", mes == null ? null : YearMonth.parse(mes).format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", PT)));
 
-        // 🔀 ROTEAMENTO DE TEMPLATES 
-        String templateName = escalas.isEmpty() ? "template-pdf-padrao" : templatePara(escalas.get(0).getDepartamento());
-
-        String html = templateEngine.process(templateName, context);
+        String html = templateEngine.process("template-pdf", context);
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         ITextRenderer renderer = new ITextRenderer();
+        for (String f : FONTES)
+            renderer.getFontResolver().addFont(getClass().getResource("/fonts-pdf/" + f + ".ttf").toString(), f,
+                    BaseFont.IDENTITY_H, BaseFont.EMBEDDED, null);
         renderer.setDocumentFromString(html);
         renderer.layout();
         renderer.createPDF(outputStream);
@@ -180,8 +191,13 @@ public class PdfService {
         return dept == null || dept.isBlank() ? "BEONE:LOUVOR" : dept;
     }
 
-    public static String templatePara(String departamento) {
-        return CatalogoUnidades.ministerioDe(chaveOuLouvor(departamento)).equals("LOUVOR")
-                ? "template-pdf-louvor" : "template-pdf-padrao";
+    /** Visual da folha: o da unidade, ou o do Frontline quando quem emite é da liderança dele. */
+    public static String marcaPara(String departamento, boolean frontline) {
+        return frontline ? "marca-frontline" : CatalogoUnidades.unidadeDe(chaveOuLouvor(departamento)).marca();
+    }
+
+    /** Reunião (liderança, equipe ou liderados) não é culto: fica fora da folha do mês. */
+    public static boolean ehReuniao(String titulo) {
+        return titulo != null && titulo.matches("(?s).*" + REUNIAO + ".*");
     }
 }

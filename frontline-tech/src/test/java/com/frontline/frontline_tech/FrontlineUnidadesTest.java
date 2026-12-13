@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech;
 
+import com.frontline.frontline_tech.config.LiderancaFrontline;
 import com.frontline.frontline_tech.config.MigracaoFuncoes;
 import com.frontline.frontline_tech.controller.EscalaController;
 import com.frontline.frontline_tech.controller.MembroController;
@@ -9,6 +10,8 @@ import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.service.PdfService;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
@@ -116,10 +119,19 @@ class FrontlineUnidadesTest {
     }
 
     @Test
-    void pdfDeLouvorDaBaseUsaTemplateDeLouvor() {
-        assertEquals("template-pdf-louvor", PdfService.templatePara("BASE:LOUVOR"));
-        assertEquals("template-pdf-louvor", PdfService.templatePara(null));
-        assertEquals("template-pdf-padrao", PdfService.templatePara("BASE:TECNICA"));
+    void pdfSegueAMarcaDaUnidadeOuADoFrontline() {
+        assertEquals("marca-base", PdfService.marcaPara("BASE:LOUVOR", false));
+        assertEquals("marca-beone", PdfService.marcaPara(null, false));
+        assertEquals("marca-frontline", PdfService.marcaPara("BASE:LOUVOR", true));
+    }
+
+    @Test
+    void reunioesNaoEntramNoPdfDoMes() {
+        assertTrue(PdfService.ehReuniao("[LIDERANÇA] Metas"));
+        assertTrue(PdfService.ehReuniao("[EQUIPE] Ensaio"));
+        assertTrue(PdfService.ehReuniao("[LIDERADOS] Papo"));
+        assertFalse(PdfService.ehReuniao("Culto de Sexta"));
+        assertFalse(PdfService.ehReuniao(null));
     }
 
     @Test
@@ -139,7 +151,125 @@ class FrontlineUnidadesTest {
         corpo.setDepartamentos(List.of("LOUVOR", "SALT")); // página antiga em cache
         mc.atualizarMembro(9L, corpo, null);
 
-        assertEquals(List.of("BEONE:LOUVOR", "BEONE:SALT"), lider.getDepartamentos());
+        // BASE:LOUVOR entra sozinho: lidera o Louvor no Frontline
+        assertEquals(List.of("BEONE:LOUVOR", "BEONE:SALT", "BASE:LOUVOR"), lider.getDepartamentos());
         assertEquals("FRONTLINE:LOUVOR, BEONE:LOUVOR", lider.getLiderDe());
+    }
+
+    // ---- Confirmar presença ----
+
+    private static Authentication como(long id) {
+        return new UsernamePasswordAuthenticationToken(String.valueOf(id), null, List.of());
+    }
+
+    private static Membro pessoa(long id, String nome, String cargo, String liderDe) {
+        Membro m = new Membro();
+        m.setId(id);
+        m.setNome(nome);
+        m.setCargo(cargo);
+        m.setLiderDe(liderDe);
+        m.setDepartamentos(new ArrayList<>());
+        return m;
+    }
+
+    @Test
+    void confirmarPresencaMudaSoARespostaDeQuemConfirma() {
+        EscalaRepository escalas = mock(EscalaRepository.class);
+        MembroRepository membros = mock(MembroRepository.class);
+        when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
+        Escala e = new Escala();
+        e.setTitulo("Culto");
+        e.setEquipe("José Lima (Baixo)\nAna (Vocal)");
+        e.setConfirmacoes("{\"Ana\":\"CONFIRMADO\"}");
+        when(escalas.findById(1L)).thenReturn(Optional.of(e));
+        when(membros.findById(7L)).thenReturn(Optional.of(pessoa(7L, "jose  lima", "MEMBRO", "")));
+        when(membros.findById(8L)).thenReturn(Optional.of(pessoa(8L, "Intruso", "MEMBRO", "")));
+        EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "membroRepository", membros);
+
+        assertEquals(200, ec.responderPresenca(1L, Map.of("resposta", "RECUSADO"), como(7)).getStatusCode().value());
+        // guarda com o nome que está na escala, e a resposta da Ana continua lá
+        assertTrue(e.getConfirmacoes().contains("\"José Lima\":\"RECUSADO\""));
+        assertTrue(e.getConfirmacoes().contains("\"Ana\":\"CONFIRMADO\""));
+
+        assertEquals(409, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(8)).getStatusCode().value());
+        assertEquals(400, ec.responderPresenca(1L, Map.of("resposta", "talvez"), como(7)).getStatusCode().value());
+
+        // reunião de liderança não tem lista: vale o nome de quem lidera
+        e.setTitulo("[LIDERANÇA] Metas");
+        e.setEquipe("");
+        assertEquals(200, ec.responderPresenca(1L, Map.of("resposta", "CONFIRMADO"), como(8)).getStatusCode().value());
+        assertTrue(e.getConfirmacoes().contains("\"Intruso\":\"CONFIRMADO\""));
+    }
+
+    // ---- Liderança do Frontline ----
+
+    @Test
+    void liderDoFrontlineEntraNaListaDasDuasUnidades() {
+        Membro m = pessoa(1L, "Líder", "LIDER", "FRONTLINE:LOUVOR");
+        assertTrue(LiderancaFrontline.sincronizar(m, ""));
+        assertEquals(List.of("BEONE:LOUVOR", "BASE:LOUVOR"), m.getDepartamentos());
+        assertFalse(LiderancaFrontline.sincronizar(m, "FRONTLINE:LOUVOR"));
+
+        Membro kids = pessoa(2L, "Kids", "LIDER", "FRONTLINE:KIDS");
+        LiderancaFrontline.sincronizar(kids, null);
+        assertEquals(List.of("BEONE:KIDS"), kids.getDepartamentos()); // a Base não tem Kids
+    }
+
+    @Test
+    void deixarDeLiderarTiraSoDeOndeAPessoaNaoServe() {
+        Membro m = pessoa(1L, "Líder", "LIDER", "FRONTLINE:LOUVOR");
+        LiderancaFrontline.sincronizar(m, "");
+        m.definirFuncoes("BASE:LOUVOR", "Baixo");
+        m.setLiderDe("");
+        assertTrue(LiderancaFrontline.sincronizar(m, "FRONTLINE:LOUVOR"));
+        assertEquals(List.of("BASE:LOUVOR"), m.getDepartamentos());
+    }
+
+    @Test
+    void cadastrarLiderancaExigeSerDaChefiaOuLiderarAArea() {
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
+        Membro alvo = pessoa(5L, "Nova Líder", "MEMBRO", "BEONE:SALT");
+        alvo.setDepartamentos(new ArrayList<>(List.of("BEONE:SALT")));
+        when(membros.findById(5L)).thenReturn(Optional.of(alvo));
+        when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
+        when(membros.findById(2L)).thenReturn(Optional.of(pessoa(2L, "Líder da Base", "LIDER", "BASE:LOUVOR")));
+        when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
+        MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", membros);
+
+        var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BASE:LOUVOR", "Vocal", "BEONE:SALT", "Apoio"));
+        assertEquals(403, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(2)).getStatusCode().value());
+        assertEquals(400, mc.salvarLiderancaFrontline("BASE:LOUVOR", dados, como(1)).getStatusCode().value());
+        assertEquals(200, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(3)).getStatusCode().value());
+        assertEquals("LIDER", alvo.getCargo());
+        assertEquals("BEONE:SALT, FRONTLINE:LOUVOR", alvo.getLiderDe());
+        assertEquals(List.of("BEONE:SALT", "BEONE:LOUVOR", "BASE:LOUVOR"), alvo.getDepartamentos());
+        // só mexe nas funções do ministério dessa liderança
+        assertEquals(Map.of("BASE:LOUVOR", "Vocal"), alvo.getFuncoesPorDepartamento());
+
+        assertEquals(403, mc.removerLiderancaFrontline(5L, "FRONTLINE:LOUVOR", como(2)).getStatusCode().value());
+        assertEquals(200, mc.removerLiderancaFrontline(5L, "FRONTLINE:LOUVOR", como(1)).getStatusCode().value());
+        assertEquals("BEONE:SALT", alvo.getLiderDe());
+        assertEquals("LIDER", alvo.getCargo()); // ainda lidera o SALT
+        assertEquals(List.of("BEONE:SALT", "BASE:LOUVOR"), alvo.getDepartamentos());
+    }
+
+    @Test
+    void cadastrarLiderancaComNomeNovoCriaAFicha() {
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
+        MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", membros);
+        assertEquals(400, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", new MembroController.DadosLideranca(null, " ", null, null), como(1)).getStatusCode().value());
+        Membro novo = (Membro) mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR",
+                new MembroController.DadosLideranca(null, " Maria Nova ", "11", null), como(1)).getBody();
+        assertEquals("Maria Nova", novo.getNome());
+        assertEquals("LIDER", novo.getCargo());
+        assertFalse(novo.isTemAcesso());
+        assertEquals(List.of("BEONE:LOUVOR", "BASE:LOUVOR"), novo.getDepartamentos());
     }
 }

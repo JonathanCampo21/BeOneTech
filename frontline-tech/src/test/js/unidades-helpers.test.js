@@ -74,4 +74,41 @@ assert.strictEqual(h.tituloLimpo('[EQUIPE]  Ensaio geral '), 'Ensaio geral');
 assert.strictEqual(h.tituloLimpo('[LIDERANÇA] Alinhamento'), 'Alinhamento');
 assert.strictEqual(h.tituloLimpo(''), 'Sem título');
 
+// reunião do líder com os liderados: é reunião de equipe, mas reservada (a chefia geral não vê)
+assert.strictEqual(h.tipoEvento('[LIDERADOS] Alinhamento'), 'EQUIPE');
+assert.strictEqual(h.tituloLimpo('[LIDERADOS] Alinhamento'), 'Alinhamento');
+assert.strictEqual(h.prefixoDe('[LIDERADOS] Alinhamento'), '[LIDERADOS] ');
+assert.strictEqual(h.prefixoDe('Culto'), '');
+
+// papel da pessoa no evento
+const culto = { titulo: 'Culto', departamento: 'BASE:LOUVOR', equipe: 'Ana Paula (Vocal)\nJosé  Lima (Baixo)\nJosé Lima (Violão)' };
+const reserv = { titulo: '[LIDERADOS] Papo', departamento: 'BASE:LOUVOR', equipe: 'Ana Paula' };
+const equipe = { titulo: '[EQUIPE] Ensaio', departamento: 'BASE:LOUVOR', equipe: 'Ana Paula' };
+const lid = { titulo: '[LIDERANÇA] Metas', departamento: 'BASE:LOUVOR', equipe: '' };
+const ana = { nome: 'ana paula', cargo: 'MEMBRO' }, liderBase = { nome: 'L', cargo: 'LIDER', liderDe: 'BASE:LOUVOR' };
+const liderF = { nome: 'F', cargo: 'LIDER', liderDe: 'FRONTLINE:LOUVOR' }, pastor = { nome: 'P', cargo: 'PASTOR' };
+assert.strictEqual(h.papelNoEvento(ana, culto), 'CONFIRMA');
+assert.strictEqual(h.papelNoEvento({ nome: 'Ana', cargo: 'MEMBRO' }, culto), ''); // "Ana" não é "Ana Paula"
+assert.strictEqual(h.papelNoEvento({ nome: 'Jose Lima', cargo: 'MEMBRO' }, culto), 'CONFIRMA'); // acento e espaço não atrapalham
+assert.strictEqual(h.papelNoEvento(liderBase, culto), 'LIDERA');
+assert.strictEqual(h.papelNoEvento(ana, reserv), 'CONFIRMA');
+assert.strictEqual(h.papelNoEvento({ nome: 'Zé', cargo: 'MEMBRO' }, reserv), '');
+assert.strictEqual(h.papelNoEvento(liderBase, reserv), 'LIDERA');
+assert.strictEqual(h.papelNoEvento(liderF, reserv), 'CIENTE');
+assert.strictEqual(h.papelNoEvento({ nome: 'K', cargo: 'LIDER', liderDe: 'FRONTLINE:KIDS' }, reserv), '');
+assert.strictEqual(h.papelNoEvento(pastor, reserv), '');
+assert.strictEqual(h.papelNoEvento(pastor, equipe), 'LIDERA');
+assert.strictEqual(h.papelNoEvento(liderF, equipe), 'CIENTE');
+assert.strictEqual(h.papelNoEvento(liderBase, lid), 'CONFIRMA');
+assert.strictEqual(h.papelNoEvento(ana, lid), '');
+assert.deepStrictEqual(Array.from(h.funcoesNoEvento({ nome: 'José Lima' }, culto)), ['Baixo', 'Violão']);
+
+// faz tudo: todas as funções do catálogo (com uma função só não vale destaque)
+window.UNIDADES[1].ministerios[0].funcoes = ['Vocal', 'Baixo'];
+assert.strictEqual(h.fazTudo('Baixo, Vocal', 'BEONE:LOUVOR'), true);
+assert.strictEqual(h.fazTudo('Baixo', 'BEONE:LOUVOR'), false);
+assert.strictEqual(h.fazTudo('A', 'BASE:LOUVOR'), false);
+assert.strictEqual(h.ehLiderFrontline(liderF, 'BASE:LOUVOR'), true);
+assert.strictEqual(h.ehLiderFrontline(pastor, 'BASE:LOUVOR'), false);
+
 console.log('ok');

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Escala</title>
+    <!-- Uma folha, três marcas. O gerador de PDF só entende CSS antigo (sem variáveis, grid ou flex): cada marca repete suas cores. -->
+    <style th:inline="none">
+        @page { size: A4 portrait; margin: 16mm 16mm 14mm; }
+        body { margin: 0; font-size: 12px; line-height: 1.35; }
+        table { border-collapse: collapse; width: 100%; }
+        td { vertical-align: top; padding: 0; }
+        .topo { margin-bottom: 10mm; }
+        .topo .area { text-align: right; vertical-align: bottom; font-size: 13px; }
+        .topo .area b { display: block; font-size: 24px; line-height: 1.5; font-weight: normal; }
+        .logo { position: relative; }
+        .escala { page-break-inside: avoid; border-top: 1px solid; padding: 6mm 0 8mm; }
+        .quando { width: 27mm; }
+        .escala h2 { margin-top: 2mm; }
+        .dia { font-size: 44px; line-height: 1.25; }
+        .mes { font-size: 13px; line-height: 1.5; text-transform: uppercase; }
+        h2 { margin: 0 0 4mm; font-size: 21px; line-height: 1.05; font-weight: normal; }
+        h3 { margin: 0 0 1.5mm; font-size: 12px; font-weight: normal; }
+        .col { width: 50%; padding-right: 6mm; }
+        .pessoas td { padding: 1.6mm 0; border-top: 1px solid; }
+        .pessoas .f { text-align: right; padding-left: 3mm; }
+        .guia { page-break-before: always; }
+        .musica { page-break-inside: avoid; border-top: 1px solid; padding: 4mm 0; }
+        .musica h2 { margin-bottom: 1.5mm; font-size: 17px; }
+        .musica a { margin-right: 5mm; }
+        .fim { margin-top: 6mm; font-size: 10px; }
+        b { font-weight: normal; }
+    </style>
+    <style th:if="${marca == 'marca-frontline'}" th:inline="none">
+        @page { background-color: #f4f1e8; }
+        body { background-color: #f4f1e8; color: #111; font-family: "archivo-500"; }
+        .f, .fim, .semana { color: #4d483e; }
+        b, h3 { font-family: "archivo-800"; }
+        .logo, .area b, h2, .dia, .mes { font-family: "archivo-expandido-900"; letter-spacing: -0.4px; }
+        .logo { font-size: 30px; }
+        .area b { color: #2546e0; }
+        .dia { color: #2546e0; }
+        h2 { text-transform: uppercase; }
+        .escala, .musica { border-color: #111; }
+        .pessoas td { border-color: #cfc8b6; }
+        a { color: #2546e0; font-family: "archivo-800"; }
+    </style>
+    <style th:if="${marca == 'marca-beone'}" th:inline="none">
+        @page { background-color: #0d0d0d; }
+        body { background-color: #0d0d0d; color: #f3ead8; font-family: "archivo-500"; }
+        .f, .fim, .semana { color: #b8ac96; }
+        b { font-family: "archivo-800"; }
+        .logo, .area b, h2, h3, .dia, .mes { font-family: "anton"; text-transform: uppercase; }
+        .topo { margin-bottom: 14mm; }
+        .logo span { font-size: 40px; line-height: 1; color: #f6d77a; background-color: #1546d8; padding: 0 3mm; }
+        .area b, .dia, h3 { color: #f6d77a; }
+        h3 { font-size: 14px; letter-spacing: .4px; }
+        h2 { font-size: 25px; }
+        .escala, .musica { border-color: #f6d77a; }
+        .pessoas td { border-color: #3b3229; }
+        a { color: #f6d77a; font-family: "archivo-800"; }
+    </style>
+    <style th:if="${marca == 'marca-base'}" th:inline="none">
+        @page { background-color: #14082e; }
+        body { background-color: #14082e; color: #f6f1ff; font-family: "bricolage-500"; }
+        .f, .fim, .semana { color: #c4b7ec; }
+        b, .logo, .area b, h2, h3, .dia, .mes { font-family: "bricolage-800"; }
+        .logo { font-size: 50px; line-height: 1; letter-spacing: -1px; color: #ff6fd0; text-transform: uppercase; height: 17mm; }
+        .logo .sombra { position: absolute; left: 1mm; top: 1mm; color: #2a14c9; }
+        .logo .frente { position: absolute; left: 0; top: 0; }
+        .area b, h2 { text-transform: uppercase; }
+        .area b, .dia, h3 { color: #ffd600; }
+        .escala, .musica { border-color: #ff6fd0; }
+        .pessoas td { border-color: #3e2a83; }
+        a { color: #ff6fd0; font-family: "bricolage-800"; }
+    </style>
+</head>
+<body>
+
+<table class="topo"><tr>
+    <td>
+        <div class="logo" th:if="${marca == 'marca-frontline'}">frontline</div>
+        <div class="logo" th:if="${marca == 'marca-beone'}"><span>Be One</span></div>
+        <div class="logo" th:if="${marca == 'marca-base'}"><span class="sombra">Base</span><span class="frente">Base</span></div>
+    </td>
+    <td class="area">
+        <b th:text="${ministerio}"></b>
+        <span th:text="${(marca == 'marca-frontline' ? unidade + ' · ' : '') + (periodo != null ? 'Escala de ' + periodo : 'Escala')}"></span>
+    </td>
+</tr></table>
+
+<div class="escala" th:each="esc : ${escalas}">
+    <table><tr>
+        <td class="quando">
+            <div class="dia" th:text="${esc.dia}"></div>
+            <div class="mes" th:text="${esc.mes}"></div>
+            <div class="semana" th:text="${esc.semana}"></div>
+        </td>
+        <td>
+            <h2 th:text="${esc.titulo}"></h2>
+            <table th:if="${louvor}"><tr>
+                <td class="col"><h3>Vocal e ministros</h3><th:block th:replace="~{:: pessoas(${esc.vocal})}"/></td>
+                <td class="col"><h3>Banda</h3><th:block th:replace="~{:: pessoas(${esc.banda})}"/></td>
+            </tr></table>
+            <th:block th:if="${!louvor}"><h3>Equipe</h3><th:block th:replace="~{:: pessoas(${esc.equipeGeral})}"/></th:block>
+        </td>
+    </tr></table>
+</div>
+
+<div class="guia" th:if="${isIndividual and not #lists.isEmpty(escalas[0].repertorio)}">
+    <table class="topo"><tr>
+        <td><h2 style="font-size: 30px">Guia de estudo</h2></td>
+        <td class="area" th:text="${escalas[0].titulo}"></td>
+    </tr></table>
+    <div class="musica" th:each="m : ${escalas[0].repertorio}">
+        <h2 th:text="${m.titulo}"></h2>
+        <p style="margin: 0 0 2mm">Tom <b th:text="${m.tom == '' ? '--' : m.tom}"></b> · BPM <b th:text="${m.bpm}"></b> · Compasso <b th:text="${m.compasso}"></b></p>
+        <a th:if="${m.linkYoutube != ''}" th:href="${m.linkYoutube}">YouTube</a>
+        <a th:if="${m.linkCifra != ''}" th:href="${m.linkCifra}">Cifra</a>
+        <a th:if="${m.linkLetra != ''}" th:href="${m.linkLetra}">Letra</a>
+        <a th:if="${m.linkVs != ''}" th:href="${m.linkVs}">Multitrack</a>
+    </div>
+</div>
+
+<p class="fim">Gerado pelo Frontline</p>
+
+<th:block th:if="${false}">
+    <table class="pessoas" th:fragment="pessoas(lista)">
+        <tr th:each="p : ${lista}"><td><b th:text="${p.nome}"></b></td><td class="f" th:text="${p.funcao}"></td></tr>
+        <tr th:if="${#lists.isEmpty(lista)}"><td class="f" style="text-align: left; padding-left: 0">Ninguém escalado</td></tr>
+    </table>
+</th:block>
+</body>
+</html>

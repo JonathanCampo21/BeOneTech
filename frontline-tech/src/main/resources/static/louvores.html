@@ -119,14 +119,17 @@
 </aside>
     
 <main class="main-content">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 10px;">
         <div>
             <h1>Repertório Oficial</h1>
             <p style="color: var(--text-dim); margin-top: 5px;">Músicas, cifras e BPMs oficiais do ministério.</p>
         </div>
-        <button onclick="abrirFormulario()" class="btn btn-primary boss-only">
-            <i class="fas fa-plus"></i> Cadastrar Louvor
-        </button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="index.html" class="btn btn-outline" style="text-decoration: none;"><i class="fas fa-lightbulb" aria-hidden="true"></i> Sugerir louvor</a>
+            <button onclick="abrirFormulario()" class="btn btn-primary boss-only">
+                <i class="fas fa-plus"></i> Cadastrar Louvor
+            </button>
+        </div>
     </div>
 
     <div class="search-container">

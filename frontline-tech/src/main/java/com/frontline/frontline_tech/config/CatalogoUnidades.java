@@ -63,6 +63,12 @@ public final class CatalogoUnidades {
         return c.substring(c.indexOf(':') + 1);
     }
 
+    /** A unidade da chave; desconhecida = Frontline (a primeira da lista). */
+    public static Unidade unidadeDe(String chave) {
+        String c = normalizar(chave);
+        return UNIDADES.stream().filter(u -> c.startsWith(u.chave() + ":")).findFirst().orElse(UNIDADES.get(0));
+    }
+
     public static Map<String, List<String>> funcoesDaUnidade(String unidade) {
         Map<String, List<String>> r = new LinkedHashMap<>();
         UNIDADES.stream().filter(u -> u.chave().equals(unidade)).findFirst()

@@ -55,9 +55,35 @@
         .escala-info h4 { margin: 0; font-size: 18px; color: var(--texto); font-weight: bold; display: flex; align-items: center; gap: 8px;}
         .escala-info p { margin: 5px 0 0 0; font-size: 13px; color: var(--text-dim); }
 
+        /* Meus compromissos: cada um na cor da unidade dele, com a resposta no próprio cartão */
+        .compromissos { display: grid; gap: 12px; margin-bottom: 35px; }
+        .compromisso { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 16px 20px; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--cor-item) 45%, var(--borda)); border-radius: 12px; }
+        .compromisso .quando { min-width: 60px; text-align: center; line-height: 1.1; }
+        .compromisso .quando b { display: block; font-family: var(--fonte-titulo); font-size: 28px; font-weight: inherit; color: var(--cor-item); font-variant-numeric: tabular-nums; }
+        html.marca-base .compromisso .quando b { font-weight: 800; }
+        .compromisso .quando span { font-size: 13px; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; }
+        .compromisso h4 { margin: 0; font-family: var(--fonte-titulo); letter-spacing: var(--track-titulo); font-size: 19px; line-height: 1.2; color: var(--texto); text-wrap: balance; }
+        html.marca-beone .compromisso h4 { font-weight: 400; text-transform: uppercase; letter-spacing: .02em; }
+        .compromisso p { margin: 4px 0 0; font-size: 14px; color: var(--texto-suave); }
+        .compromisso p strong { color: var(--texto); }
+        .compromisso .ver { min-height: 44px; padding: 0; background: none; border: 0; color: var(--cor-item); font: 700 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .resposta { display: flex; align-items: center; gap: 8px; }
+        .resposta .btn-rsvp { flex: none; min-height: 48px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
+        .resposta .btn-rsvp:disabled { opacity: .6; cursor: wait; }
+        .resposta .dito { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+        .resposta .dito.sim { color: var(--sucesso); } .resposta .dito.nao { color: var(--perigo); } .resposta .dito.ciente { color: var(--texto-suave); }
+        .resposta .mudar { min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--texto-suave); font: 600 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        @media (max-width: 700px) {
+            .compromisso { grid-template-columns: auto minmax(0, 1fr); padding: 16px; gap: 4px 16px; }
+            .compromisso .resposta { grid-column: 1 / -1; }
+            .compromisso .resposta:not(.respondida) .btn-rsvp { flex: 1; }
+            .detalhe-grid { grid-template-columns: 1fr !important; }
+        }
+
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 1001;}
         .genie-overlay.active { opacity: 1; pointer-events: all; }
         .genie-modal { position: fixed; background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; z-index: 1002;}
+        .genie-modal { scrollbar-width: none; } .genie-modal::-webkit-scrollbar { display: none; } /* rola, mas sem a barra no canto */
         .genie-modal.active { transform: scale(1); opacity: 1; }
 
         .genie-header { background: var(--superficie-2); padding: 30px; border-bottom: 2px solid var(--primary); border-radius: 20px 20px 0 0; text-align: center; }
@@ -188,8 +214,9 @@
 
     <div style="margin-top: 40px;">
         <h2 style="font-size: 22px; margin-bottom: 5px; color: var(--texto);">Minhas Próximas Escalas</h2>
-        <p style="color: var(--text-dim); margin-bottom: 25px; font-size: 14px;">Visão dos seus próximos compromissos e reuniões ativas.</p>
-        
+        <p id="resumoCompromissos" aria-live="polite" style="color: var(--text-dim); margin-bottom: 25px; font-size: 14px;">Escalas e reuniões em que você está, de todas as suas áreas.</p>
+
+        <div id="listaCompromissos"></div>
         <div id="listaMinhasEscalas">
             <p style="color: gray; font-style: italic;">Buscando escalas na rede...</p>
         </div>
@@ -199,7 +226,7 @@
         <div style="background: color-mix(in srgb, var(--primary) 5%, transparent); border: 1px solid var(--borda); padding: 25px; border-radius: 12px;">
             <h3 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Primeiros Passos</h3>
             <ul style="list-style: none; color: var(--text-dim); line-height: 1.8;">
-                <li><i class="fas fa-check-circle highlight" style="margin-right: 10px;"></i> Consulte a aba <strong>Escalas</strong> para confirmar quando você foi escalado.</li>
+                <li><i class="fas fa-check-circle highlight" style="margin-right: 10px;"></i> Quando você for escalado ou chamado para uma reunião, <strong>confirme aqui mesmo</strong>, logo acima.</li>
                 <li><i class="fas fa-check-circle highlight" style="margin-right: 10px;"></i> Registre suas indisponibilidades com antecedência.</li>
                 <li><i class="fas fa-check-circle highlight" style="margin-right: 10px;"></i> Estude os arranjos oficiais na aba de <strong>Repertório</strong> se houver música.</li>
             </ul>
@@ -217,7 +244,7 @@
     <div class="genie-content" style="padding-top: 20px;">
         <div class="detalhe-box" style="grid-column: 1 / -1;">
             <h5 style="color: var(--aviso); border-bottom-color: #333;"><i class="fas fa-calendar-times"></i> Membros Indisponíveis</h5>
-            <div id="listaFaltasMes" style="margin-top: 15px; max-height: 350px; overflow-y: auto; padding-right: 5px;">
+            <div id="listaFaltasMes" style="margin-top: 15px; ">
                 <p style="color: gray; text-align: center; font-style: italic;">Carregando dados...</p>
             </div>
         </div>
@@ -427,37 +454,17 @@
             if(resEscalas.ok) {
                 todasEscalas = await resEscalas.json();
                 
-                const isAdminOuPastor = ['DEV', 'ADMIN', 'PASTOR', 'CONVIDADO'].includes(cargoUser);
+                const agora = new Date();
+                const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+                const proximas = todasEscalas.filter(e => e.data && e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
+                const deptoDe = e => chaveNormalizada(e.departamento || 'LOUVOR');
 
-                const dataAtual = new Date();
-                dataAtual.setHours(0,0,0,0); 
-
-                const escalasFiltradas = todasEscalas.filter(e => {
-                    // 👉 NOVA TRAVA DO TEMPO: Ultra inteligente e à prova de fuso horário
-                    if (e.data) {
-                        const partes = e.data.split('-');
-                        if (partes.length === 3) {
-                            const dataEscala = new Date(partes[0], partes[1] - 1, partes[2]);
-                            dataEscala.setHours(0,0,0,0);
-                            
-                            if (dataEscala < dataAtual) return false;
-                        }
-                    }
-
-                    const deptoDaEscala = chaveNormalizada(e.departamento || 'LOUVOR');
-                    if (deptoDaEscala !== deptAtual) return false;
-
-                    const ehLiderDestaEscala = isAdminOuPastor || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
-                    const ehReuniaoFechada = (e.titulo || '').includes('[LIDERANÇA]');
-                    const meuNomeTaNaLista = e.equipe && e.equipe.toUpperCase().includes(user.nome.toUpperCase());
-
-                    if (ehReuniaoFechada) return ehLiderDestaEscala; 
-                    if (ehLiderDestaEscala) return true; 
-                    return meuNomeTaNaLista; 
-                });
-
-                escalasFiltradas.sort((a, b) => new Date(a.data) - new Date(b.data));
-                renderizarEscalasEmPilha(escalasFiltradas);
+                // O que é comigo vem de todas as áreas; o que eu só lidero, da área aberta
+                renderizarCompromissos(agruparCompromissos(proximas.filter(e => {
+                    const papel = papelNoEvento(user, e);
+                    return papel === 'CONFIRMA' || (papel === 'CIENTE' && deptoDe(e) === deptAtual);
+                })));
+                renderizarEscalasEmPilha(proximas.filter(e => deptoDe(e) === deptAtual && papelNoEvento(user, e) === 'LIDERA'));
             }
         } catch (error) { console.error(error); }
     }
@@ -512,16 +519,91 @@
         }, 40);
     }
 
+    // Reunião marcada para várias áreas é um registro por área: para quem está em duas, é um compromisso só
+    function agruparCompromissos(escalas) {
+        const grupos = {};
+        escalas.forEach(e => {
+            const chave = tipoEvento(e.titulo) === 'CULTO' ? e.id : `${e.data}|${e.titulo}`;
+            (grupos[chave] = grupos[chave] || []).push(e);
+        });
+        return Object.values(grupos).map(g => g.sort((a, b) => (chaveNormalizada(b.departamento) === deptAtual) - (chaveNormalizada(a.departamento) === deptAtual)))
+            .sort((a, b) => a[0].data.localeCompare(b[0].data));
+    }
+
+    const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let compromissos = [];
+
+    function minhaResposta(escala) {
+        let conf = {};
+        try { conf = JSON.parse(escala.confirmacoes || '{}'); } catch (e) {}
+        const nome = Object.keys(conf).find(n => nomeIgual(n, user.nome));
+        return nome ? conf[nome] : 'PENDENTE';
+    }
+
+    function renderizarCompromissos(grupos) {
+        compromissos = grupos;
+        const pendentes = grupos.filter(g => papelNoEvento(user, g[0]) === 'CONFIRMA' && g.some(e => minhaResposta(e) === 'PENDENTE')).length;
+        document.getElementById('resumoCompromissos').innerHTML = pendentes
+            ? `<strong style="color: var(--aviso);">${pendentes === 1 ? '1 compromisso espera' : pendentes + ' compromissos esperam'} a sua resposta.</strong>`
+            : 'Escalas e reuniões em que você está, de todas as suas áreas.';
+        document.getElementById('listaCompromissos').innerHTML = grupos.length ? `<div class="compromissos">${grupos.map((g, i) => {
+            const e = g[0], cfg = configDe(e.departamento || 'LOUVOR'), tipo = tipoEvento(e.titulo);
+            const [, mes, dia] = e.data.split('-');
+            const funcoes = funcoesNoEvento(user, e);
+            const onde = g.map(x => configDe(x.departamento || 'LOUVOR')).map(c => `${c.nome} · ${c.unidadeNome}`);
+            const oQue = tipo === 'CULTO' ? (funcoes.length ? `Você: <strong>${esc(funcoes.join(', '))}</strong>` : 'Você está na escala')
+                : tipo === 'LIDERANCA' ? 'Reunião de liderança' : 'Reunião da equipe';
+            return `<article class="compromisso" style="--cor-item: ${cfg.cor};">
+                <div class="quando"><b>${dia}</b><span>${MESES_CURTOS[Number(mes) - 1]}</span></div>
+                <div><h4>${esc(tituloLimpo(e.titulo))}</h4><p>${oQue}<br>${esc(onde.length > 2 ? onde.length + ' áreas' : onde.join(' e '))}</p>
+                    <button type="button" class="ver" onclick="abrirEscalaModal(${e.id}, event)">Ver detalhes</button></div>
+                ${areaDeResposta(g, i)}
+            </article>`;
+        }).join('')}</div>` : '';
+    }
+
+    function areaDeResposta(g, i, mudando) {
+        if (papelNoEvento(user, g[0]) === 'CIENTE') return '<div class="resposta respondida"><span class="dito ciente"><i class="fas fa-eye" aria-hidden="true"></i> Só para você saber</span></div>';
+        const r = g.some(e => minhaResposta(e) === 'PENDENTE') ? 'PENDENTE' : minhaResposta(g[0]);
+        if (r === 'PENDENTE' || mudando) return `<div class="resposta">
+            <button type="button" class="btn-rsvp yes" onclick="responderCompromisso(${i}, 'CONFIRMADO', this)"><i class="fas fa-check" aria-hidden="true"></i> Vou</button>
+            <button type="button" class="btn-rsvp no" onclick="responderCompromisso(${i}, 'RECUSADO', this)"><i class="fas fa-times" aria-hidden="true"></i> Não vou</button></div>`;
+        return `<div class="resposta respondida"><span class="dito ${r === 'CONFIRMADO' ? 'sim' : 'nao'}"><i class="fas ${r === 'CONFIRMADO' ? 'fa-check' : 'fa-times'}" aria-hidden="true"></i> ${r === 'CONFIRMADO' ? 'Você vai' : 'Você não vai'}</span>
+            <button type="button" class="mudar" onclick="mudarResposta(${i}, this)">Mudar</button></div>`;
+    }
+
+    function mudarResposta(i, botao) {
+        const cartao = botao.closest('.compromisso');
+        cartao.querySelector('.resposta').outerHTML = areaDeResposta(compromissos[i], i, true);
+        cartao.querySelector('.resposta button').focus();
+    }
+
+    async function responderCompromisso(i, resposta, botao) {
+        botao.parentElement.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        if (!await enviarResposta(compromissos[i], resposta)) botao.parentElement.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    }
+
+    /** Responde em todas as áreas do mesmo compromisso e atualiza a tela. */
+    async function enviarResposta(escalas, resposta) {
+        try {
+            const r = await Promise.all(escalas.map(e => fetch(`/api/escalas/${e.id}/presenca`, {
+                method: 'PUT', headers: { ...getHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ resposta }) })));
+            if (!r.every(x => x.ok)) throw new Error(await r.find(x => !x.ok).text());
+        } catch (e) { console.error(e); alert('Não foi possível guardar a sua resposta. Tente de novo.'); return false; }
+        await carregarTudo();
+        return true;
+    }
+
     function renderizarEscalasEmPilha(escalas) {
         const container = document.getElementById('listaMinhasEscalas');
         if (escalas.length === 0) {
-            container.innerHTML = `<div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; text-align: center; border: 1px dashed var(--borda);">
+            container.innerHTML = compromissos.length ? '' : `<div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; text-align: center; border: 1px dashed var(--borda);">
                 <i class="fas fa-mug-hot" style="font-size: 30px; color: var(--text-dim); margin-bottom: 15px;"></i>
-                <p style="color: var(--text-dim);">Você não tem compromissos agendados na visão atual.<br>Aproveite o descanso!</p></div>`;
+                <p style="color: var(--text-dim);">Você não tem compromissos agendados.<br>Aproveite o descanso!</p></div>`;
             return;
         }
 
-        const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
         const configInfo = configDe(deptAtual);
         const cor = configInfo.cor;
         const icone = configInfo.icone || 'fa-users';
@@ -532,7 +614,7 @@
 
         let cardsHtml = escalas.map(e => {
             let dia = '--', mes = '---';
-            if (e.data) { const p = e.data.split('-'); dia = p[2]; mes = mesesNomes[parseInt(p[1]) - 1]; }
+            if (e.data) { const p = e.data.split('-'); dia = p[2]; mes = MESES_CURTOS[parseInt(p[1]) - 1]; }
             
             const isReuniao = (e.titulo || '').includes('[LIDERANÇA]');
             const tituloLimpo = window.tituloLimpo(e.titulo);
@@ -551,7 +633,7 @@
         container.innerHTML = `
         <div class="stack-group">
             <div class="stack-header">
-                <h3 style="color: ${cor};"><i class="fas ${icone}"></i> ${configInfo.nome}</h3>
+                <h3 style="color: ${cor};"><i class="fas ${icone}"></i> Você lidera: ${configInfo.nome}</h3>
                 <button class="btn-toggle-stack" style="display: ${btnVisibility};" onclick="togglePilha(this, 'stack-unico')">${txtBotao}</button>
             </div>
             <div class="stack-cards ${startClass}" id="stack-unico">
@@ -628,7 +710,7 @@
         const boxRepertorio = document.getElementById('boxRepertorio');
         const gridDetalhes = document.getElementById('gridDetalhesEscala');
         
-        if (ministerioDe(deptoDaEscala) !== 'LOUVOR') {
+        if (ministerioDe(deptoDaEscala) !== 'LOUVOR' || tipoEvento(escalaAtualAberta.titulo) !== 'CULTO') {
             if(boxRepertorio) boxRepertorio.style.display = 'none';
             if(gridDetalhes) gridDetalhes.style.gridTemplateColumns = '1fr'; 
         } else {
@@ -709,31 +791,20 @@
         }
         document.getElementById('modalEscalaEquipe').innerHTML = htmlEquipe;
 
-        let meuNomeNaLista = false;
-        if (isReuniao) {
-            meuNomeNaLista = ['PASTOR', 'DEV', 'ADMIN', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
-        } else {
-            const eqF = agruparEquipe(escalaAtualAberta.equipe);
-            meuNomeNaLista = eqF.find(n => n.nome.toUpperCase() === user.nome.toUpperCase()) !== undefined;
-        }
-        
-        if (meuNomeNaLista) {
-            document.getElementById('rsvpAreaContainer').style.display = 'block';
-            let status = confJSON[user.nome] || 'PENDENTE';
+        const papel = papelNoEvento(user, escalaAtualAberta);
+        document.getElementById('rsvpAreaContainer').style.display = papel === 'CONFIRMA' ? 'block' : 'none';
+        if (papel === 'CONFIRMA') {
+            const status = minhaResposta(escalaAtualAberta);
             let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
             let txtVis = status === 'RECUSADO' ? 'NÃO VOU' : status;
-
             document.getElementById('statusPresenca').innerHTML = `Seu status: <span style="color: ${cor};">${txtVis}</span>`;
-            document.getElementById('rsvpBotoes').style.display = status !== 'PENDENTE' ? 'none' : 'flex';
-        } else {
-            document.getElementById('rsvpAreaContainer').style.display = 'none';
         }
 
-        const ehChefe = ['DEV', 'ADMIN', 'PASTOR', 'CONVIDADO'].includes(cargoUser) || (cargoUser === 'LIDER' && ehLiderDe(user, deptoDaEscala));
-        
+        const ehChefe = papel !== 'CIENTE' && (cargoUser === 'CONVIDADO' || ehLiderDe(user, deptoDaEscala));
+
         if (ehChefe && nomesParaChamada.length > 0) {
             document.getElementById('areaChamadaLider').style.display = 'block';
-            carregarTabelaDeChamada(nomesParaChamada, scalaAtualAberta = escalaAtualAberta.data);
+            carregarTabelaDeChamada(nomesParaChamada, escalaAtualAberta.data);
         } else {
             document.getElementById('areaChamadaLider').style.display = 'none';
         }
@@ -748,23 +819,9 @@
     }
 
     async function responderEscala(resposta) {
-        if(!escalaAtualAberta) return;
-        let confJSON = {};
-        if (escalaAtualAberta.confirmacoes) { try { confJSON = JSON.parse(escalaAtualAberta.confirmacoes); } catch(e) {} }
-        confJSON[user.nome] = resposta;
-
-        const escalaAtualizada = { ...escalaAtualAberta, confirmacoes: JSON.stringify(confJSON) };
-
-        const putHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
-
-        const res = await fetch(`/api/escalas/${escalaAtualAberta.id}`, {
-            method: 'PUT', headers: putHeaders, body: JSON.stringify(escalaAtualizada)
-        });
-
-        if (res.ok) {
-            fecharEscalaModal();
-            carregarTudo();
-        } else { alert('Erro ao confirmar presença!'); }
+        if (!escalaAtualAberta) return;
+        const grupo = compromissos.find(g => g.some(e => e.id === escalaAtualAberta.id)) || [escalaAtualAberta];
+        if (await enviarResposta(grupo, resposta)) fecharEscalaModal();
     }
 
     async function carregarTabelaDeChamada(nomesNaEscala, dataDoEvento) {

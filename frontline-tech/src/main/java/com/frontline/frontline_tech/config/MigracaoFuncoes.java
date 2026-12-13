@@ -42,10 +42,11 @@ public class MigracaoFuncoes implements CommandLineRunner {
             boolean mudouFuncoes = migrar(m);
             boolean mudouSenha = m.migrarSenhaAntiga();
             boolean mudouUnidade = prefixarUnidade(m);
+            boolean mudouLideranca = LiderancaFrontline.sincronizar(m, null);
             if (mudouFuncoes) migrados++;
             if (mudouSenha) senhas++;
             if (mudouUnidade) unidades++;
-            if (mudouFuncoes || mudouSenha || mudouUnidade) repository.save(m);
+            if (mudouFuncoes || mudouSenha || mudouUnidade || mudouLideranca) repository.save(m);
         }
         for (Escala e : escalas.findAll()) {
             if (prefixarUnidade(e)) {

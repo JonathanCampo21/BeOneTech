@@ -1,14 +1,17 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
+import com.frontline.frontline_tech.config.LiderancaFrontline;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -69,6 +72,7 @@ public class MembroController {
                 .findFirst();
 
         Membro membro;
+        String liderAntes = membroExistenteOpt.map(Membro::getLiderDe).orElse(null);
         if (membroExistenteOpt.isPresent()) {
             membro = membroExistenteOpt.get();
             if (novoMembro.getLiderDe() != null) {
@@ -100,6 +104,7 @@ public class MembroController {
             }
         }
 
+        LiderancaFrontline.sincronizar(membro, liderAntes);
         Membro salvo = membroRepository.save(membro);
         if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
         return ResponseEntity.ok(salvo);
@@ -117,6 +122,7 @@ public class MembroController {
         String dept = CatalogoUnidades.normalizar(departamento);
         return membroRepository.findById(id)
                 .map(membro -> {
+                    String liderAntes = membro.getLiderDe();
                     if (membroAtualizado.getNome() != null && !membroAtualizado.getNome().trim().isEmpty()) {
                         membro.setNome(membroAtualizado.getNome().trim());
                     }
@@ -142,11 +148,73 @@ public class MembroController {
                         membro.definirFuncoes(dept, membroAtualizado.getFuncaoInformada());
                     }
 
+                    LiderancaFrontline.sincronizar(membro, liderAntes);
                     Membro salvo = membroRepository.save(membro);
                     if (!dept.isEmpty()) salvo.escoparFuncaoAo(dept);
                     return ResponseEntity.ok(salvo);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    // 5. LIDERANÇA DO FRONTLINE: quem a recebe entra sozinho na lista do ministério em cada unidade.
+    // funcoes = o que a pessoa faz em cada unidade (chave "BASE:LOUVOR"); chave não enviada fica como está.
+    public record DadosLideranca(Long id, String nome, String whatsapp, Map<String, String> funcoes) {}
+
+    @PostMapping("/lideranca-frontline")
+    public ResponseEntity<?> salvarLiderancaFrontline(@RequestParam String area, @RequestBody DadosLideranca dados, Authentication quem) {
+        String chave = CatalogoUnidades.normalizar(area);
+        if (!LiderancaFrontline.existe(chave)) return ResponseEntity.badRequest().body("Área do Frontline desconhecida.");
+        if (!podeGerir(chave, quem)) return ResponseEntity.status(403).body("Só a chefia ou quem lidera esta área no Frontline pode mudar a liderança.");
+
+        Membro membro;
+        if (dados.id() != null) {
+            membro = membroRepository.findById(dados.id()).orElse(null);
+            if (membro == null) return ResponseEntity.notFound().build();
+        } else {
+            if (dados.nome() == null || dados.nome().isBlank()) return ResponseEntity.badRequest().body("Escreva o nome.");
+            String nome = dados.nome().trim();
+            // Mesmo nome já cadastrado: usa a ficha que existe, como no cadastro de membros
+            membro = membroRepository.findAll().stream()
+                    .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nome)).findFirst().orElse(null);
+            if (membro == null) {
+                membro = new Membro();
+                membro.setNome(nome);
+                membro.setSenha(Membro.SENHA_PADRAO);
+                membro.setWhatsapp(dados.whatsapp());
+            }
+        }
+
+        String antes = membro.getLiderDe();
+        List<String> lidera = new ArrayList<>(Membro.separar(antes));
+        if (!lidera.contains(chave)) lidera.add(chave);
+        membro.setLiderDe(String.join(", ", lidera));
+        String cargo = membro.getCargo();
+        if (cargo == null || cargo.isBlank() || cargo.equals("MEMBRO") || cargo.equals("CONVIDADO")) membro.setCargo("LIDER");
+        LiderancaFrontline.sincronizar(membro, antes);
+        if (dados.funcoes() != null) {
+            for (String dept : LiderancaFrontline.ministeriosDe(chave))
+                if (dados.funcoes().get(dept) != null) membro.definirFuncoes(dept, dados.funcoes().get(dept));
+        }
+        return ResponseEntity.ok(membroRepository.save(membro));
+    }
+
+    @DeleteMapping("/{id}/lideranca-frontline")
+    public ResponseEntity<?> removerLiderancaFrontline(@PathVariable Long id, @RequestParam String area, Authentication quem) {
+        String chave = CatalogoUnidades.normalizar(area);
+        if (!podeGerir(chave, quem)) return ResponseEntity.status(403).body("Só a chefia ou quem lidera esta área no Frontline pode mudar a liderança.");
+        Membro membro = membroRepository.findById(id).orElse(null);
+        if (membro == null) return ResponseEntity.notFound().build();
+        String antes = membro.getLiderDe();
+        membro.setLiderDe(Membro.separar(antes).stream().filter(d -> !d.equals(chave)).collect(Collectors.joining(", ")));
+        if (membro.getLiderDe().isEmpty() && "LIDER".equals(membro.getCargo())) membro.setCargo("MEMBRO");
+        LiderancaFrontline.sincronizar(membro, antes);
+        return ResponseEntity.ok(membroRepository.save(membro));
+    }
+
+    private boolean podeGerir(String area, Authentication quem) {
+        return Membro.logado(quem, membroRepository::findById)
+                .filter(m -> List.of("ADMIN", "DEV", "PASTOR").contains(String.valueOf(m.getCargo()).toUpperCase())
+                        || Membro.separar(m.getLiderDe()).contains(area)).isPresent();
     }
 
     /** Liderança com chaves de unidade (página antiga pode mandar "LOUVOR"). A do Frontline não depende de ser membro. */

@@ -28,15 +28,44 @@
         .day-cell.empty { background: transparent; border: none; cursor: default; }
         .day-cell.minha-falta { background: color-mix(in srgb, var(--aviso) 20%, transparent) !important; color: var(--aviso) !important; border-color: var(--aviso); }
         
-        .switch-container { display: flex; align-items: center; gap: 10px; background: var(--superficie-2); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--borda); cursor: pointer; transition: 0.3s; }
-        .switch-container.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
-        .switch-container i { color: var(--text-dim); }
-        .switch-container.active i { color: var(--primary); }
-        
+        /* O que o clique no calendário faz */
+        .modos { display: inline-flex; padding: 4px; gap: 4px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 10px; }
+        .modos button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; background: none; border: 0; border-radius: 7px; color: var(--texto-suave); font: 700 14px var(--fonte-texto); cursor: pointer; transition: background-color .2s, color .2s; }
+        .modos button:hover { color: var(--texto); }
+        .modos button[aria-pressed="true"] { background: var(--primary); color: var(--no-primary); }
+        @media (max-width: 560px) { .modos { display: flex; width: 100%; } .modos button { flex: 1; flex-direction: column; gap: 4px; min-height: 58px; padding: 6px 4px; font-size: 13px; line-height: 1.15; } }
+
+        /* Escalar por função: escolhe a função e vê quem pode nesse dia */
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; border: 1px solid var(--borda); border-radius: 8px; color: var(--texto); font: 600 14px var(--fonte-texto); cursor: pointer; transition: background-color .2s, border-color .2s; }
+        .chip:hover { border-color: var(--primary); }
+        .chip b { min-width: 22px; padding: 2px 6px; border-radius: 999px; background: var(--superficie-2); color: var(--texto-suave); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+        .chip.tem b { background: var(--sucesso); color: #08130c; }
+        .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--no-primary); }
+        .quem-pode { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--texto); }
+        .pessoa-op { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: 100%; min-height: 52px; padding: 8px 12px; background: none; border: 0; border-bottom: 1px solid var(--borda); color: var(--texto); font: 600 15px/1.3 var(--fonte-texto); text-align: left; cursor: pointer; }
+        .pessoa-op:last-child { border-bottom: 0; }
+        .pessoa-op:hover:not(:disabled) { background: var(--superficie-2); }
+        .pessoa-op .nome { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+        .pessoa-op small { grid-column: 1; font-size: 13px; font-weight: 500; color: var(--texto-suave); }
+        .pessoa-op small.alerta { color: var(--aviso); }
+        .pessoa-op .marca-op { grid-column: 2; grid-row: 1 / span 2; width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--borda); border-radius: 6px; color: transparent; font-size: 13px; }
+        .pessoa-op[aria-pressed="true"] .marca-op { background: var(--primary); border-color: var(--primary); color: var(--no-primary); }
+        .pessoa-op:disabled { cursor: not-allowed; opacity: 1; color: var(--texto-suave); }
+        .pessoa-op:disabled .marca-op { visibility: hidden; }
+        .equipe-montada { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+        .equipe-montada li { display: inline-flex; align-items: center; padding-left: 12px; border: 1px solid var(--borda); border-radius: 8px; background: var(--superficie-2); font-size: 14px; }
+        .equipe-montada li span { color: var(--texto-suave); margin-left: 6px; }
+        .equipe-montada button { width: 44px; height: 44px; background: none; border: 0; color: var(--texto-suave); cursor: pointer; }
+        .equipe-montada button:hover { color: var(--perigo); }
+        .campo-data { padding: 12px; background: var(--superficie-2); border: 1px solid var(--borda); color: var(--texto); color-scheme: dark; border-radius: 6px; font-family: var(--fonte-texto); min-height: 48px; width: 100%; }
+        .dupla { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        @media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } }
+
         .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; transition: 0.3s ease; }
         @media (max-width: 800px) { .builder-grid { grid-template-columns: 1fr; } }
         
-        .selector-box { background: var(--fundo); border: 1px solid var(--borda); border-radius: 8px; height: 250px; overflow-y: auto; padding: 10px; }
+        .selector-box { background: var(--fundo); border: 1px solid var(--borda); border-radius: 8px; height: 300px; overflow-y: auto; padding: 6px; }
         .item-wrapper { border-bottom: 1px solid var(--borda); transition: 0.3s; }
         .item-row { padding: 12px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
         .item-row:hover { background: var(--superficie-2); }
@@ -65,6 +94,7 @@
         .genie-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 1001; }
         .genie-overlay.active { opacity: 1; pointer-events: all; }
         .genie-modal { position: fixed; background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; padding: 0; width: 90%; max-width: 600px; height: auto; max-height: 90vh; overflow-y: auto; transform: scale(0); opacity: 0; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; z-index: 1002; }
+        .genie-modal { scrollbar-width: none; } .genie-modal::-webkit-scrollbar { display: none; }
         .genie-modal.active { transform: scale(1); opacity: 1; }
         .genie-header { background: var(--superficie-2); padding: 30px; border-bottom: 2px solid var(--primary); border-radius: 20px 20px 0 0; text-align: center; }
         .genie-title { font-size: 28px; font-weight: 900; margin-bottom: 5px; color: var(--texto); }
@@ -156,9 +186,10 @@
         </div>
 
         <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-            <div id="toggleModoLider" class="switch-container boss-only" onclick="alternarModoClique()">
-                <i class="fas fa-calendar-plus" id="iconModo"></i>
-                <span id="labelModo" style="font-size: 12px; font-weight: bold; text-transform: uppercase;">Modo: Montar Escala</span>
+            <div class="modos boss-only" id="modos" role="group" aria-label="O que fazer ao tocar num dia">
+                <button type="button" data-modo="ESCALA" aria-pressed="true" onclick="trocarModo('ESCALA')"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Montar escala</button>
+                <button type="button" data-modo="REUNIAO" aria-pressed="false" onclick="trocarModo('REUNIAO')"><i class="fas fa-users" aria-hidden="true"></i> Marcar reunião</button>
+                <button type="button" data-modo="FALTA" aria-pressed="false" onclick="trocarModo('FALTA')"><i class="fas fa-user-times" aria-hidden="true"></i> Marcar falta</button>
             </div>
 
             <button onclick="baixarPdfMensal()" class="btn btn-outline boss-only">
@@ -174,6 +205,7 @@
             <button onclick="mudarMes(1)"><i class="fas fa-chevron-right"></i></button>
         </div>
 
+        <p id="ajudaModo" aria-live="polite" style="margin: 0 0 14px; text-align: center; color: var(--texto-suave); font-size: 14px;"></p>
         <div class="weekdays-grid">
             <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
         </div>
@@ -190,7 +222,7 @@
             <button onclick="fecharPrancheta()" style="background: none; border: none; color: var(--perigo); font-size: 20px; cursor: pointer;" title="Fechar Prancheta"><i class="fas fa-times"></i></button>
         </div>
 
-        <div style="display:grid; grid-template-columns: 2fr 1fr; gap:15px;">
+        <div class="dupla" style="margin-bottom: 20px;">
             <input type="text" id="tituloEscala" placeholder="Nome do Evento (Ex: Culto de Celebração)" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius: 6px; font-family: var(--fonte-texto);">
             <input type="date" id="dataEscala" onchange="dataAlteradaManualmente()" style="padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); color-scheme:dark; border-radius: 6px; font-family: var(--fonte-texto);">
         </div>
@@ -198,8 +230,11 @@
         <div class="builder-grid" id="gridConstrutor">
             <div>
                 <p style="font-size:13px; color:var(--text-dim); font-weight: bold; margin-bottom: 8px;"><i class="fas fa-users"></i> Escalar Equipe:</p>
-                <input type="text" id="buscaMembroEscala" class="search-micro" placeholder="Buscar membro..." onkeyup="dataAlteradaManualmente()">
+                <div id="funcoesEscala" class="chips" role="group" aria-label="Função"></div>
+                <p class="quem-pode" id="quemPode" aria-live="polite"></p>
+                <input type="text" id="buscaMembroEscala" class="search-micro" placeholder="Buscar pelo nome..." oninput="renderizarMembros()">
                 <div id="listaMembros" class="selector-box"></div>
+                <ul id="equipeMontada" class="equipe-montada" aria-label="Escalados"></ul>
             </div>
             
             <div id="boxBuilderRepertorio">
@@ -216,7 +251,25 @@
         </div>
     </div>
 
-    <h3 style="margin-bottom:15px; border-bottom: 1px solid var(--borda); padding-bottom: 10px;">Escalas Oficiais do Mês</h3>
+    <div class="card boss-only" id="cardReuniao" style="display: none; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda));">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <h3 id="tituloReuniao">Marcar reunião</h3>
+            <button type="button" class="btn-icon" style="border: 0; min-width: 44px; min-height: 44px; color: var(--perigo); font-size: 20px;" onclick="fecharReuniao()" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
+        <p style="margin: 0 0 16px; color: var(--texto-suave); font-size: 14px; max-width: 65ch;">Aparece no Início de quem você chamar, pedindo confirmação. A liderança do Frontline deste ministério também vê, só para ficar ciente.</p>
+        <div class="dupla">
+            <input type="text" id="nomeReuniao" class="campo-data" placeholder="Assunto e hora (ex.: Alinhamento, 19h30)" maxlength="120">
+            <input type="date" id="dataReuniao" class="campo-data" aria-label="Data da reunião" onchange="renderizarConvidados()">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px;">
+            <p class="quem-pode" id="quantosConvidados" style="margin: 0;" aria-live="polite"></p>
+            <button type="button" class="btn btn-outline" id="btnTodos" style="min-height: 44px;" onclick="marcarTodosConvidados()"></button>
+        </div>
+        <div id="listaConvidados" class="chips"></div>
+        <button type="button" id="btnSalvarReuniao" class="btn btn-primary" style="min-height: 48px; margin-top: 6px;" onclick="salvarReuniao()"><i class="fas fa-check" aria-hidden="true"></i> <span>Marcar reunião</span></button>
+    </div>
+
+    <h3 style="margin-bottom:15px; border-bottom: 1px solid var(--borda); padding-bottom: 10px;">Escalas e reuniões do mês</h3>
     <div id="containerEscalas"></div>
 </main>
 
@@ -282,8 +335,11 @@
     const postHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 
     let dataFoco = new Date();
-    let modoMarcarAusencia = false;
-    let faltasDB = [], escalasDB = [], membrosDB = [], louvoresDB = [];
+    let modo = 'ESCALA'; // o que o clique num dia faz: ESCALA, REUNIAO ou FALTA
+    const souLiderAqui = ehLiderDe(user, deptAtual);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let funcaoAtiva = null, convidados = new Set(), deFora = [], idReuniaoEditada = null;
+    let faltasDB = [], todasEscalas = [], escalasDB = [], membrosDB = [], louvoresDB = [];
     let equipeSel = [], louvorSel = [], idEscalaSendoEditada = null;
 
     const DEFAULT_IMG = "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80";
@@ -320,17 +376,17 @@
         return Object.entries(mapa).map(([n, f]) => f.length > 0 ? `${n} (${f.join(', ')})` : n);
     }
 
-    function alternarModoClique() {
-        modoMarcarAusencia = !modoMarcarAusencia;
-        const container = document.getElementById('toggleModoLider');
-        const icon = document.getElementById('iconModo');
-        const label = document.getElementById('labelModo');
-        if (modoMarcarAusencia) {
-            container.classList.add('active'); icon.className = 'fas fa-user-times'; label.innerText = 'Modo: Marcar Minha Falta';
-        } else {
-            container.classList.remove('active'); icon.className = 'fas fa-calendar-plus'; label.innerText = 'Modo: Montar Escala';
-            fecharPrancheta();
-        }
+    const AJUDA_MODO = {
+        ESCALA: 'Toque num dia para montar a escala.',
+        REUNIAO: 'Toque num dia para marcar uma reunião com a sua equipe.',
+        FALTA: 'Toque nos dias em que você não pode vir. Toque de novo para desfazer.',
+    };
+    function trocarModo(novo) {
+        modo = novo;
+        document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === modo));
+        document.getElementById('ajudaModo').textContent = AJUDA_MODO[modo];
+        if (modo !== 'ESCALA') fecharPrancheta();
+        if (modo !== 'REUNIAO') fecharReuniao();
     }
 
     function ajustarAcessos() {
@@ -386,13 +442,14 @@
             const queryDept = `?departamento=${encodeURIComponent(deptAtual)}`;
             const [resF, resE, resM, resL] = await Promise.all([
                 fetch('/api/indisponibilidade', { headers: getHeaders }), 
-                fetch(`/api/escalas${queryDept}`, { headers: getHeaders }), 
+                fetch('/api/escalas', { headers: getHeaders }), // todas: quem já serve em outra área no mesmo dia
                 fetch(`/api/membros${queryDept}`, { headers: getHeaders }), 
                 fetch('/api/louvores', { headers: getHeaders })
             ]);
             
             if(resF.ok) faltasDB = await resF.json() || [];
-            if(resE.ok) escalasDB = await resE.json() || [];
+            if(resE.ok) todasEscalas = await resE.json() || [];
+            escalasDB = todasEscalas.filter(e => chaveNormalizada(e.departamento || 'LOUVOR') === deptAtual);
             if(resM.ok) membrosDB = await resM.json() || [];
             if(resL.ok) {
                 louvoresDB = await resL.json() || [];
@@ -418,23 +475,25 @@
         for(let d=1; d<=ultimoDia; d++) {
             const dataStr = `${ano}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
             const falta = faltasDB.find(f => f.data === dataStr && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
-            const isAdmin = ['ADMIN','DEV','LIDER','PASTOR'].includes(cargoUser);
 
             grid.innerHTML += `
-                <div class="day-cell ${falta ? 'minha-falta' : ''}" onclick="clicarNoDia('${dataStr}')" title="${isAdmin ? 'Clique para escalar / avisar falta' : 'Clique para marcar/desmarcar ausência'}">
+                <div class="day-cell ${falta ? 'minha-falta' : ''}" onclick="clicarNoDia('${dataStr}')">
                     ${d}
                 </div>`;
         }
     }
 
     async function clicarNoDia(dataStr) {
-        const isChefia = ['ADMIN', 'DEV', 'LIDER', 'PASTOR'].includes(cargoUser);
-        if (cargoUser === 'MEMBRO' || modoMarcarAusencia) {
+        if (cargoUser === 'CONVIDADO') return;
+        // Líder de outro ministério, aqui, é membro: o clique marca a falta dele
+        if (modo === 'FALTA') {
             const falta = faltasDB.find(f => f.data === dataStr && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
             if(falta) await fetch(`/api/indisponibilidade/${falta.id}`, { method:'DELETE', headers: getHeaders });
             else await fetch('/api/indisponibilidade', { method:'POST', headers: postHeaders, body:JSON.stringify({nomeMembro: user.nome, data: dataStr})});
             await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
-        } else if (isChefia) {
+        } else if (modo === 'REUNIAO') {
+            abrirReuniao(dataStr);
+        } else {
             abrirPrancheta(dataStr);
         }
     }
@@ -443,46 +502,160 @@
         const form = document.getElementById('cardNovaEscala');
         form.style.display = 'block';
         document.getElementById('dataEscala').value = dataSelecionada;
-        renderizarMembros(dataSelecionada);
+        renderizarMembros();
+        renderizarLouvores();
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function fecharPrancheta() { document.getElementById('cardNovaEscala').style.display = 'none'; idEscalaSendoEditada = null; equipeSel = []; louvorSel = []; document.getElementById('tituloEscala').value = ''; }
-    function dataAlteradaManualmente() { renderizarMembros(document.getElementById('dataEscala').value); }
+    function fecharPrancheta() {
+        document.getElementById('cardNovaEscala').style.display = 'none';
+        document.getElementById('tituloForm').innerHTML = '<i class="fas fa-plus-circle" style="color: var(--primary);"></i> Prancheta de Escala';
+        idEscalaSendoEditada = null; equipeSel = []; louvorSel = []; funcaoAtiva = null;
+        document.getElementById('tituloEscala').value = '';
+        document.getElementById('buscaMembroEscala').value = '';
+    }
+    function dataAlteradaManualmente() { renderizarMembros(); }
 
-    function renderizarMembros(dataFiltro) {
-        const termoBusca = document.getElementById('buscaMembroEscala').value.toLowerCase();
-        
-        let membrosFiltrados = membrosDB.filter(m => {
-            const passouNaBusca = m.nome.toLowerCase().includes(termoBusca);
-            const isPastor = m.cargo && String(m.cargo).toUpperCase().trim() === 'PASTOR';
-            const temFuncao = m.funcao && m.funcao.trim() !== '';
-            if (isPastor && !temFuncao) { return false; }
-            return passouNaBusca;
-        });
-        
-        membrosFiltrados.sort((a, b) => a.nome.localeCompare(b.nome));
+    const separar = f => String(f || '').split(',').map(x => x.trim()).filter(Boolean);
+    const faltaNoDia = (nome, data) => faltasDB.some(f => f.data === data && nomeIgual(f.nomeMembro, nome));
 
-        document.getElementById('listaMembros').innerHTML = membrosFiltrados.map(d => {
-            // O servidor já devolve em d.funcao só as funções deste ministério
-            let funcoes = (d.funcao || '').split(',').map(f => f.trim()).filter(Boolean);
-            if (funcoes.length === 0) funcoes = ['Equipe'];
+    // Quem pode ser escalado: pastor, convidado e liderança do Frontline só se tiverem função aqui
+    const escalaveis = () => membrosDB.filter(m => separar(m.funcao).length
+        || !(['PASTOR', 'CONVIDADO'].includes(String(m.cargo).toUpperCase()) || ehLiderFrontline(m, deptAtual)));
+    const funcoesDe = m => separar(m.funcao).length ? separar(m.funcao) : ['Equipe'];
 
-            const ausente = faltasDB.some(f => f.data === dataFiltro && (f.nomeMembro||'').trim().toLowerCase() === (d.nome||'').trim().toLowerCase());
-            const estiloBlock = ausente ? 'opacity: 0.4; pointer-events: none;' : '';
-            const tagAusente = ausente ? '<span style="color:var(--perigo); font-size: 11px; font-weight:bold; display:block; margin-top:2px;">INDISPONÍVEL</span>' : '';
+    /** Escalas de outras áreas em que a pessoa já está nesse dia. */
+    const outrasNoDia = (nome, data) => todasEscalas.filter(e => e.data === data && tipoEvento(e.titulo) === 'CULTO'
+        && chaveNormalizada(e.departamento || 'LOUVOR') !== deptAtual && equipeDe(e).some(p => nomeIgual(p.nome, nome)))
+        .map(e => configDe(e.departamento || 'LOUVOR')).map(c => `${c.nome} · ${c.unidadeNome}`);
 
-            return `
-            <div class="item-wrapper" style="${estiloBlock}">
-                <div class="item-row" onclick="toggleAccordion('sub-${d.id}', this)">
-                    <div><strong>${d.nome}</strong>${tagAusente}</div>
-                    <i class="fas fa-chevron-down" style="font-size: 11px; color:var(--primary)"></i>
-                </div>
-                <div id="sub-${d.id}" class="sub-options">
-                    ${funcoes.map(f => `<div class="role-btn" onclick="selecionarFuncao(this, '${d.nome}', '${f}')">${f}</div>`).join('')}
-                </div>
-            </div>`;
+    function renderizarMembros() {
+        const data = document.getElementById('dataEscala').value;
+        const pessoas = escalaveis();
+        const montada = equipeDe({ equipe: equipeSel.join('\n') });
+
+        // Funções do ministério, mais as que só existem nas fichas ou nesta escala
+        const funcoes = [...new Set([...configDe(deptAtual).funcoes, ...pessoas.flatMap(funcoesDe), ...montada.map(p => p.funcao).filter(Boolean)])];
+        if (!funcoes.includes(funcaoAtiva)) funcaoAtiva = funcoes[0] || 'Equipe';
+        document.getElementById('funcoesEscala').innerHTML = funcoes.map(f => {
+            const n = montada.filter(p => p.funcao === f).length;
+            return `<button type="button" class="chip ${n ? 'tem' : ''}" data-funcao="${esc(f)}" aria-pressed="${f === funcaoAtiva}">${esc(f)} <b aria-label="${n} ${n === 1 ? 'escalado' : 'escalados'}">${n}</b></button>`;
         }).join('');
+
+        const daFuncao = pessoas.filter(m => funcoesDe(m).includes(funcaoAtiva)).sort((a, b) => a.nome.localeCompare(b.nome));
+        const livres = daFuncao.filter(m => !faltaNoDia(m.nome, data));
+        const fora = daFuncao.filter(m => faltaNoDia(m.nome, data));
+        const dia = data ? new Date(data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+        document.getElementById('quemPode').textContent = `${funcaoAtiva}: ${livres.length === 1 ? '1 pessoa disponível' : livres.length ? livres.length + ' pessoas disponíveis' : 'ninguém disponível'}${dia ? ' · ' + dia : ''}`;
+
+        const busca = document.getElementById('buscaMembroEscala').value.trim().toLowerCase();
+        const linha = (m, livre) => {
+            const iden = `${m.nome} (${funcaoAtiva})`, sel = equipeSel.includes(iden);
+            const aqui = montada.filter(p => p.nome === m.nome && p.funcao !== funcaoAtiva).map(p => p.funcao), outras = outrasNoDia(m.nome, data);
+            const nota = !livre ? '<small class="alerta">Avisou que não pode nesse dia</small>'
+                : outras.length ? `<small class="alerta">Já escalado nesse dia em ${esc(outras.join(', '))}</small>`
+                : aqui.length ? `<small>Nesta escala também: ${esc(aqui.join(', '))}</small>` : '';
+            return `<button type="button" class="pessoa-op" data-iden="${esc(iden)}" aria-pressed="${sel}" ${!livre && !sel ? 'disabled' : ''}>
+                <span class="nome">${esc(m.nome)}${fazTudo(m.funcao, deptAtual) ? ' <span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : ''}</span>
+                ${nota}<span class="marca-op" aria-hidden="true"><i class="fas fa-check"></i></span></button>`;
+        };
+        const passa = m => m.nome.toLowerCase().includes(busca);
+        document.getElementById('listaMembros').innerHTML = livres.filter(passa).map(m => linha(m, true)).join('') + fora.filter(passa).map(m => linha(m, false)).join('')
+            || `<p style="padding: 14px; color: var(--texto-suave); font-size: 14px;">${daFuncao.length ? 'Ninguém com esse nome.' : `Ninguém do ministério tem a função ${esc(funcaoAtiva)}. Marque na tela Membros.`}</p>`;
+
+        document.getElementById('equipeMontada').innerHTML = equipeSel.map(i => {
+            const [p] = equipeDe({ equipe: i });
+            return `<li>${esc(p.nome)}<span>${esc(p.funcao)}</span><button type="button" data-tirar="${esc(i)}" aria-label="Tirar ${esc(p.nome)} de ${esc(p.funcao || 'equipe')}"><i class="fas fa-times" aria-hidden="true"></i></button></li>`;
+        }).join('');
+    }
+
+    document.getElementById('funcoesEscala').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        funcaoAtiva = b.dataset.funcao;
+        document.getElementById('buscaMembroEscala').value = '';
+        document.getElementById('listaMembros').scrollTop = 0;
+        renderizarMembros();
+        [...document.querySelectorAll('#funcoesEscala button')].find(x => x.dataset.funcao === funcaoAtiva).focus();
+    });
+    document.getElementById('listaMembros').addEventListener('click', e => {
+        const b = e.target.closest('.pessoa-op'); if (!b || b.disabled) return;
+        const iden = b.dataset.iden;
+        equipeSel = equipeSel.includes(iden) ? equipeSel.filter(i => i !== iden) : [...equipeSel, iden];
+        renderizarMembros();
+        [...document.querySelectorAll('#listaMembros .pessoa-op')].find(x => x.dataset.iden === iden)?.focus();
+    });
+    document.getElementById('equipeMontada').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        equipeSel = equipeSel.filter(i => i !== b.dataset.tirar);
+        renderizarMembros();
+    });
+
+    // ---------- Reunião do líder com os liderados ----------
+    const liderados = () => membrosDB.filter(m => m.id !== user.id && !ehLiderFrontline(m, deptAtual) && String(m.cargo).toUpperCase() !== 'CONVIDADO')
+        .sort((a, b) => a.nome.localeCompare(b.nome));
+
+    function abrirReuniao(data, reuniao) {
+        idReuniaoEditada = reuniao ? reuniao.id : null;
+        convidados = new Set(reuniao ? equipeDe(reuniao).map(p => p.nome) : liderados().map(m => m.nome));
+        deFora = [...convidados];
+        document.getElementById('nomeReuniao').value = reuniao ? tituloLimpo(reuniao.titulo) : '';
+        document.getElementById('dataReuniao').value = data;
+        document.getElementById('tituloReuniao').textContent = reuniao ? 'Editar reunião' : 'Marcar reunião';
+        document.querySelector('#btnSalvarReuniao span').textContent = reuniao ? 'Salvar reunião' : 'Marcar reunião';
+        const card = document.getElementById('cardReuniao');
+        card.style.display = 'block';
+        renderizarConvidados();
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('nomeReuniao').focus({ preventScroll: true });
+    }
+    function fecharReuniao() { document.getElementById('cardReuniao').style.display = 'none'; idReuniaoEditada = null; }
+
+    function renderizarConvidados() {
+        const data = document.getElementById('dataReuniao').value;
+        const nomes = [...new Set([...liderados().map(m => m.nome), ...deFora])]; // deFora: chamados que já não estão no ministério
+        document.getElementById('quantosConvidados').textContent = nomes.length ? `${convidados.size} de ${nomes.length} ${nomes.length === 1 ? 'pessoa chamada' : 'pessoas chamadas'}` : 'Ainda não há outras pessoas neste ministério.';
+        const todos = document.getElementById('btnTodos');
+        todos.textContent = convidados.size === nomes.length ? 'Desmarcar todos' : 'Chamar todos';
+        todos.style.display = nomes.length ? '' : 'none';
+        document.getElementById('listaConvidados').innerHTML = nomes.map(n =>
+            `<button type="button" class="chip" data-nome="${esc(n)}" aria-pressed="${convidados.has(n)}">${esc(n)}${faltaNoDia(n, data) ? ' <small>não pode nesse dia</small>' : ''}</button>`).join('');
+    }
+    document.getElementById('listaConvidados').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const n = b.dataset.nome;
+        if (!convidados.delete(n)) convidados.add(n);
+        renderizarConvidados();
+        [...document.querySelectorAll('#listaConvidados button')].find(x => x.dataset.nome === n)?.focus();
+    });
+    function marcarTodosConvidados() {
+        const nomes = [...document.querySelectorAll('#listaConvidados button')].map(b => b.dataset.nome);
+        convidados = new Set(convidados.size === nomes.length ? [] : nomes);
+        renderizarConvidados();
+    }
+
+    async function salvarReuniao() {
+        const titulo = document.getElementById('nomeReuniao').value.trim(), data = document.getElementById('dataReuniao').value;
+        if (!titulo || !data) return alert('Escreva o assunto e escolha a data.');
+        if (!convidados.size) return alert('Chame pelo menos uma pessoa.');
+        const antiga = idReuniaoEditada && escalasDB.find(e => e.id === idReuniaoEditada);
+        // Marcada pela chefia geral é reunião de equipe comum; pelo líder, fica entre ele, a equipe e o Frontline
+        const reservada = ehLiderFrontline(user, deptAtual) || lideranca(user).includes(deptAtual);
+        const prefixo = antiga ? prefixoDe(antiga.titulo) : reservada ? '[LIDERADOS] ' : '[EQUIPE] ';
+        const btn = document.getElementById('btnSalvarReuniao');
+        btn.disabled = true;
+        try {
+            const res = await fetch(antiga ? `/api/escalas/${antiga.id}` : '/api/escalas', {
+                method: antiga ? 'PUT' : 'POST', headers: postHeaders,
+                body: JSON.stringify({ titulo: prefixo + titulo, data, equipe: [...convidados].join('\n'), repertorio: '', departamento: deptAtual }),
+            });
+            if (!res.ok) throw new Error(res.status);
+            const n = convidados.size;
+            fecharReuniao();
+            dataFoco = new Date(Number(data.slice(0, 4)), Number(data.slice(5, 7)) - 1, 1);
+            await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
+            if (!antiga) alert(`Reunião marcada. Já aparece no Início de ${n === 1 ? '1 pessoa' : n + ' pessoas'}, pedindo confirmação.`);
+        } catch (e) { console.error(e); alert('Não foi possível salvar a reunião. Tente de novo.'); }
+        finally { btn.disabled = false; }
     }
 
     function toggleAccordion(id, el) {
@@ -509,18 +682,12 @@
                     <span><strong>${l.titulo}</strong> <small style="color:var(--text-dim)">(${tomOriginal})</small></span>
                     <i class="fas fa-chevron-down" style="font-size: 11px; color:var(--primary)"></i>
                 </div>
-                <div id="louv-${l.id}" class="sub-options">
-                    <p style="font-size: 11px; color:var(--text-dim); margin-bottom:5px;">Tom:</p>
-                    ${notas.map(nota => `<div class="role-btn" onclick="selTom(this, '${l.titulo}', '${nota}')">${nota === tomOriginal ? '★ ' + nota : nota}</div>`).join('')}
+                <div id="louv-${l.id}" class="sub-options" ${louvorSel.some(x => x.startsWith(l.titulo + ' (')) ? 'style="display: block;"' : ''}>
+                    <p style="font-size: 12px; color:var(--text-dim); margin-bottom:5px;">Tom:</p>
+                    ${notas.map(nota => `<div class="role-btn ${louvorSel.includes(`${l.titulo} (${nota})`) ? 'active' : ''}" onclick="selTom(this, '${l.titulo}', '${nota}')">${nota === tomOriginal ? '★ ' + nota : nota}</div>`).join('')}
                 </div>
             </div>`;
         }).join('');
-    }
-
-    function selecionarFuncao(btn, nome, funcao) {
-        const iden = `${nome} (${funcao})`;
-        if (equipeSel.includes(iden)) { equipeSel = equipeSel.filter(i => i !== iden); btn.classList.remove('active'); }
-        else { equipeSel.push(iden); btn.classList.add('active'); }
     }
 
     function selTom(btn, titulo, tom) {
@@ -533,37 +700,24 @@
     function prepararEdicao(id) {
         const escala = escalasDB.find(e => e.id == id);
         if (!escala) return;
+        if (tipoEvento(escala.titulo) === 'EQUIPE') { fecharPrancheta(); return abrirReuniao(escala.data, escala); }
+        fecharReuniao();
         idEscalaSendoEditada = id; document.getElementById('tituloEscala').value = escala.titulo || '';
-        abrirPrancheta(escala.data);
         equipeSel = escala.equipe ? escala.equipe.split('\n').filter(Boolean) : [];
         louvorSel = escala.repertorio ? escala.repertorio.split('\n').filter(Boolean) : [];
-
-        setTimeout(() => {
-            document.querySelectorAll('.role-btn').forEach(btn => {
-                const txt = btn.innerText.replace('★', '').trim();
-                const paiNome = btn.closest('.item-wrapper').querySelector('strong').innerText.trim();
-                if (equipeSel.includes(`${paiNome} (${txt})`) || louvorSel.includes(`${paiNome} (${txt})`)) {
-                    btn.classList.add('active'); btn.closest('.sub-options').style.display = 'block';
-                    btn.closest('.item-wrapper').querySelector('.fa-chevron-down').className = 'fas fa-chevron-up';
-                } else { btn.classList.remove('active'); }
-            });
-        }, 50);
+        funcaoAtiva = null;
         document.getElementById('tituloForm').innerHTML = '<i class="fas fa-edit" style="color: var(--acao);"></i> Editando Escala';
+        abrirPrancheta(escala.data);
     }
 
     async function salvarEscala() {
         const t = document.getElementById('tituloEscala').value; const d = document.getElementById('dataEscala').value;
         if(!t || !d) return alert("Preencha o Título e a Data!");
 
-        let confirmacoesAtuais = "{}";
-        if(idEscalaSendoEditada) {
-            const escalaAntiga = escalasDB.find(e => e.id == idEscalaSendoEditada);
-            if(escalaAntiga && escalaAntiga.confirmacoes) confirmacoesAtuais = escalaAntiga.confirmacoes;
-        }
-
+        // Sem as confirmações: o servidor guarda as respostas que já chegaram
         const dados = JSON.stringify({ 
             titulo: t, data: d, equipe: equipeSel.join('\n'), repertorio: louvorSel.join('\n'), 
-            confirmacoes: confirmacoesAtuais, departamento: deptAtual 
+            departamento: deptAtual 
         });
 
         const url = idEscalaSendoEditada ? `/api/escalas/${idEscalaSendoEditada}` : '/api/escalas';
@@ -590,19 +744,23 @@
 
         const escalasDoMes = escalasDB.filter(e => {
             if (!e.data) return false;
-            if ((e.titulo || '').includes('[LIDERANÇA]')) return false; 
+            if (tipoEvento(e.titulo) === 'LIDERANCA') return false;
+            // reunião: só quem foi chamado, quem lidera e o Frontline do ministério
+            if (tipoEvento(e.titulo) === 'EQUIPE' && !papelNoEvento(user, e)) return false;
             const [ano, mes] = e.data.split('-');
             return parseInt(ano) === anoFoco && (parseInt(mes) - 1) === mesFoco;
         });
 
+        escalasDoMes.sort((a, b) => a.data.localeCompare(b.data));
         if (escalasDoMes.length === 0) {
-            container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">Nenhuma escala oficial agendada para este mês.</p>'; return;
+            container.innerHTML = '<p style="color: var(--text-dim); text-align: center; padding: 20px;">Nada marcado neste mês.</p>'; return;
         }
 
-        const showRep = ministerioDe(deptAtual) === 'LOUVOR';
-        const gridCols = showRep ? '1fr 1fr' : '1fr';
-
         container.innerHTML = escalasDoMes.map(e => {
+            const reuniao = tipoEvento(e.titulo) === 'EQUIPE';
+            const showRep = ministerioDe(deptAtual) === 'LOUVOR' && !reuniao;
+            const gridCols = showRep ? 'repeat(auto-fit, minmax(220px, 1fr))' : '1fr';
+            const soCiente = papelNoEvento(user, e) === 'CIENTE';
             const equipeExibir = e.equipe ? agruparEquipe(e.equipe).join('<br>') : 'Ninguém escalado';
             
             const repHtml = showRep ? `
@@ -614,22 +772,22 @@
             return `
             <div class="escala-card" onclick="abrirGenie(${e.id}, event)">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h4 style="color: var(--texto); margin:0; font-size: 20px;">${e.titulo || 'Sem Título'} <small style="color: var(--texto-suave);">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
-                    <div style="display:flex; gap:10px;" class="boss-only">
-                        <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: var(--acao);"><i class="fas fa-edit"></i></button>
-                        <button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: var(--perigo);"><i class="fas fa-file-pdf"></i></button>
-                        <button onclick="enviarZap('${e.id}')" class="btn-icon" style="color: #25D366;"><i class="fab fa-whatsapp"></i></button>
-                        <button onclick="excluirEscala('${e.id}')" class="btn-icon" style="color: var(--perigo);"><i class="fas fa-trash"></i></button>
+                    <h4 style="color: var(--texto); margin:0; font-size: 20px;">${reuniao ? '<i class="fas fa-users" style="color: var(--primary); font-size: .8em;" title="Reunião"></i> ' : ''}${esc(tituloLimpo(e.titulo))} <small style="color: var(--texto-suave);">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
+                    <div style="display:${soCiente ? 'none' : 'flex'}; gap:10px;" class="boss-only">
+                        <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: var(--acao);" title="Editar"><i class="fas fa-edit"></i></button>
+                        ${reuniao ? '' : `<button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: var(--perigo);" title="Baixar PDF"><i class="fas fa-file-pdf"></i></button>`}
+                        <button onclick="enviarZap('${e.id}')" class="btn-icon" style="color: #25D366;" title="Avisar no WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                        <button onclick="excluirEscala('${e.id}')" class="btn-icon" style="color: var(--perigo);" title="Apagar"><i class="fas fa-trash"></i></button>
                     </div>
                 </div>
                 <div style="display:grid; grid-template-columns:${gridCols}; gap:15px; margin-top:10px; font-size:14px; line-height: 1.6;">
                     <div style="background:var(--fundo); padding:15px; border-radius:8px; border: 1px solid var(--borda);">
-                        <strong style="color:var(--primary); font-size: 12px; text-transform: uppercase;">Equipe</strong><br>
+                        <strong style="color:var(--primary); font-size: 12px; text-transform: uppercase;">${reuniao ? 'Chamados' : 'Equipe'}</strong><br>
                         ${equipeExibir}
                     </div>
                     ${repHtml}
                 </div>
-                <p style="margin:0; font-size:12px; color:var(--text-dim);">Clique para ver status de confirmação da equipe.</p>
+                <p style="margin:0; font-size:12px; color:var(--text-dim);">${soCiente ? 'Reunião do líder com a equipe, só para você saber.' : 'Clique para ver quem já confirmou.'}</p>
             </div>`;
         }).join('');
         ajustarAcessos();
@@ -641,7 +799,7 @@
         const escala = escalasDB.find(e => e.id == id);
         if(!escala) return;
 
-        document.getElementById('modalEscalaTitulo').innerText = escala.titulo || 'Sem Título';
+        document.getElementById('modalEscalaTitulo').innerText = tituloLimpo(escala.titulo);
         document.getElementById('modalEscalaData').innerText = escala.data ? escala.data.split('-').reverse().join('/') : 'Sem Data';
 
         let htmlEquipe = '';
@@ -661,7 +819,10 @@
         } else { htmlEquipe = 'Ninguém escalado.'; }
         document.getElementById('modalEscalaEquipeStatus').innerHTML = htmlEquipe;
 
-        if (ministerioDe(deptAtual) === 'LOUVOR') {
+        const comRepertorio = ministerioDe(deptAtual) === 'LOUVOR' && tipoEvento(escala.titulo) === 'CULTO';
+        document.getElementById('modalBoxRepertorio').style.display = comRepertorio ? '' : 'none';
+        document.getElementById('modalGridConteudo').style.gridTemplateColumns = comRepertorio ? '' : '1fr';
+        if (comRepertorio) {
             let htmlRepertorio = '';
             if (escala.repertorio) {
                 const linhasMusicas = escala.repertorio.split('\n').filter(Boolean);
@@ -762,7 +923,7 @@
             const ano = dataFoco.getFullYear();
             const mesFormatado = `${ano}-${String(mesNum).padStart(2, '0')}`;
             
-            const res = await fetch(`/api/escalas/pdf?mes=${mesFormatado}&departamento=${encodeURIComponent(deptAtual)}`, { headers: getHeaders });
+            const res = await fetch(`/api/escalas/pdf?mes=${mesFormatado}&departamento=${encodeURIComponent(deptAtual)}&frontline=${ehLiderFrontline(user, deptAtual)}`, { headers: getHeaders });
             
             if (res.ok) {
                 const blob = await res.blob();
@@ -776,7 +937,7 @@
 
     async function baixarPdfIndividual(id) {
         try {
-            const res = await fetch(`/api/escalas/pdf?id=${id}&departamento=${encodeURIComponent(deptAtual)}`, { headers: getHeaders });
+            const res = await fetch(`/api/escalas/pdf?id=${id}&departamento=${encodeURIComponent(deptAtual)}&frontline=${ehLiderFrontline(user, deptAtual)}`, { headers: getHeaders });
             
             if (res.ok) {
                 const blob = await res.blob();
@@ -793,9 +954,11 @@
         if (!escala) return;
         
         const dataFmt = escala.data ? escala.data.split('-').reverse().join('/') : '';
-        const link = window.location.origin + `/escala-wpp.html?id=${id}`;
+        const cabeca = `${configDe(deptAtual).unidadeNome.toUpperCase()} · ${configDe(deptAtual).nome.toUpperCase()}`;
         
-        const mensagem = `*ESCALA ${configDe(deptAtual).unidadeNome.toUpperCase()} · ${configDe(deptAtual).nome.toUpperCase()}*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes e confirme sua presença no link:*\n${link}`;
+        const mensagem = tipoEvento(escala.titulo) === 'EQUIPE'
+            ? `*REUNIÃO ${cabeca}*\n\nOlá equipe! Reunião marcada: *${tituloLimpo(escala.titulo)}* (${dataFmt}).\n\n👉 *Confirme sua presença no Início do site:*\n${window.location.origin}`
+            : `*ESCALA ${cabeca}*\n\nOlá equipe! A escala para *${escala.titulo}* (${dataFmt}) já está montada.\n\n👉 *Confira os detalhes:*\n${window.location.origin}/escala-wpp.html?id=${id}\n\n*Confirme sua presença no Início do site:*\n${window.location.origin}`;
         
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`, '_blank');
     }
@@ -823,6 +986,7 @@
         window.location.href = 'portal.html';
     }
 
+    trocarModo(souLiderAqui ? 'ESCALA' : 'FALTA');
     carregarPagina();
 </script>
 </body>

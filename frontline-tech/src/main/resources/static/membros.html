@@ -31,6 +31,9 @@
         .tag-outros-depts { background: var(--superficie-2); color: var(--texto-suave); padding: 3px 6px; border-radius: 4px; font-size: 11px; border: 1px dashed var(--borda); }
 
         .membro-card > div:last-child { flex-shrink: 0; }
+        .membro-card :is(button, a) { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+        .funcao-checkbox.todas { grid-column: 1 / -1; font-weight: 700; color: var(--texto); }
+        @media (max-width: 560px) { .membro-card { flex-wrap: wrap; } .membro-info-text { flex-basis: calc(100% - 65px); } .membro-card > div:last-child { width: 100%; justify-content: flex-end; } }
 
         input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: var(--fonte-texto); width: 100%; transition: 0.3s;}
         input:focus, select:focus { border-color: var(--primary); }
@@ -182,19 +185,32 @@
 
     function carregarOpcoesFuncoes() {
         const listaFuncoesArea = configDe(deptAtual).funcoes.length ? configDe(deptAtual).funcoes : ["Membro Ativo", "Voluntário", "Apoio"];
-        document.getElementById('listaFuncoes').innerHTML = listaFuncoesArea.map(f => `
+        document.getElementById('listaFuncoes').innerHTML = (listaFuncoesArea.length > 1 ? `
+            <button type="button" class="funcao-checkbox todas" id="btnTodasFuncoes" onclick="marcarTodasFuncoes()"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</button>` : '')
+            + listaFuncoesArea.map(f => `
             <div class="funcao-checkbox" data-funcao="${f}" onclick="toggleFuncao(this, '${f}')">${f}</div>
         `).join('');
+    }
+
+    // Atualiza as caixinhas conforme funcoesSelecionadas
+    function pintarFuncoes() {
+        const caixas = [...document.querySelectorAll('.funcao-checkbox[data-funcao]')];
+        caixas.forEach(el => el.classList.toggle('active', funcoesSelecionadas.includes(el.dataset.funcao)));
+        document.getElementById('btnTodasFuncoes')?.classList.toggle('active', caixas.every(el => el.classList.contains('active')));
+    }
+    function marcarTodasFuncoes() {
+        const todas = [...document.querySelectorAll('.funcao-checkbox[data-funcao]')].map(el => el.dataset.funcao);
+        funcoesSelecionadas = todas.every(f => funcoesSelecionadas.includes(f)) ? [] : todas;
+        pintarFuncoes();
     }
 
     function toggleFuncao(el, funcao) {
         if (funcoesSelecionadas.includes(funcao)) {
             funcoesSelecionadas = funcoesSelecionadas.filter(f => f !== funcao);
-            el.classList.remove('active');
         } else {
             funcoesSelecionadas.push(funcao);
-            el.classList.add('active');
         }
+        pintarFuncoes();
     }
 
     async function verificarMembroExistente(nomeDigitado) {
@@ -217,6 +233,9 @@
             if (res.ok) {
                 membroEncontradoNoScanner = await res.json();
                 alerta.style.display = 'flex';
+                funcoesSelecionadas = String((membroEncontradoNoScanner.funcoesPorDepartamento || {})[deptAtual] || '').split(',').map(f => f.trim())
+                    .filter(f => configDe(deptAtual).funcoes.includes(f));
+                pintarFuncoes();
                 inputWhats.value = membroEncontradoNoScanner.whatsapp || '';
                 inputWhats.disabled = true; 
                 btnSalvar.innerText = `Vincular ${membroEncontradoNoScanner.nome.split(' ')[0]} ao ${configDe(deptAtual).nome}`;
@@ -251,7 +270,7 @@
             return !ehConvidado && bateuBusca;
         });
 
-        filtrados.sort((a, b) => a.nome.localeCompare(b.nome));
+        filtrados.sort((a, b) => ehLiderFrontline(b, deptAtual) - ehLiderFrontline(a, deptAtual) || a.nome.localeCompare(b.nome));
 
         if (filtrados.length === 0) { container.innerHTML = '<p style="text-align: center; color: var(--text-dim); padding: 20px;">Nenhum membro ativo listado nesta extensão.</p>'; return; }
 
@@ -265,8 +284,10 @@
             // O servidor já devolve em m.funcao só as funções deste ministério
             let funcoesDesteDepto = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(Boolean) : [];
 
-            let tagsHtml = funcoesDesteDepto.map(f => `<span class="tag-funcao">${f}</span>`).join('');
-            if (tagsHtml === '') tagsHtml = '<span class="tag-funcao" style="color: gray; border-color:var(--borda);">Voluntário Geral</span>';
+            const doFrontline = ehLiderFrontline(m, deptAtual);
+            let tagsHtml = fazTudo(m.funcao, deptAtual) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>'
+                : funcoesDesteDepto.map(f => `<span class="tag-funcao">${f}</span>`).join('');
+            if (tagsHtml === '' && !doFrontline) tagsHtml = '<span class="tag-funcao" style="color: gray; border-color:var(--borda);">Voluntário Geral</span>';
 
             let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual) : [];
             let tagOutros = deptsOutros.length > 0 ? `<span class="tag-outros-depts" title="Acessos globais"><i class="fas fa-layer-group"></i> Serve também em: ${deptsOutros.map(d => unidadeDe(d) === unidadeDe(deptAtual) ? configDe(d).nome : configDe(d).unidadeNome + ' · ' + configDe(d).nome).join(', ')}</span>` : '';
@@ -278,14 +299,15 @@
                 <img src="${fotoMembro}" class="membro-avatar" alt="Foto">
                 <div class="membro-info-text">
                     <strong style="font-size:18px;">${m.nome}</strong>
-                    <small style="color:var(--text-dim); margin-left: 5px;">(${cargoStr.toLowerCase()})</small>
+                    ${doFrontline ? `<span class="selo-frontline" style="margin-left: 8px; vertical-align: middle;"><span class="f-marca" aria-hidden="true">F</span> Líder ${configDe(deptAtual).nome} Frontline</span>`
+                        : `<small style="color:var(--text-dim); margin-left: 5px;">(${cargoStr.toLowerCase()})</small>`}
                     <div>${tagsHtml} ${tagOutros}</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     ${m.whatsapp ? `<a href="https://wa.me/55${m.whatsapp.replace(/\D/g,'')}" target="_blank" style="color:#25d366; font-size:20px; padding: 10px;"><i class="fab fa-whatsapp"></i></a>` : ''}
                     ${isChefiaLocal ? `
-                        <button onclick="prepararEdicaoMembro(${m.id})" style="background:none; border:1px solid var(--acao); color:var(--acao); padding:8px; border-radius:6px; cursor:pointer;"><i class="fas fa-edit"></i></button>
-                        <button onclick="excluirMembroDepto(${m.id}, '${m.nome}')" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:8px; border-radius:6px; cursor:pointer;" title="Remover desta extensão"><i class="fas fa-user-minus"></i></button>
+                        <button onclick="prepararEdicaoMembro(${m.id})" style="background:none; border:1px solid var(--acao); color:var(--acao); padding:8px; border-radius:6px; cursor:pointer;" aria-label="Editar ${m.nome}"><i class="fas fa-edit"></i></button>
+                        ${doFrontline ? '' : `<button onclick="excluirMembroDepto(${m.id}, '${m.nome}')" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:8px; border-radius:6px; cursor:pointer;" title="Remover desta extensão"><i class="fas fa-user-minus"></i></button>`}
                     ` : ''}
                 </div>
             </div>`;
@@ -313,10 +335,9 @@
         const listaFuncoesArea = configDe(deptAtual).funcoes;
         funcoesSelecionadas = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(f => listaFuncoesArea.includes(f)) : [];
         
-        document.querySelectorAll('.funcao-checkbox').forEach(el => {
-            const fName = el.getAttribute('data-funcao');
-            el.classList.toggle('active', funcoesSelecionadas.includes(fName));
-        });
+        pintarFuncoes();
+        // A liderança do Frontline se cadastra na tela do Frontline; aqui só as funções
+        document.getElementById('secaoPrivilegios').style.display = ehLiderFrontline(m, deptAtual) ? 'none' : 'grid';
 
         document.getElementById('tituloFormMembro').innerHTML = '<i class="fas fa-edit highlight"></i> Alterar Funções do Membro';
         document.getElementById('btnSalvarMembro').innerText = 'Atualizar Ficha';
@@ -340,7 +361,9 @@
                 return;
             }
             
-            if(cargoSelecionado !== 'CONVIDADO' && funcoesSelecionadas.length === 0) {
+            const baseAtual = idMembroSendoEditado ? membrosDB.find(item => item.id == idMembroSendoEditado) : membroEncontradoNoScanner;
+            const doFrontline = !!baseAtual && ehLiderFrontline(baseAtual, deptAtual);
+            if(cargoSelecionado !== 'CONVIDADO' && !doFrontline && funcoesSelecionadas.length === 0) {
                 alert("Selecione ao menos uma função para ele neste ministério.");
                 return;
             }
@@ -356,7 +379,9 @@
                 mochilaDeLider = lideranca(baseMembro);
             }
 
-            if (cargoSelecionado === 'LIDER') {
+            if (doFrontline) {
+                // continua com a liderança que já tem
+            } else if (cargoSelecionado === 'LIDER') {
                 if (!mochilaDeLider.includes(deptAtual)) mochilaDeLider.push(deptAtual);
             } else {
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
@@ -472,7 +497,8 @@
         document.getElementById('tituloFormMembro').innerHTML = '<i class="fas fa-user-plus highlight"></i> Novo Cadastro / Vínculo';
         document.getElementById('btnSalvarMembro').innerText = 'Cadastrar Membro';
         funcoesSelecionadas = [];
-        document.querySelectorAll('.funcao-checkbox').forEach(el => el.classList.remove('active'));
+        document.getElementById('secaoPrivilegios').style.display = 'grid';
+        pintarFuncoes();
     }
 
     function sairSistema() {

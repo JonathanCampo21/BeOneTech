@@ -154,7 +154,7 @@
             // folha branca para imprimir/compartilhar: só a cor da unidade, sem o tema escuro
             document.documentElement.style.setProperty('--primary', config.cor);
 
-            document.getElementById('tituloEscala').innerHTML = `<i class="fas ${config.icone}"></i> ${escala.titulo || 'Escala Sem Título'}`;
+            document.getElementById('tituloEscala').innerHTML = `<i class="fas ${config.icone}"></i> ${tituloLimpo(escala.titulo)}`;
             document.getElementById('dataEscala').innerText = escala.data ? escala.data.split('-').reverse().join('/') : 'Data Indefinida';
 
             // Separação de Equipe

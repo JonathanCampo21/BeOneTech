@@ -1,17 +1,27 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.frontline.frontline_tech.model.Escala;
+import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.service.PdfService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -21,6 +31,9 @@ public class EscalaController {
 
     @Autowired
     private EscalaRepository escalaRepository;
+
+    @Autowired
+    private MembroRepository membroRepository;
 
     @Autowired
     private PdfService pdfService;
@@ -59,13 +72,44 @@ public class EscalaController {
                     escala.setDepartamento(chaveDaEscala(escalaAtualizada.getDepartamento()));
 
                     // PRESERVA AS CONFIRMAÇÕES DA EQUIPE
-                    escala.setConfirmacoes(escalaAtualizada.getConfirmacoes());
+                    if (escalaAtualizada.getConfirmacoes() != null) escala.setConfirmacoes(escalaAtualizada.getConfirmacoes());
 
                     Escala salva = escalaRepository.save(escala);
                     return ResponseEntity.ok(salva);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    // Presença: muda só a resposta de quem está logado. Pelo PUT, duas pessoas respondendo ao mesmo tempo
+    // apagavam a resposta uma da outra (cada aba mandava a lista inteira). synchronized: o site roda numa instância só.
+    @PutMapping("/{id}/presenca")
+    public synchronized ResponseEntity<?> responderPresenca(@PathVariable Long id, @RequestBody Map<String, String> corpo, Authentication quem) {
+        String resposta = corpo.get("resposta");
+        if (!"CONFIRMADO".equals(resposta) && !"RECUSADO".equals(resposta)) return ResponseEntity.badRequest().body("Resposta inválida.");
+        Escala escala = escalaRepository.findById(id).orElse(null);
+        Membro membro = Membro.logado(quem, membroRepository::findById).orElse(null);
+        if (escala == null || membro == null) return ResponseEntity.notFound().build();
+
+        // Guarda com o nome como está na escala: é por ele que as telas procuram a resposta
+        boolean lideranca = escala.getTitulo() != null && escala.getTitulo().contains("[LIDERANÇA]");
+        String eu = AuthController.normalizar(membro.getNome());
+        Optional<String> naLista = String.valueOf(escala.getEquipe()).lines()
+                .map(l -> l.lastIndexOf('(') > 0 ? l.substring(0, l.lastIndexOf('(')) : l).map(String::trim)
+                .filter(n -> AuthController.normalizar(n).equals(eu)).findFirst();
+        if (naLista.isEmpty() && !lideranca) return ResponseEntity.status(409).body("Você não está nesta escala.");
+        try {
+            Map<String, Object> conf = new LinkedHashMap<>();
+            if (escala.getConfirmacoes() != null && !escala.getConfirmacoes().isBlank())
+                conf.putAll(JSON.readValue(escala.getConfirmacoes(), new TypeReference<Map<String, Object>>() {}));
+            conf.put(naLista.orElse(membro.getNome()), resposta);
+            escala.setConfirmacoes(JSON.writeValueAsString(conf));
+        } catch (JsonProcessingException e) {
+            return ResponseEntity.internalServerError().body("As respostas desta escala estão com defeito.");
+        }
+        return ResponseEntity.ok(escalaRepository.save(escala));
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     @DeleteMapping("/{id}")
     public void excluirEscala(@PathVariable Long id) {
@@ -77,7 +121,8 @@ public class EscalaController {
     public ResponseEntity<byte[]> baixarEscalaPdf(
             @RequestParam(required = false) String mes,
             @RequestParam(required = false) String departamento,
-            @RequestParam(required = false) Long id) {
+            @RequestParam(required = false) Long id,
+            @RequestParam(defaultValue = "false") boolean frontline) {
         try {
             List<Escala> escalasParaImprimir;
             String nomeArquivo = "Escalas_Frontline.pdf";
@@ -103,7 +148,8 @@ public class EscalaController {
                 // Depois filtra pelo mês, se houver
                 if (mes != null && !mes.trim().isEmpty()) {
                     escalasParaImprimir = baseList.stream()
-                            .filter(e -> e.getData() != null && e.getData().startsWith(mes))
+                            .filter(e -> e.getData() != null && e.getData().startsWith(mes) && !PdfService.ehReuniao(e.getTitulo()))
+                            .sorted(Comparator.comparing(Escala::getData))
                             .collect(Collectors.toList());
                     
                     nomeArquivo = "Escalas_" + (departamento != null ? departamento + "_" : "") + "Mes_" + mes + ".pdf";
@@ -116,7 +162,7 @@ public class EscalaController {
                 return new ResponseEntity<>(HttpStatus.NO_CONTENT);
             }
 
-            byte[] pdfBytes = pdfService.gerarPdfEscala(escalasParaImprimir);
+            byte[] pdfBytes = pdfService.gerarPdfEscala(escalasParaImprimir, id == null ? mes : null, frontline);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);

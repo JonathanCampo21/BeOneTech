@@ -96,6 +96,11 @@
     <div class="duas" id="duas" aria-live="polite"></div>
     <aside class="postit" id="postit" hidden aria-label="Pendências"><ul id="pendencias"></ul></aside>
 
+    <section id="secReunioes" hidden>
+        <h2 class="sec">Reuniões nas unidades</h2>
+        <ul class="lista" id="reunioes"></ul>
+    </section>
+
     <h2 class="sec">Serve nas duas <em id="qtdDuas"></em></h2>
     <ul class="lista" id="servemNasDuas"></ul>
 </main>
@@ -113,11 +118,11 @@
     document.getElementById('selo').innerHTML = `${cfg.nome}<br>da<br>juventude`;
 
     const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no horário daqui
     const jsonOu = (r, padrao) => r.ok ? r.json() : padrao;
 
     function proxima(escalas) {
-        return escalas.filter(e => e.data && e.data >= hoje && !(e.titulo || '').includes('[LIDERANÇA]'))
+        return escalas.filter(e => e.data && e.data >= hoje && tipoEvento(e.titulo) === 'CULTO')
                       .sort((a, b) => a.data.localeCompare(b.data))[0] || null;
     }
 
@@ -138,7 +143,7 @@
                 fetch('/api/escalas' + q).then(r => jsonOu(r, [])).catch(() => []),
                 fetch('/api/membros' + q).then(r => jsonOu(r, [])).catch(() => []),
             ]);
-            return { u, c, escala: proxima(escalas), membros };
+            return { u, c, escala: proxima(escalas), escalas, membros };
         }));
 
         const duas = document.getElementById('duas');
@@ -164,11 +169,24 @@
         resumoPendencias(avisos).forEach(t => { const li = document.createElement('li'); li.textContent = t; lista.append(li); });
         postit.hidden = avisos.length === 0;
 
+        // Reuniões dos líderes das unidades com a equipe deles: aqui é só para saber
+        const reunioes = dados.flatMap(({ u, escalas }) => escalas.filter(e => e.data >= hoje && tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e)).map(e => ({ ...e, u })))
+            .sort((a, b) => a.data.localeCompare(b.data));
+        document.getElementById('secReunioes').hidden = !reunioes.length;
+        reunioes.forEach(e => {
+            const li = document.createElement('li');
+            li.innerHTML = '<span></span><i></i>';
+            li.querySelector('span').textContent = tituloLimpo(e.titulo);
+            li.querySelector('i').textContent = `${e.u.nome} · ${e.data.split('-').reverse().slice(0, 2).join('/')}`;
+            document.getElementById('reunioes').append(li);
+        });
+
         // Quem está nas duas unidades deste ministério
         const ul = document.getElementById('servemNasDuas');
         const porId = {};
-        dados.forEach(({ u, membros }) => membros.forEach(m => {
-            (porId[m.id] = porId[m.id] || { nome: m.nome, onde: [] }).onde.push((m.funcao ? m.funcao + ' · ' : '') + u.nome);
+        // Líder do Frontline está na lista das duas por liderar; aqui só conta se também tiver função
+        dados.forEach(({ u, c, membros }) => membros.filter(m => m.funcao || !ehLiderFrontline(m, c)).forEach(m => {
+            (porId[m.id] = porId[m.id] || { nome: m.nome, onde: [] }).onde.push((m.funcao ? (fazTudo(m.funcao, c) ? 'Todas as funções' : m.funcao) + ' · ' : '') + u.nome);
         }));
         const nasDuas = Object.values(porId).filter(p => p.onde.length > 1).sort((a, b) => a.nome.localeCompare(b.nome));
         document.getElementById('qtdDuas').textContent = nasDuas.length ? `${nasDuas.length} ${nasDuas.length === 1 ? 'pessoa' : 'pessoas'}` : '';
@@ -208,6 +226,12 @@
         visao.href = 'painel_pastor.html?area=' + encodeURIComponent(chave);
         visao.innerHTML = '<i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visão geral</span>';
         navU.append(visao);
+        if (ehLiderDe(usuario, chave)) {
+            const cadastro = document.createElement('a');
+            cadastro.href = 'lideranca_frontline.html?area=' + encodeURIComponent(chave);
+            cadastro.innerHTML = '<i class="fas fa-user-plus" aria-hidden="true"></i><span>Cadastrar liderança</span>';
+            navU.append(cadastro);
+        }
         unidades.forEach(u => {
             const a = document.createElement('a');
             a.href = 'inicio.html';

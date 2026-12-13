@@ -96,6 +96,11 @@ document.addEventListener("DOMContentLoaded", () => {
         badgeDept.style.color = cfg.cor;
     }
 
+    // Sugestões fica no menu de quem lidera o ministério; os outros sugerem pelo Repertório
+    if (userLogado.cargo !== 'CONVIDADO' && !ehLiderDe(userLogado, cfg.chave)) {
+        document.querySelectorAll('.sidebar a[href="dashboard.html"]').forEach(link => { link.style.display = 'none'; });
+    }
+
     if (cfg.ministerio !== 'LOUVOR') {
         document.querySelectorAll('.sidebar a').forEach(link => {
             const textoLink = link.innerText.toUpperCase();

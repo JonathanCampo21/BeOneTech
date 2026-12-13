@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="marca-frontline">
+<head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#f4f1e8">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontline - Cadastro da liderança</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="/unidades.js"></script>
+    <script src="ui.js" defer></script>
+    <style>
+        body { margin: 0; min-height: 100dvh; overflow-x: hidden; font-family: var(--fonte-texto); background: var(--fundo); color: var(--texto); }
+        [hidden] { display: none !important; }
+        .pagina { max-width: 1100px; margin: 0 auto; padding: 22px 24px 72px; }
+        button, input { font-family: inherit; }
+        :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        h1, h2 { font-family: "Archivo Expandido", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; text-wrap: balance; }
+        .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+        .topo strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+        .botao { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font: 900 13px/1 "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; cursor: pointer; }
+        .botao:hover { background: var(--texto); color: var(--fundo); }
+        .botao.cheio { min-height: 52px; background: var(--primary); border-color: var(--primary); color: #fff; }
+        .botao.cheio:hover { background: var(--texto); border-color: var(--texto); }
+        .botao:disabled { opacity: .6; cursor: wait; }
+        .topo .botao { margin-left: auto; }
+        h1 { font-size: clamp(34px, 6vw, 60px); line-height: .95; letter-spacing: -.03em; margin: 0; }
+        h1 .bloco { display: inline-block; background: var(--primary); color: #fff; padding: 2px 10px 0; margin-top: 6px; }
+        .intro { max-width: 62ch; margin: 14px 0 26px; color: var(--texto-suave); font-size: 16px; line-height: 1.5; }
+
+        .areas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+        .areas .botao[aria-pressed="true"] { background: var(--texto); color: var(--fundo); }
+        .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+        .caixa { background: var(--superficie); border: 2px solid var(--borda); border-radius: 14px; padding: 22px; }
+        .caixa h2 { margin: 0 0 18px; font-size: 17px; line-height: 1.15; }
+
+        .campo { margin-bottom: 16px; }
+        .campo label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
+        .campo input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font-size: 16px; }
+        .achou { margin: -4px 0 18px; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--primary) 10%, transparent); font-size: 15px; line-height: 1.45; }
+
+        /* Cada unidade com a cara dela */
+        .unidade { margin: 0 0 14px; padding: 18px; border: 0; border-radius: 12px; min-width: 0; }
+        .unidade legend { float: left; width: 100%; margin: 0 0 14px; padding: 0; font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+        .unidade .opcoes { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+        .unidade button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--linha); border-radius: 8px; background: transparent; color: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .unidade button:hover { border-color: var(--forte); }
+        .unidade button[aria-pressed="true"] { background: var(--forte); border-color: var(--forte); color: var(--no-forte); }
+        .unidade button:focus-visible { outline-color: var(--forte); }
+        .unidade p { clear: both; margin: 0; opacity: .8; font-size: 14px; }
+        .unidade.BEONE { --linha: #5a4d3f; --forte: #f6d77a; --no-forte: #17130f; background: #0d0d0d; color: #f3ead8; }
+        .unidade.BEONE legend { font-family: "Anton", sans-serif; font-weight: 400; color: #f6d77a; }
+        .unidade.BASE { --linha: #5a42a8; --forte: #ff6fd0; --no-forte: #14082e; background: #14082e; color: #f6f1ff; }
+        .unidade.BASE legend { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; color: #ff6fd0; }
+
+        .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .acoes .cheio { flex: 1 1 220px; }
+        .recado { margin: 14px 0 0; font-weight: 700; line-height: 1.45; }
+        .recado:empty { display: none; }
+        .recado.ok { color: var(--sucesso); } .recado.erro { color: var(--perigo); }
+
+        .lideres { list-style: none; margin: 0; padding: 0; }
+        .lideres li { padding: 14px 0; border-top: 1.5px solid var(--superficie-2); }
+        .lideres li:first-child { border-top: 0; padding-top: 0; }
+        .lideres strong { display: block; font-size: 17px; }
+        .lideres p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--texto-suave); }
+        .lideres .acoes { margin-top: 10px; }
+        .botao.tirar { color: var(--perigo); border-color: var(--perigo); }
+        .botao.tirar:hover { background: var(--perigo); color: #fff; }
+        .vazio { margin: 0; color: var(--texto-suave); line-height: 1.5; }
+        @media (max-width: 560px) { .pagina { padding: 18px 16px 56px; } .caixa { padding: 18px 16px; } }
+    </style>
+</head>
+<body>
+<div class="pagina">
+    <header class="topo">
+        <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
+        <a class="botao" id="voltar" href="portal.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar</a>
+    </header>
+
+    <h1>Liderança<br><span class="bloco" id="nomeArea"></span></h1>
+    <p class="intro" id="intro"></p>
+    <div class="areas" id="areas" role="group" aria-label="Área do Frontline"></div>
+
+    <div class="layout">
+        <form class="caixa" id="ficha" onsubmit="salvar(event)">
+            <h2 id="tituloFicha">Adicionar líder</h2>
+            <div class="campo">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" list="pessoas" autocomplete="off" placeholder="Comece a digitar" required>
+                <datalist id="pessoas"></datalist>
+            </div>
+            <p class="achou" id="achou" aria-live="polite" hidden></p>
+            <div class="campo" id="campoWhats">
+                <label for="whats">WhatsApp</label>
+                <input type="tel" id="whats" inputmode="numeric" autocomplete="off" placeholder="DDD + número">
+            </div>
+            <div id="unidades"></div>
+            <div class="acoes">
+                <button class="botao cheio" id="btnSalvar" type="submit">Salvar líder</button>
+                <button class="botao" type="button" onclick="limpar()">Limpar</button>
+            </div>
+            <p class="recado" id="recado" role="status"></p>
+        </form>
+
+        <section class="caixa" aria-labelledby="tLista">
+            <h2 id="tLista">Quem lidera hoje</h2>
+            <ul class="lideres" id="lideres"><li class="vazio">Carregando…</li></ul>
+        </section>
+    </div>
+</div>
+
+<script>
+    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const chefia = !!usuario && ['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase());
+    const AREAS = usuario ? cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE' && (chefia || lideranca(usuario).includes(c))) : [];
+    if (!usuario) window.location.replace('login.html');
+    else if (!AREAS.length) window.location.replace('portal.html');
+
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const separar = f => String(f || '').split(',').map(x => x.trim()).filter(Boolean);
+    const api = async (url, op = {}) => {
+        const r = await fetch(url, { ...op, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') } });
+        if (r.status === 401) { window.location.href = 'login.html'; throw new Error('Entre de novo.'); }
+        if (!r.ok) throw new Error(await r.text() || 'Não deu certo. Tente de novo.');
+        return r.json();
+    };
+
+    const pedida = chaveNormalizada(new URLSearchParams(location.search).get('area'));
+    let area = AREAS.includes(pedida) ? pedida : AREAS[0];
+    let membros = [], pessoa = null, funcoes = {}; // funcoes: "BASE:LOUVOR" -> lista marcada
+
+    const ministerios = () => ministeriosDasUnidades().filter(c => ministerioDe(c) === ministerioDe(area));
+
+    function abrirArea(nova) {
+        area = nova;
+        history.replaceState(null, '', '?area=' + encodeURIComponent(area));
+        const nome = configDe(area).nome, onde = ministerios().map(c => configDe(c).unidadeNome);
+        $('nomeArea').textContent = nome;
+        $('intro').textContent = `Quem entra aqui lidera ${nome} ${onde.length > 1 ? 'nas duas unidades' : 'na unidade ' + (onde[0] || '')} e já aparece na lista de membros de ${onde.join(' e ')} com o selo do Frontline.`;
+        $('areas').innerHTML = AREAS.length > 1 ? AREAS.map(a => `<button class="botao" type="button" data-area="${esc(a)}" aria-pressed="${a === area}">${esc(configDe(a).nome)}</button>`).join('') : '';
+        limpar();
+        listar();
+    }
+
+    function desenharUnidades() {
+        $('unidades').innerHTML = ministerios().map(c => {
+            const cfg = configDe(c), dela = funcoes[c] || [];
+            return `<fieldset class="unidade ${cfg.unidade}"><legend>${esc(cfg.unidadeNome)}</legend>${cfg.funcoes.length ? `
+                <div class="opcoes">
+                    ${cfg.funcoes.length > 1 ? `<button type="button" data-dept="${esc(c)}" data-todas aria-pressed="${cfg.funcoes.every(f => dela.includes(f))}"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</button>` : ''}
+                    ${cfg.funcoes.map(f => `<button type="button" data-dept="${esc(c)}" data-funcao="${esc(f)}" aria-pressed="${dela.includes(f)}">${esc(f)}</button>`).join('')}
+                </div>` : '<p>Este ministério não tem funções para escolher.</p>'}</fieldset>`;
+        }).join('');
+    }
+    $('unidades').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const c = b.dataset.dept, dela = funcoes[c] || [], todas = configDe(c).funcoes;
+        const fora = dela.filter(f => !todas.includes(f)); // função antiga, fora do catálogo: fica
+        if ('todas' in b.dataset) funcoes[c] = todas.every(f => dela.includes(f)) ? fora : [...fora, ...todas];
+        else funcoes[c] = dela.includes(b.dataset.funcao) ? dela.filter(f => f !== b.dataset.funcao) : [...dela, b.dataset.funcao];
+        desenharUnidades();
+        [...document.querySelectorAll('#unidades button')].find(x => x.dataset.dept === c && x.dataset.funcao === b.dataset.funcao)?.focus();
+    });
+    $('areas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrirArea(b.dataset.area); });
+
+    // Nome que já está cadastrado: carrega as funções da pessoa em cada unidade
+    $('nome').addEventListener('input', () => {
+        const achada = membros.find(m => nomeIgual(m.nome, $('nome').value)) || null;
+        if (achada === pessoa) return;
+        carregarPessoa(achada);
+    });
+    function carregarPessoa(m) {
+        pessoa = m;
+        funcoes = {};
+        if (m) ministerios().forEach(c => { funcoes[c] = separar((m.funcoesPorDepartamento || {})[c]); });
+        $('campoWhats').hidden = !!m;
+        $('achou').hidden = !m;
+        if (m) {
+            const com = ministerios().filter(c => funcoes[c].length).map(c => configDe(c).unidadeNome);
+            const serve = (m.departamentos || []).map(c => `${configDe(c).nome} · ${configDe(c).unidadeNome}`);
+            $('achou').innerHTML = `<strong>${esc(m.nome)}</strong> já tem cadastro${serve.length ? ` (${esc(serve.join(', '))})` : ''}. ${com.length ? 'As funções de ' + esc(com.join(' e ')) + ' já vieram marcadas.' : 'Ainda não tem função neste ministério.'}`;
+        }
+        $('tituloFicha').textContent = m && lideranca(m).includes(area) ? 'Editar líder' : 'Adicionar líder';
+        desenharUnidades();
+    }
+    function limpar() { $('nome').value = ''; $('whats').value = ''; avisar('', ''); carregarPessoa(null); }
+    function avisar(texto, tipo) { $('recado').textContent = texto; $('recado').className = 'recado ' + tipo; }
+
+    function listar() {
+        const deles = membros.filter(m => lideranca(m).includes(area)).sort((a, b) => a.nome.localeCompare(b.nome));
+        $('lideres').innerHTML = deles.map(m => `<li><strong>${esc(m.nome)}</strong>
+            ${ministerios().map(c => { const f = (m.funcoesPorDepartamento || {})[c]; return `<p><span class="min-unidade">${esc(configDe(c).unidadeNome)}:</span> ${fazTudo(f, c) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : esc(f || 'só liderança')}</p>`; }).join('')}
+            <div class="acoes"><button class="botao" type="button" data-editar="${m.id}">Editar</button><button class="botao tirar" type="button" data-tirar="${m.id}">Tirar da liderança</button></div></li>`).join('')
+            || '<li class="vazio">Ninguém ainda. Adicione o primeiro líder ao lado.</li>';
+    }
+    $('lideres').addEventListener('click', async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const m = membros.find(x => x.id == (b.dataset.editar || b.dataset.tirar));
+        if (b.dataset.editar) {
+            $('nome').value = m.nome; avisar('', ''); carregarPessoa(m);
+            $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        if (!confirm(`Tirar ${m.nome} da liderança de ${configDe(area).nome} no Frontline? O cadastro e as funções da pessoa continuam.`)) return;
+        b.disabled = true;
+        try {
+            await api(`/api/membros/${m.id}/lideranca-frontline?area=${encodeURIComponent(area)}`, { method: 'DELETE' });
+            await buscar(); limpar(); avisar(`${m.nome} saiu da liderança.`, 'ok');
+        } catch (erro) { b.disabled = false; avisar(erro.message, 'erro'); }
+    });
+
+    async function salvar(ev) {
+        ev.preventDefault();
+        const nome = $('nome').value.trim();
+        if (!nome) return avisar('Escreva o nome.', 'erro');
+        $('btnSalvar').disabled = true;
+        try {
+            const enviadas = Object.fromEntries(ministerios().map(c => [c, (funcoes[c] || []).join(', ')]));
+            const novo = !pessoa;
+            const salvo = await api('/api/membros/lideranca-frontline?area=' + encodeURIComponent(area), { method: 'POST',
+                body: JSON.stringify({ id: pessoa ? pessoa.id : null, nome, whatsapp: $('whats').value.replace(/\D/g, ''), funcoes: enviadas }) });
+            await buscar(); limpar();
+            avisar(`${salvo.nome} está na liderança e na lista de ${ministerios().map(c => configDe(c).unidadeNome).join(' e ')}.${novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''}`, 'ok');
+        } catch (erro) { avisar(erro.message, 'erro'); }
+        finally { $('btnSalvar').disabled = false; }
+    }
+
+    async function buscar() {
+        membros = await api('/api/membros');
+        $('pessoas').innerHTML = membros.map(m => `<option value="${esc(m.nome)}">`).join('');
+        listar();
+    }
+    if (AREAS.length) {
+        $('voltar').href = chefia ? 'painel_pastor.html' : 'frontline.html';
+        abrirArea(area);
+        buscar().catch(erro => { $('lideres').innerHTML = `<li class="vazio">${esc(erro.message)}</li>`; });
+    }
+</script>
+</body>
+</html>
