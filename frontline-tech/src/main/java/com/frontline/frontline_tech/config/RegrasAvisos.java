@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Quem recebe cada aviso no celular, e o texto dele. */
@@ -40,6 +41,35 @@ public final class RegrasAvisos {
         }
         return montar(para, reuniao ? "Reunião marcada" : "Você entrou na escala de " + CatalogoUnidades.ministerio(e.getDepartamento()),
                 resumo(e, dia) + ". Abra para confirmar.", reuniao ? "reuniao|" + e.getData() + "|" + e.getTitulo() : "escala|" + e.getId());
+    }
+
+    /** Reunião que mudou de dia ou de hora: avisa quem já estava chamado. Quem entrou na mesma edição recebe o de aoSalvar. */
+    public static Optional<Aviso> aoRemarcar(Escala e, String tituloAntes, String dataAntes, String equipeAntes, List<Membro> membros, LocalDate hoje) {
+        LocalDate dia = diaDe(e);
+        if (dia == null || dia.isBefore(hoje) || !remarcada(e, tituloAntes, dataAntes)) return Optional.empty();
+        Escala antes = new Escala();
+        antes.setTitulo(tituloAntes); antes.setData(dataAntes);
+        LocalDate diaAntes = diaDe(antes);
+        Set<String> continuam = nomes(e.getEquipe());
+        continuam.retainAll(nomes(equipeAntes));
+        String horaAntes = horas(e.getTitulo()).equals(horas(tituloAntes)) ? ""
+                : HORA.matcher(String.valueOf(tituloAntes)).results().map(h -> ", " + h.group().trim()).findFirst().orElse("");
+        String era = diaAntes == null ? "" : " Antes: " + DIA.format(diaAntes).replace(".", "") + horaAntes + ".";
+        return montar(deLideranca(e) ? ids(membros, m -> chamadoParaReuniao(e, m)) : fichas(continuam, e, membros),
+                "Reunião remarcada", resumo(e, dia) + "." + era + " Abra para confirmar.", "remarcada|" + e.getData() + "|" + e.getTitulo());
+    }
+
+    /** Mudou o dia ou a hora (que é escrita no título). Corrigir só o assunto não conta. */
+    public static boolean remarcada(Escala e, String tituloAntes, String dataAntes) {
+        return PdfService.ehReuniao(e.getTitulo()) && (!Objects.equals(e.getData(), dataAntes) || !horas(e.getTitulo()).equals(horas(tituloAntes)));
+    }
+
+    /** Reunião apagada antes de acontecer: avisa todos os chamados. */
+    public static Optional<Aviso> aoCancelar(Escala e, List<Membro> membros, LocalDate hoje) {
+        LocalDate dia = diaDe(e);
+        if (dia == null || dia.isBefore(hoje) || !PdfService.ehReuniao(e.getTitulo())) return Optional.empty();
+        return montar(deLideranca(e) ? ids(membros, m -> chamadoParaReuniao(e, m)) : fichas(nomes(e.getEquipe()), e, membros),
+                "Reunião cancelada", resumo(e, dia) + ". Não vai mais acontecer.", "cancelada|" + e.getData() + "|" + e.getTitulo());
     }
 
     /** Alguém disse que não vai servir: avisa quem lidera o ministério, na unidade e no Frontline. */
@@ -85,6 +115,14 @@ public final class RegrasAvisos {
         String titulo = e.getTitulo() == null ? "" : e.getTitulo().replaceFirst("^\\[[^\\]]*]\\s*", "").trim();
         return (titulo.isEmpty() ? "" : titulo + ", ") + DIA.format(dia).replace(".", "") + " · "
                 + CatalogoUnidades.ministerio(e.getDepartamento()) + " " + CatalogoUnidades.unidadeDe(e.getDepartamento()).nome();
+    }
+
+    private static final Pattern HORA = Pattern.compile("\\b(\\d{1,2}) ?[h:](\\d{2})?", Pattern.CASE_INSENSITIVE);
+
+    /** "19h30" e "19:30" são a mesma hora, "20h" e "20h00" também. */
+    private static List<Integer> horas(String titulo) {
+        return HORA.matcher(titulo == null ? "" : titulo).results()
+                .map(h -> Integer.parseInt(h.group(1)) * 60 + (h.group(2) == null ? 0 : Integer.parseInt(h.group(2)))).toList();
     }
 
     private static Set<Long> lideresDe(Escala e, List<Membro> membros) {

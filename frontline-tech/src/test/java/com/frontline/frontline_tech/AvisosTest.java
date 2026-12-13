@@ -84,6 +84,41 @@ class AvisosTest {
     }
 
     @Test
+    void reuniaoRemarcadaAvisaQuemJaEstavaChamado() {
+        Escala e = escala("[LIDERADOS] Alinhamento, 19h30", "2026-12-18", "Ana\nJosé Lima");
+        Aviso a = RegrasAvisos.aoRemarcar(e, "[LIDERADOS] Alinhamento, 19h30", "2026-12-15", "Ana", membros, HOJE).orElseThrow();
+        assertEquals(Set.of(2L), a.para()); // José entrou agora: recebe o "Reunião marcada"
+        assertEquals("Reunião remarcada", a.titulo());
+        assertTrue(a.corpo().contains("18/12") && a.corpo().contains("15/12"), a.corpo());
+
+        // mudou só a hora, que fica no título
+        Aviso hora = RegrasAvisos.aoRemarcar(e, "[LIDERADOS] Alinhamento, 20h", "2026-12-18", "Ana", membros, HOJE).orElseThrow();
+        assertTrue(hora.corpo().contains("19h30") && hora.corpo().contains("20h"), hora.corpo());
+
+        // corrigir o assunto ou a lista não é remarcar; culto e reunião que já passou também não avisam
+        assertTrue(RegrasAvisos.aoRemarcar(e, "[LIDERADOS] Alinhamnto, 19:30", "2026-12-18", "Ana", membros, HOJE).isEmpty());
+        assertTrue(RegrasAvisos.aoRemarcar(escala("Culto", "2026-12-18", "Ana"), "Culto", "2026-12-15", "Ana", membros, HOJE).isEmpty());
+        assertTrue(RegrasAvisos.aoRemarcar(escala("[EQUIPE] R", "2026-12-10", "Ana"), "[EQUIPE] R", "2026-12-09", "Ana", membros, HOJE).isEmpty());
+    }
+
+    @Test
+    void reuniaoDeLiderancaRemarcadaOuCanceladaAvisaSoAqueleNivel() {
+        Escala e = escala("[LIDERANÇA] Planejamento", "2026-12-18", "");
+        assertEquals(Set.of(3L), RegrasAvisos.aoRemarcar(e, e.getTitulo(), "2026-12-15", "", membros, HOJE).orElseThrow().para());
+        Aviso c = RegrasAvisos.aoCancelar(e, membros, HOJE).orElseThrow();
+        assertEquals(Set.of(3L), c.para());
+        assertEquals("Reunião cancelada", c.titulo());
+        assertTrue(c.corpo().contains("18/12"), c.corpo());
+    }
+
+    @Test
+    void cancelarAvisaOsChamadosMenosSeJaPassouOuForCulto() {
+        assertEquals(Set.of(1L, 2L), RegrasAvisos.aoCancelar(escala("[EQUIPE] R", "2026-12-13", "Ana\nJosé Lima"), membros, HOJE).orElseThrow().para());
+        assertTrue(RegrasAvisos.aoCancelar(escala("[EQUIPE] R", "2026-12-12", "Ana"), membros, HOJE).isEmpty());
+        assertTrue(RegrasAvisos.aoCancelar(escala("Culto", "2026-12-19", "Ana"), membros, HOJE).isEmpty());
+    }
+
+    @Test
     void mesmaReuniaoEmVariasAreasTemAMesmaMarca() {
         Escala a = escala("[EQUIPE] Geral", "2026-12-15", "Ana"), b = escala("[EQUIPE] Geral", "2026-12-15", "Ana");
         b.setDepartamento("BASE:LOUVOR");

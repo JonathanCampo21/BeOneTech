@@ -90,6 +90,32 @@ class FrontlineUnidadesTest {
     }
 
     @Test
+    void remarcarPedeConfirmacaoDeNovoECancelarAvisa() {
+        EscalaRepository escalas = mock(EscalaRepository.class);
+        when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
+        EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
+        Escala guardada = reuniao("2026-12-15");
+        guardada.setConfirmacoes("{\"Ana\":\"CONFIRMADO\"}");
+        when(escalas.findById(1L)).thenReturn(Optional.of(guardada));
+
+        assertTrue(ec.atualizarEscala(1L, reuniao("2026-12-15")).getBody().getConfirmacoes().contains("CONFIRMADO"));
+        assertEquals("{}", ec.atualizarEscala(1L, reuniao("2026-12-18")).getBody().getConfirmacoes());
+        verify(avisos).reuniaoRemarcada(guardada, "[EQUIPE] Geral, 20h", "2026-12-15", "Ana");
+
+        ec.excluirEscala(1L);
+        verify(escalas).delete(guardada);
+        verify(avisos).reuniaoCancelada(guardada);
+    }
+
+    private static Escala reuniao(String data) {
+        Escala e = new Escala();
+        e.setTitulo("[EQUIPE] Geral, 20h"); e.setData(data); e.setEquipe("Ana"); e.setDepartamento("BEONE:LOUVOR");
+        return e;
+    }
+
+    @Test
     void escalaSalvaComChaveAntigaFicaNaUnidade() {
         EscalaRepository escalas = mock(EscalaRepository.class);
         when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));

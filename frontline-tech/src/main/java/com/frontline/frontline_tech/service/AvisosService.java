@@ -85,6 +85,14 @@ public class AvisosService {
         avisar((fichas, hoje) -> RegrasAvisos.aoSalvar(e, equipeAntes, fichas, hoje));
     }
 
+    public void reuniaoRemarcada(Escala e, String tituloAntes, String dataAntes, String equipeAntes) {
+        avisar((fichas, hoje) -> RegrasAvisos.aoRemarcar(e, tituloAntes, dataAntes, equipeAntes, fichas, hoje));
+    }
+
+    public void reuniaoCancelada(Escala e) {
+        avisar((fichas, hoje) -> RegrasAvisos.aoCancelar(e, fichas, hoje));
+    }
+
     public void presencaRecusada(Escala e, Membro quem) {
         avisar((fichas, hoje) -> RegrasAvisos.aoRecusar(e, quem, fichas, hoje));
     }

@@ -83,6 +83,7 @@ public class EscalaController {
         return escalaRepository.findById(id)
                 .map(escala -> {
                     String equipeAntes = escala.getEquipe() == null ? "" : escala.getEquipe();
+                    String tituloAntes = escala.getTitulo(), dataAntes = escala.getData();
                     escala.setTitulo(escalaAtualizada.getTitulo());
                     escala.setData(escalaAtualizada.getData());
                     escala.setEquipe(escalaAtualizada.getEquipe());
@@ -93,9 +94,13 @@ public class EscalaController {
 
                     // PRESERVA AS CONFIRMAÇÕES DA EQUIPE
                     if (escalaAtualizada.getConfirmacoes() != null) escala.setConfirmacoes(escalaAtualizada.getConfirmacoes());
+                    // Quem podia no dia antigo pode não poder no novo: todos confirmam de novo
+                    boolean remarcada = RegrasAvisos.remarcada(escala, tituloAntes, dataAntes);
+                    if (remarcada) escala.setConfirmacoes("{}");
 
                     Escala salva = escalaRepository.save(escala);
                     avisos.escalaSalva(salva, equipeAntes);
+                    if (remarcada) avisos.reuniaoRemarcada(salva, tituloAntes, dataAntes, equipeAntes);
                     return ResponseEntity.ok(salva);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -138,7 +143,10 @@ public class EscalaController {
 
     @DeleteMapping("/{id}")
     public void excluirEscala(@PathVariable Long id) {
-        escalaRepository.deleteById(id);
+        escalaRepository.findById(id).ifPresent(e -> {
+            escalaRepository.delete(e);
+            avisos.reuniaoCancelada(e);
+        });
     }
 
     // ATUALIZADO: O PDF agora respeita o departamento (para não imprimir a escala da Mídia junto com o Louvor)

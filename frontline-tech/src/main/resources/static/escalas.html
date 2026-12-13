@@ -270,7 +270,7 @@
             <h3 id="tituloReuniao">Marcar reunião</h3>
             <button type="button" class="btn-icon" style="border: 0; min-width: 44px; min-height: 44px; color: var(--perigo); font-size: 20px;" onclick="fecharReuniao()" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
-        <p style="margin: 0 0 16px; color: var(--texto-suave); font-size: 14px; max-width: 65ch;">Aparece no Início de quem você chamar, pedindo confirmação.<span id="avisoCiente"> A liderança do Frontline deste ministério também vê, só para ficar ciente.</span></p>
+        <p style="margin: 0 0 16px; color: var(--texto-suave); font-size: 14px; max-width: 65ch;">Aparece no Início de quem você chamar, pedindo confirmação.<span id="avisoCiente"> A liderança do Frontline deste ministério também vê, só para ficar ciente.</span><span id="avisoRemarcar"> Se mudar o dia ou a hora, quem já estava chamado recebe um aviso e confirma de novo.</span></p>
         <div class="dupla">
             <input type="text" id="nomeReuniao" class="campo-data" placeholder="Assunto e hora (ex.: Alinhamento, 19h30)" maxlength="120">
             <input type="date" id="dataReuniao" class="campo-data" aria-label="Data da reunião" onchange="renderizarConvidados()">
@@ -614,6 +614,7 @@
 
     function abrirReuniao(data, reuniao) {
         idReuniaoEditada = reuniao ? reuniao.id : null;
+        document.getElementById('avisoRemarcar').hidden = !reuniao;
         convidados = new Set(reuniao ? equipeDe(reuniao).map(p => p.nome) : liderados().map(m => m.nome));
         deFora = [...convidados];
         document.getElementById('nomeReuniao').value = reuniao ? tituloLimpo(reuniao.titulo) : '';
@@ -982,7 +983,9 @@
     }
 
     async function excluirEscala(id) {
-        if (!confirm("Atenção: Tem certeza que deseja deletar esta escala permanentemente?")) return;
+        const reuniao = tipoEvento(escalasDB.find(e => e.id == id)?.titulo) === 'EQUIPE';
+        if (!confirm(reuniao ? 'Cancelar esta reunião? Ela some do Início de todos, e quem foi chamado será avisado do cancelamento.'
+            : 'Atenção: Tem certeza que deseja deletar esta escala permanentemente?')) return;
         
         try {
             const res = await fetch(`/api/escalas/${id}`, { method: 'DELETE', headers: getHeaders });

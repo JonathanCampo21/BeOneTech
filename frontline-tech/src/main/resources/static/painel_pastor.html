@@ -250,7 +250,7 @@
     <div class="janela" role="dialog" aria-modal="true" aria-labelledby="tEditar">
         <button class="fechar" type="button" onclick="fecharJanela('janelaEditar')" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
         <h2 id="tEditar">Editar evento</h2>
-        <p class="data">Muda em todas as áreas deste evento.</p>
+        <p class="data">Muda em todas as áreas deste evento.<span id="avisoRemarcar"> Se mudar o dia ou a hora, quem foi chamado recebe um aviso e confirma de novo.</span></p>
         <div class="campo"><label for="editTitulo">Título</label><input type="text" id="editTitulo" autocomplete="off"></div>
         <div class="campo"><label for="editData">Data</label><input type="date" id="editData"></div>
         <button class="btn-principal" type="button" id="btnSalvarEdicao" onclick="salvarEdicaoEvento()"><i class="fas fa-save" aria-hidden="true"></i> Salvar</button>
@@ -513,7 +513,7 @@
 
     async function excluirEventoAtual() {
         const ev = eventosAgrupados[eventoAbertoChave];
-        if (!ev || !confirm(`Apagar "${ev.titulo}" de ${ev.data.split('-').reverse().join('/')}? Some de todas as áreas deste evento e não dá para desfazer.`)) return;
+        if (!ev || !confirm(`Apagar "${ev.titulo}" de ${ev.data.split('-').reverse().join('/')}? Some de todas as áreas deste evento e não dá para desfazer.${tipoEvento(ev.escalas[0].titulo) !== 'CULTO' ? ' Quem foi chamado será avisado do cancelamento.' : ''}`)) return;
         const btn = document.getElementById('btnApagar');
         btn.disabled = true;
         try {
@@ -528,6 +528,7 @@
         if (!ev) return;
         document.getElementById('editTitulo').value = ev.titulo;
         document.getElementById('editData').value = ev.data;
+        document.getElementById('avisoRemarcar').hidden = tipoEvento(ev.escalas[0].titulo) === 'CULTO';
         fecharJanela('janelaEvento'); abrirJanela('janelaEditar');
     }
 
