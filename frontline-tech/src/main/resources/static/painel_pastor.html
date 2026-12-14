@@ -78,16 +78,21 @@
         .ok { margin: 0; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--sucesso) 12%, transparent); color: var(--sucesso); font-weight: 800; }
         .vazio { margin: 0; color: var(--texto-suave); }
 
-        .eventos-grupo h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 6px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
-        .eventos-grupo:first-child h3 { margin-top: 0; }
+        /* Agenda por dia: a data uma vez, e ao lado tudo o que acontece nela */
+        .dia-agenda { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1.5px solid var(--borda); scroll-margin-top: 16px; }
+        .dia-agenda:first-child { border-top: 0; padding-top: 0; }
+        .dia-agenda:last-child { padding-bottom: 0; }
+        .dia-agenda h3 { margin: 0; padding-top: 10px; text-align: center; line-height: 1; border-radius: 8px; }
+        .dia-agenda h3 b { display: block; font: 900 24px/1 "Archivo Expandido", sans-serif; font-variant-numeric: tabular-nums; }
+        .dia-agenda h3 small { display: block; margin-top: 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--texto-suave); }
+        .dia-agenda.hoje h3 b, .dia-agenda.hoje h3 small { color: var(--acao); }
         .evento { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 2px; background: none; border: 0; border-top: 1.5px solid var(--superficie-2); color: var(--texto); text-align: left; cursor: pointer; transition: padding .25s cubic-bezier(.16,1,.3,1); }
         .evento:hover { padding-left: 8px; }
-        .evento .dia { min-width: 46px; text-align: center; line-height: 1; }
-        .evento .dia b { display: block; font: 900 24px "Archivo Expandido", sans-serif; color: var(--cor-tipo); }
-        .evento .dia small { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--texto-suave); }
-        .evento strong { display: block; font-size: 16px; }
-        .evento .sub { font-size: 13px; color: var(--texto-suave); }
-        .evento > i { margin-left: auto; color: var(--cor-tipo); }
+        .evento:first-child { border-top: 0; }
+        .evento .tipo { flex: none; width: 22px; text-align: center; color: var(--cor-tipo); }
+        .evento strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
+        .evento .sub { display: block; font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
+        .evento .seta { margin-left: auto; color: var(--cor-tipo); }
 
         .tipo-CULTO { --cor-tipo: var(--acao); } .tipo-EQUIPE { --cor-tipo: var(--perigo); } .tipo-LIDERANCA { --cor-tipo: var(--texto); }
 
@@ -103,6 +108,7 @@
         .cal-dia.hoje { background: var(--primary); border-color: var(--primary); color: #fff; }
         .cal-dia.fora { visibility: hidden; }
         .pontos { position: absolute; bottom: 6px; display: flex; gap: 3px; }
+        @media (max-width: 480px) { .pontos { bottom: 2px; } }
         .pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-tipo); }
         .cal-dia.hoje .pontos i { background: #fff; }
         .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 700; color: var(--texto-suave); }
@@ -302,7 +308,6 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const NOMES_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const GRUPO_TIPO = { CULTO: 'Cultos e escalas', EQUIPE: 'Reuniões com a equipe', LIDERANCA: 'Reuniões de liderança' };
     const NOME_TIPO = { CULTO: 'Culto / escala', EQUIPE: 'Reunião com a equipe', LIDERANCA: 'Reunião de liderança' };
     const ICONE_TIPO = { CULTO: 'fa-church', EQUIPE: 'fa-users', LIDERANCA: 'fa-user-tie' };
     const PREFIXO = { CULTO: '', EQUIPE: '[EQUIPE] ', LIDERANCA: '[LIDERANÇA] ' };
@@ -450,28 +455,36 @@
             if (evs.length) {
                 el.type = 'button';
                 el.setAttribute('aria-label', `${dia}: ${evs.map(e => e.titulo).join(', ')}`);
-                el.onclick = () => abrirDetalheEvento(evs[0].chave);
-                el.insertAdjacentHTML('beforeend', '<span class="pontos" aria-hidden="true">' + evs.map(e => `<i class="tipo-${e.tipo}"></i>`).join('') + '</span>');
+                el.onclick = () => evs.length > 1 ? irParaDia(evs[0].data) : abrirDetalheEvento(evs[0].chave);
+                el.insertAdjacentHTML('beforeend', '<span class="pontos" aria-hidden="true">' + [...new Set(evs.map(e => e.tipo))].map(t => `<i class="tipo-${t}"></i>`).join('') + '</span>');
             }
             grid.append(el);
         }
         desenharEventos(doMes);
     }
 
+    // Dia com mais de um compromisso: mostra todos na agenda
+    function irParaDia(data) {
+        const dia = document.getElementById(`dia-${data}`);
+        dia.scrollIntoView({ block: 'nearest' });
+        dia.querySelector('h3').focus({ preventScroll: true });
+    }
+
     function desenharEventos(doMes) {
-        doMes.sort((a, b) => a.data.localeCompare(b.data));
-        const html = ['EQUIPE', 'LIDERANCA', 'CULTO'].map(tipo => {
-            const lista = doMes.filter(e => e.tipo === tipo);
-            if (!lista.length) return '';
-            return `<div class="eventos-grupo tipo-${tipo}"><h3><i class="fas ${ICONE_TIPO[tipo]}" aria-hidden="true"></i> ${GRUPO_TIPO[tipo]}</h3>` + lista.map(ev => {
-                const [, m, d] = ev.data.split('-');
+        // No mesmo dia: reuniões pela hora, depois os cultos (que não têm hora)
+        const ordem = ev => `${ev.data} ${ev.tipo === 'CULTO' ? '99:99' : separarHora(ev.titulo).hora || '00:00'} ${ev.titulo}`;
+        doMes.sort((a, b) => ordem(a).localeCompare(ordem(b)));
+        const agora = new Date();
+        const html = [...new Set(doMes.map(ev => ev.data))].map(data => {
+            const [a, m, d] = data.split('-').map(Number), dia = new Date(a, m - 1, d);
+            return `<section class="dia-agenda${dia.toDateString() === agora.toDateString() ? ' hoje' : ''}" id="dia-${data}"><h3 tabindex="-1"><b>${d}</b><small>${MESES[m - 1]}</small><small>${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dia.getDay()]}</small></h3><div>` + doMes.filter(ev => ev.data === data).map(ev => {
                 const onde = UNIDADES.flatMap(u => {
                     const dela = [...new Set(ev.escalas.map(e => chaveNormalizada(e.departamento)).filter(c => unidadeDe(c) === u.chave))];
                     if (!dela.length) return [];
-                    return areaFrontline || dela.length === u.ministerios.length ? [u.nome] : dela.map(c => `${u.nome} · ${configDe(c).nome}`);
+                    return areaFrontline || dela.length === u.ministerios.length ? [u.nome] : [`${u.nome} · ${dela.map(c => configDe(c).nome).join(', ')}`];
                 });
-                return `<button class="evento tipo-${tipo}" type="button" data-chave="${esc(ev.chave)}"><span class="dia"><b>${d}</b><small>${MESES[Number(m) - 1]}</small></span><span><strong>${esc(ev.titulo)}</strong><span class="sub">${esc(onde.join(', '))}</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>`;
-            }).join('') + '</div>';
+                return `<button class="evento tipo-${ev.tipo}" type="button" data-chave="${esc(ev.chave)}"><i class="tipo fas ${ICONE_TIPO[ev.tipo]}" role="img" aria-label="${NOME_TIPO[ev.tipo]}"></i><span><strong>${esc(ev.titulo)}</strong>${onde.map(o => `<span class="sub">${esc(o)}</span>`).join('')}</span><i class="seta fas fa-arrow-right" aria-hidden="true"></i></button>`;
+            }).join('') + '</div></section>';
         }).join('');
         const area = document.getElementById('areaEventos');
         area.innerHTML = html || '<p class="vazio">Nada agendado neste mês.</p>';
