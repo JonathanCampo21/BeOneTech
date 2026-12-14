@@ -40,7 +40,10 @@
         input:disabled { opacity: 0.5; cursor: not-allowed; }
         .tambem-lider { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 15px; cursor: pointer; }
         .tambem-lider[hidden] { display: none; }
-        .tambem-lider input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
+        .tambem-lider input { appearance: none; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 2px solid var(--texto-suave); cursor: pointer; }
+        .tambem-lider input:checked { background: var(--primary); border-color: var(--primary); }
+        .tambem-lider input:checked::before { content: ""; width: 12px; height: 6px; border: solid var(--no-primary); border-width: 0 0 3px 3px; transform: translateY(-2px) rotate(-45deg); }
+        .tambem-lider input:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
         .tambem-lider small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
         
         .admin-only, .boss-only { display: none !important; }
@@ -96,7 +99,7 @@
         <p style="color: var(--text-dim);">Gerencie exclusivamente os membros ativos desta extensão.</p>
     </div>
 
-    <div class="card boss-only" id="cardCadastro" style="background:#111; border:1px solid var(--borda); padding:20px; border-radius:12px; margin-bottom:30px; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda));">
+    <div class="card boss-only" id="cardCadastro" style="background:var(--superficie); border:1px solid var(--borda); padding:20px; border-radius:12px; margin-bottom:30px; border-color: color-mix(in srgb, var(--primary) 40%, var(--borda));">
         <h3 id="tituloFormMembro"><i class="fas fa-user-plus highlight"></i> Novo Cadastro / Vínculo</h3>
         
         <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:15px; margin-top:15px;">
@@ -113,7 +116,7 @@
 
         <div id="secaoPrivilegios" style="display:grid; grid-template-columns: 1fr; margin-top: 15px;">
             <div id="boxCargo">
-                <label style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase;">Nível hierárquico NESTE ministério:</label>
+                <label style="font-size: 12px; color: var(--texto-suave); font-weight: bold; text-transform: uppercase;">Nível hierárquico NESTE ministério:</label>
                 <select id="cargoMembro" style="margin-top: 5px;">
                     <option value="MEMBRO">Membro Comum</option>
                     <option value="LIDER">Líder (Gerente de Escalas)</option>
@@ -128,10 +131,10 @@
         </label>
         <p id="avisoCargo" style="margin: 15px 0 0; font-size: 14px; line-height: 1.5;" hidden></p>
 
-        <p style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0;"><i class="fas fa-tags"></i> Selecione a(s) função(ões) dele NESTE ministério:</p>
+        <p style="font-size: 12px; color: var(--texto-suave); font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0;"><i class="fas fa-tags"></i> Selecione a(s) função(ões) dele NESTE ministério:</p>
         <div class="funcoes-grid" id="listaFuncoes"></div>
         
-        <button id="btnSalvarMembro" onclick="salvarMembro()" style="width:100%; padding:15px; background:var(--primary); color:#000; border:none; border-radius:6px; font-weight:900; font-size:16px; cursor:pointer; font-family: var(--fonte-texto); text-transform: uppercase; letter-spacing: 1px;">Cadastrar Membro</button>
+        <button id="btnSalvarMembro" onclick="salvarMembro()" style="width:100%; padding:15px; background:var(--primary); color:var(--no-primary); border:none; border-radius:6px; font-weight:900; font-size:16px; cursor:pointer; font-family: var(--fonte-texto); text-transform: uppercase; letter-spacing: 1px;">Cadastrar Membro</button>
     </div>
 
     <div class="search-container">
@@ -296,7 +299,7 @@
             const doFrontline = ehLiderFrontline(m, deptAtual);
             let tagsHtml = fazTudo(m.funcao, deptAtual) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>'
                 : funcoesDesteDepto.map(f => `<span class="tag-funcao">${f}</span>`).join('');
-            if (tagsHtml === '' && !doFrontline) tagsHtml = '<span class="tag-funcao" style="color: gray; border-color:var(--borda);">Voluntário Geral</span>';
+            if (tagsHtml === '' && !doFrontline) tagsHtml = '<span class="tag-funcao" style="color: var(--texto-suave); border-color:var(--borda);">Voluntário Geral</span>';
 
             let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual) : [];
             let tagOutros = deptsOutros.length > 0 ? `<span class="tag-outros-depts" title="Acessos globais"><i class="fas fa-layer-group"></i> Serve também em: ${deptsOutros.map(d => unidadeDe(d) === unidadeDe(deptAtual) ? configDe(d).nome : configDe(d).unidadeNome + ' · ' + configDe(d).nome).join(', ')}</span>` : '';

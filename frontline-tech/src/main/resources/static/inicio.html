@@ -194,7 +194,7 @@
         <div data-avisos="convite" style="margin-bottom: 24px;" hidden></div>
         <div id="listaCompromissos"></div>
         <div id="listaMinhasEscalas">
-            <p style="color: gray; font-style: italic;">Buscando escalas na rede...</p>
+            <p style="color: var(--texto-suave); font-style: italic;">Buscando escalas na rede...</p>
         </div>
     </div>
 
@@ -219,9 +219,9 @@
     </div>
     <div class="genie-content" style="padding-top: 20px;">
         <div class="detalhe-box" style="grid-column: 1 / -1;">
-            <h5 style="color: var(--aviso); border-bottom-color: #333;"><i class="fas fa-calendar-times"></i> Membros Indisponíveis</h5>
+            <h5 style="color: var(--aviso); border-bottom-color: var(--borda);"><i class="fas fa-calendar-times"></i> Membros Indisponíveis</h5>
             <div id="listaFaltasMes" style="margin-top: 15px; ">
-                <p style="color: gray; text-align: center; font-style: italic;">Carregando dados...</p>
+                <p style="color: var(--texto-suave); text-align: center; font-style: italic;">Carregando dados...</p>
             </div>
         </div>
     </div>
@@ -261,7 +261,7 @@
             <h4><i class="fas fa-clipboard-check"></i> Controle de Presença Pós-Culto</h4>
             <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;">Atenção: Marcar 'Falta' aqui vai notificar diretamente o Painel do Pastor.</p>
             <div id="listaNomesChamada">
-                <p style="font-size: 12px; color: gray;">Carregando chamada...</p>
+                <p style="font-size: 12px; color: var(--texto-suave);">Carregando chamada...</p>
             </div>
             <button class="btn-salvar-chamada" id="btnSalvarChamada" onclick="salvarChamadaLider()"><i class="fas fa-save"></i> Salvar Alterações</button>
         </div>
@@ -560,7 +560,7 @@
         const container = document.getElementById('listaFaltasMes');
         
         if (faltasDoMesGlobais.length === 0) {
-            container.innerHTML = '<p style="color: gray; text-align: center; font-style: italic;">Nenhuma ausência registrada neste mês.</p>';
+            container.innerHTML = '<p style="color: var(--texto-suave); text-align: center; font-style: italic;">Nenhuma ausência registrada neste mês.</p>';
         } else {
             faltasDoMesGlobais.sort((a, b) => new Date(a.data) - new Date(b.data));
             
@@ -573,7 +573,7 @@
                         <strong style="color: var(--texto); font-size: 14px;">${f.nomeMembro}</strong>
                         <div style="color: var(--aviso); font-size: 12px; margin-top: 4px; font-weight: bold; text-transform: uppercase;">${f.motivo || 'Indisponível'}</div>
                     </div>
-                    <div style="background: var(--superficie-2); color: #ccc; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid var(--borda);">
+                    <div style="background: var(--superficie-2); color: var(--texto); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid var(--borda);">
                         <i class="fas fa-calendar-day"></i> ${d}
                     </div>
                 </div>`;
@@ -643,7 +643,7 @@
                             </div>
                         </div>`;
                 });
-            } else { htmlRepertorio = '<p style="font-size:12px; color:gray; font-style:italic;">Não definido pelo líder ainda.</p>'; }
+            } else { htmlRepertorio = '<p style="font-size:12px; color: var(--texto-suave); font-style:italic;">Não definido pelo líder ainda.</p>'; }
             document.getElementById('modalEscalaRepertorio').innerHTML = htmlRepertorio;
         }
 
@@ -666,7 +666,7 @@
                     nomesParaChamada.push(lider.nome);
                 });
             } else {
-                htmlEquipe = '<p style="font-size:12px; color:gray;">Nenhum líder cadastrado nesse departamento.</p>';
+                htmlEquipe = '<p style="font-size:12px; color: var(--texto-suave);">Nenhum líder cadastrado nesse departamento.</p>';
             }
         } else {
             const equipeFormatada = agruparEquipe(escalaAtualAberta.equipe);
@@ -679,7 +679,7 @@
                     nomesParaChamada.push(obj.nome);
                 });
             } else {
-                htmlEquipe = '<p style="font-size:12px; color:gray;">Ninguém escalado.</p>';
+                htmlEquipe = '<p style="font-size:12px; color: var(--texto-suave);">Ninguém escalado.</p>';
             }
         }
         document.getElementById('modalEscalaEquipe').innerHTML = htmlEquipe;
@@ -719,7 +719,7 @@
 
     async function carregarTabelaDeChamada(nomesNaEscala, dataDoEvento) {
         const containerNomes = document.getElementById('listaNomesChamada');
-        containerNomes.innerHTML = '<p style="color:gray; font-size:12px;"><i class="fas fa-spinner fa-spin"></i> Puxando livro de presenças...</p>';
+        containerNomes.innerHTML = '<p style="color: var(--texto-suave); font-size:12px;"><i class="fas fa-spinner fa-spin"></i> Puxando livro de presenças...</p>';
         estadoChamada = {};
 
         try {

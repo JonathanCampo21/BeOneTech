@@ -87,7 +87,7 @@
         <button onclick="fecharHistorico()" style="background: none; border: none; color: var(--texto); font-size: 20px; cursor: pointer;"><i class="fas fa-times"></i></button>
     </div>
     <div id="listaHistorico" style="display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto;">
-        <p style="text-align: center; color: gray;">Buscando radar...</p>
+        <p style="text-align: center; color: var(--texto-suave);">Buscando radar...</p>
     </div>
 </div>
 
@@ -137,17 +137,17 @@
         <h3 id="tituloForm"><i class="fas fa-user-plus highlight"></i> Criar Novo Acesso</h3>
         <div class="form-row">
             <div>
-                <label for="selectMembro" style="font-size: 12px; color: gray;">Pessoa:</label>
+                <label for="selectMembro" style="font-size: 12px; color: var(--texto-suave);">Pessoa:</label>
                 <select id="selectMembro">
                     <option value="">-- Selecione o Membro --</option>
                 </select>
             </div>
             <div id="boxNome" hidden>
-                <label for="novoNome" style="font-size: 12px; color: gray;">Nome (é com ele que a pessoa entra):</label>
+                <label for="novoNome" style="font-size: 12px; color: var(--texto-suave);">Nome (é com ele que a pessoa entra):</label>
                 <input type="text" id="novoNome" placeholder="Nome e sobrenome" autocomplete="off">
             </div>
             <div>
-                <label style="font-size: 12px; color: gray;">Definir Nível:</label>
+                <label style="font-size: 12px; color: var(--texto-suave);">Definir Nível:</label>
                 <select id="novoCargo">
                     <option value="MEMBRO">Membro Comum</option>
                     <option value="LIDER">Líder de Ministério</option>
@@ -162,7 +162,7 @@
                 <div id="listaFrontline"></div>
             </fieldset>
             <div>
-                <label style="font-size: 12px; color: gray;">Senha de Acesso:</label>
+                <label style="font-size: 12px; color: var(--texto-suave);">Senha de Acesso:</label>
                 <input type="password" id="novaSenha" placeholder="Senha inicial">
             </div>
             <div style="display: flex; align-items: flex-end;">
@@ -423,7 +423,7 @@
                             </div>
                         </div>
                     </div>
-                    <div style="font-size: 11px; color: gray; text-transform: uppercase; background: var(--superficie-2); padding: 4px 8px; border-radius: 4px;">
+                    <div style="font-size: 11px; color: var(--texto-suave); text-transform: uppercase; background: var(--superficie-2); padding: 4px 8px; border-radius: 4px;">
                         ${m.cargo}
                     </div>
                 </div>`;
