@@ -15,12 +15,21 @@
     <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <link rel="stylesheet" href="compromissos.css">
+    <link rel="stylesheet" href="panorama.css">
     <script>if (unidadeDe(localStorage.getItem('departamentoAtual')) === 'FRONTLINE') location.replace('frontline.html'); // o Início do líder do Frontline é a tela dele</script>
     <script src="auth.js"></script>
     <script src="compromissos.js"></script>
+    <script src="panorama.js"></script>
     <script src="avisos.js" defer></script>
 
     <style>
+        .chamados { list-style: none; margin: 0; padding: 0; }
+        .chamados li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; }
+        .chamados li + li { border-top: 1px solid var(--borda); }
+        .chamados li > span:first-child { flex: 1 1 76px; min-width: 0; overflow-wrap: anywhere; }
+        .chamados b, .chamados small { display: block; line-height: 1.35; }
+        .chamados b { font-size: 15px; color: var(--texto); }
+        .chamados small { font-size: 13px; color: var(--texto-suave); }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 30px; }
         .stat-card { background: var(--superficie); border: 1px solid var(--borda); padding: 25px; border-radius: 12px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: 0.3s; }
         .stat-card:hover { border-color: var(--primary); transform: translateY(-3px); }
@@ -239,7 +248,7 @@
     <div class="genie-content">
         <div class="detalhe-grid" id="gridDetalhesEscala">
             <div class="detalhe-box">
-                <h5><i class="fas fa-users"></i> Equipe Escalada</h5>
+                <h5><i class="fas fa-users"></i> <span id="modalEscalaQuem">Equipe Escalada</span></h5>
                 <div id="modalEscalaEquipe" style="font-size: 14px; line-height: 1.6; color: #ddd;">Carregando...</div>
             </div>
             
@@ -416,16 +425,7 @@
             
             if(resLouvores.ok) louvoresGlobais = await resLouvores.json();
             
-            const promessasMembros = ministeriosDasUnidades().map(async d => {
-                try {
-                    const r = await fetch(`/api/membros?departamento=${encodeURIComponent(d)}`, { headers: getHeaders });
-                    return r.ok ? await r.json() : [];
-                } catch(e) { return []; }
-            });
-            const arraysMembros = await Promise.all(promessasMembros);
-            const mapaUnicos = {};
-            arraysMembros.flat().forEach(m => { if (m && (m.id || m.nome)) mapaUnicos[m.id || m.nome.trim().toLowerCase()] = m; });
-            membrosGlobais = Object.values(mapaUnicos);
+            membrosGlobais = await fetch('/api/membros', { headers: getHeaders }).then(r => r.ok ? r.json() : []).catch(() => []);
 
             if(resEscalas.ok) {
                 todasEscalas = await resEscalas.json();
@@ -647,27 +647,17 @@
             document.getElementById('modalEscalaRepertorio').innerHTML = htmlRepertorio;
         }
 
+        document.getElementById('modalEscalaQuem').textContent = isReuniao ? 'Quem foi chamado' : 'Equipe Escalada';
         let htmlEquipe = '';
         let nomesParaChamada = [];
 
         if (isReuniao) {
-            const lideresDoDepto = chamadosLideranca(membrosGlobais, escalaAtualAberta);
-
-            if (lideresDoDepto.length > 0) {
-                lideresDoDepto.forEach(lider => {
-                    let status = respostaNaEscala(escalaAtualAberta, lider.nome);
-                    let cor = status === 'CONFIRMADO' ? 'var(--sucesso)' : (status === 'RECUSADO' ? 'var(--perigo)' : 'var(--aviso)');
-                    let badge = status === 'CONFIRMADO' ? 'Confirmado' : (status === 'RECUSADO' ? 'Ausente' : 'Pendente');
-                    
-                    htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed var(--borda); padding-bottom:5px; display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: var(--texto);"><i class="fas fa-circle" style="color: ${cor}; font-size: 11px; margin-right: 8px;"></i> ${lider.nome}</span>
-                        <span style="color: var(--text-dim); font-size: 11px; text-transform: uppercase; border: 1px solid var(--borda); padding: 2px 6px; border-radius: 4px;">${badge}</span>
-                    </div>`;
-                    nomesParaChamada.push(lider.nome);
-                });
-            } else {
-                htmlEquipe = '<p style="font-size:12px; color: var(--texto-suave);">Nenhum líder cadastrado nesse departamento.</p>';
-            }
+            // Todos os chamados, de todas as áreas da reunião; a chamada (mais abaixo) continua só com os desta área
+            const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+            htmlEquipe = chamadosDaReuniao(membrosGlobais, mesmaReuniao(todasEscalas, escalaAtualAberta)).map(p =>
+                `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel)}</small></span>${seloResposta(p.resposta)}</li>`).join('');
+            htmlEquipe = htmlEquipe ? `<ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Nenhum líder cadastrado nesse departamento.</p>';
+            nomesParaChamada = chamadosLideranca(membrosGlobais, escalaAtualAberta).map(m => m.nome);
         } else {
             const equipeFormatada = agruparEquipe(escalaAtualAberta.equipe);
             if (equipeFormatada.length > 0) {
