@@ -106,7 +106,6 @@ document.addEventListener("DOMContentLoaded", () => {
             a.after(area);
         });
         document.querySelectorAll('#sidebar :is(a[href="louvores.html"], a[href="membros.html"])').forEach(a => a.remove());
-        document.querySelectorAll('#sidebar > a[href="ministerio.html"]').forEach(a => { a.innerHTML = '<i class="fas fa-bullhorn" aria-hidden="true"></i> Quem somos'; });
     }
 
     if (cfg.ministerio !== 'LOUVOR') {

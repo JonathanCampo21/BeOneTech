@@ -16,8 +16,6 @@ public interface MembroRepository extends JpaRepository<Membro, Long> {
     // Os métodos para listar em ordem alfabética
     List<Membro> findAllByOrderByNomeAsc();
 
-    List<Membro> findByCargoOrderByNomeAsc(String cargo);
-
     // O método para pesquisar e ordenar
     List<Membro> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
 
