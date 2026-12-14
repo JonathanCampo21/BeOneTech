@@ -2,6 +2,7 @@
 // Depende de /unidades.js e compromissos.css.
 (function () {
   const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const nomeDoMes = data => { const m = new Date(data + 'T12:00').toLocaleDateString('pt-BR', { month: 'long' }); return m[0].toUpperCase() + m.slice(1); };
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const areaDe = e => chaveNormalizada(e.departamento || 'LOUVOR');
 
@@ -43,8 +44,9 @@
       <button type="button" class="mudar">Mudar</button></div>`;
   }
 
-  /** Desenha os compromissos em "lista". verDetalhes(escala, clique) abre o evento; recarregar() roda depois de responder. */
-  function mostrarCompromissos(lista, resumo, grupos, { user, verDetalhes, recarregar }) {
+  /** Desenha os compromissos em "lista" (porMes: com o nome do mês antes de cada grupo) e devolve quantos esperam resposta.
+   *  verDetalhes(escala, clique) abre o evento; recarregar() roda depois de responder. */
+  function mostrarCompromissos(lista, resumo, grupos, { user, verDetalhes, recarregar, porMes }) {
     const pendentes = grupos.filter(g => papelNoEvento(user, g[0]) === 'CONFIRMA' && g.some(e => respostaNaEscala(e, user.nome) === 'PENDENTE')).length;
     resumo.innerHTML = pendentes
       ? `<strong class="espera">${pendentes === 1 ? '1 compromisso espera' : pendentes + ' compromissos esperam'} a sua resposta.</strong>`
@@ -56,7 +58,8 @@
       const onde = g.map(x => configDe(areaDe(x))).map(c => `${c.nome} · ${c.unidadeNome}`);
       const oQue = tipo === 'CULTO' ? (funcoes.length ? `Você: <strong>${esc(funcoes.join(', '))}</strong>` : 'Você está na escala')
         : tipo === 'LIDERANCA' ? 'Reunião de liderança' : 'Reunião da equipe';
-      return `<article class="compromisso un-${unidadeDe(areaDe(e))}" data-i="${i}">
+      const mudouMes = porMes && (!i || grupos[i - 1][0].data.slice(0, 7) !== e.data.slice(0, 7));
+      return `${mudouMes ? `<h3 class="mes">${nomeDoMes(e.data)}</h3>` : ''}<article class="compromisso un-${unidadeDe(areaDe(e))}" data-i="${i}">
         <div class="quando"><b>${dia}</b><span>${MESES[Number(mes) - 1]}</span></div>
         <div><h4>${esc(tituloLimpo(e.titulo))}</h4><p>${oQue}<br>${esc(onde.length > 2 ? onde.length + ' áreas' : onde.join(' e '))}</p>
           <button type="button" class="ver">Ver detalhes</button></div>
@@ -79,6 +82,7 @@
       if (await enviarResposta(g, b.dataset.resposta)) recarregar();
       else botoes.forEach(x => { x.disabled = false; });
     };
+    return pendentes;
   }
 
   Object.assign(window, { agruparCompromissos, mostrarCompromissos, enviarResposta });

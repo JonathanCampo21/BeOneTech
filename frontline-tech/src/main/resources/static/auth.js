@@ -96,11 +96,14 @@ document.addEventListener("DOMContentLoaded", () => {
         badgeDept.style.color = cfg.cor;
     }
 
-    // Área do Frontline: o menu volta para a tela de liderança, sem as telas que são de unidade
+    // Área do Frontline: o menu volta para a tela de liderança (Início e ministério), sem as telas que são de unidade
     if (cfg.unidade === 'FRONTLINE') {
         document.querySelectorAll('#sidebar > a[href="inicio.html"]').forEach(a => {
             a.href = 'frontline.html';
-            a.innerHTML = '<i class="fas fa-people-arrows" aria-hidden="true"></i> Liderança';
+            const area = document.createElement('a');
+            area.href = 'frontline.html#ministerio';
+            area.innerHTML = `<i class="fas ${cfg.icone}" aria-hidden="true"></i> ${cfg.nome}`;
+            a.after(area);
         });
         document.querySelectorAll('#sidebar :is(a[href="dashboard.html"], a[href="louvores.html"], a[href="membros.html"])').forEach(a => a.remove());
     }

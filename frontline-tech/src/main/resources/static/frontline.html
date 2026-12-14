@@ -35,8 +35,7 @@
         #sidebar a { color: var(--texto); padding: 11px 12px; margin: 0; min-height: 44px; box-sizing: border-box; border-radius: 6px; gap: 12px; }
         #sidebar a i { width: 18px; text-align: center; color: var(--primary); }
         #sidebar a:hover { background: var(--superficie-2); color: var(--texto); }
-        #sidebar a.active { background: var(--primary); color: #fff; }
-        #sidebar a.active i { color: #fff; }
+        #sidebar a.active i { color: var(--acao); } /* fundo e letra do item aberto: os mesmos das outras telas */
         #sidebar a.un-beone i { color: var(--letra-beone); } #sidebar a.un-base i { color: var(--letra-base); }
         #sidebar a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         #sidebar .btn-sair { color: var(--perigo); margin-top: auto; }
@@ -87,6 +86,28 @@
         .compromissos { margin-bottom: 0; }
         .compromisso { border: 2px solid var(--borda); border-radius: 0; }
         #secCompromissos .avisos { margin-bottom: 14px; border-radius: 0; }
+        /* Início (o que é da pessoa) e o ministério (pessoas e escalas dele). No computador o menu lateral já mostra os dois; no celular ele fica fechado */
+        .abas { display: none; margin: 14px 0 26px; border: 2px solid var(--borda); border-radius: 8px; overflow: hidden; }
+        @media (max-width: 850px) { .abas { display: flex; } }
+        .abas a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 10px; color: var(--texto); font: 900 13px/1.2 "Archivo Expandido", sans-serif; text-transform: uppercase; text-decoration: none; overflow-wrap: anywhere; }
+        .abas a + a { border-left: 2px solid var(--borda); }
+        .abas a:not([aria-current]):hover { background: var(--superficie-2); }
+        .abas a[aria-current] { background: var(--texto); color: var(--fundo); }
+        .abas a:focus-visible { outline: 3px solid var(--primary); outline-offset: -5px; }
+        .conta { min-width: 22px; padding: 3px 5px; box-sizing: border-box; border-radius: 11px; background: var(--primary); color: #fff; font-size: 12px; text-align: center; }
+        #sidebar .conta { margin-left: auto; }
+        .conta[hidden], .selo[hidden] { display: none; }
+        h1:focus { outline: none; }
+        .compromissos .mes { margin: 12px 0 0; font: 900 13px/1.2 "Archivo Expandido", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+        .compromissos .mes:first-child { margin-top: 0; }
+        #vistaInicio .sec { margin: 44px 0 0; font-size: 24px; letter-spacing: -.02em; }
+        #vistaInicio section:first-child .sec { margin-top: 32px; }
+        .ver-equipe { min-height: 44px; padding: 0; background: none; border: 0; color: var(--texto); font: 800 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .ver-equipe:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .un.FRONTLINE .ver-equipe { display: block; }
+        .un .ver-equipe + a { margin-left: 16px; }
+        .un .quem-vai li { flex-wrap: wrap; gap: 0 12px; }
+        .un .quem-vai b { display: inline; margin: 0; font: 700 15px/1.4 var(--fonte-texto); letter-spacing: 0; }
         .quem-vai { grid-column: 1 / -1; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px solid var(--borda); list-style: none; }
         .quem-vai li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
         .quem-vai li span { color: var(--texto-suave); text-align: right; }
@@ -97,6 +118,7 @@
         .lista li i { font-style: normal; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; text-align: right; }
         .vazio { color: var(--texto-suave); padding: 12px 0; }
         @container (max-width: 520px) { .un.FRONTLINE { grid-template-columns: minmax(0, 1fr); gap: 14px; } .un.FRONTLINE .acoes { grid-template-columns: 1fr 1fr; } .un .acoes a { padding: 0 8px; } }
+        @container (max-width: 520px) { .un .ver-equipe + a { margin-left: 0; } }
         @container (max-width: 520px) { .selo { display: none; } h1 { font-size: calc((100cqi - 24px) / (var(--n, 9) * .9)); } }
     </style>
 </head>
@@ -111,6 +133,7 @@
 <aside class="sidebar" id="sidebar">
     <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</div>
     <div class="quem"><strong id="quemNome"></strong><span id="quemCargo"></span></div>
+    <a href="#inicio" data-vista="inicio"><i class="fas fa-home" aria-hidden="true"></i> Início <span class="conta" hidden></span></a>
     <p class="grupo">Áreas que você lidera</p>
     <nav id="navAreas" aria-label="Áreas do Frontline"></nav>
     <p class="grupo" id="grupoUnidades"></p>
@@ -124,17 +147,30 @@
 <div class="main-content">
 <button class="btn-modo no-canto" type="button"></button>
 <main class="pagina">
-    <h1><span id="nomeMinisterio"></span><span class="linha-juntos"><span class="bloco">Frontline</span><span class="selo" aria-hidden="true" id="selo"></span></span></h1>
+    <nav class="abas" aria-label="Partes desta tela">
+        <a href="#inicio" data-vista="inicio">Início <span class="conta" hidden></span></a>
+        <a href="#ministerio" data-vista="ministerio" id="abaMinisterio"></a>
+    </nav>
+    <h1 tabindex="-1"><span id="nomeMinisterio"></span><span class="linha-juntos"><span class="bloco" id="nomeBloco">Frontline</span><span class="selo" aria-hidden="true" id="selo"></span></span></h1>
 
+    <div id="vistaInicio">
+        <section id="secCompromissos">
+            <h2 class="sec">Suas escalas</h2>
+            <p class="resumo" id="resumoEscalas" aria-live="polite">Carregando…</p>
+            <div data-avisos="convite" hidden></div>
+            <div id="listaEscalas"></div>
+        </section>
+        <section>
+            <h2 class="sec">Suas reuniões</h2>
+            <p class="resumo" id="resumoReunioes" aria-live="polite">Carregando…</p>
+            <div id="listaReunioes"></div>
+            <ul class="lista" id="conduz" aria-label="Reuniões que você conduz"></ul>
+        </section>
+    </div>
+
+    <div id="vistaMinisterio" hidden>
     <div class="duas" id="duas" aria-live="polite"><p class="un">Carregando…</p></div>
     <aside class="postit" id="postit" hidden aria-label="Pendências"><ul id="pendencias"></ul></aside>
-
-    <section id="secCompromissos">
-        <h2 class="sec">Seus compromissos</h2>
-        <p class="resumo" id="resumoCompromissos" aria-live="polite"></p>
-        <div data-avisos="convite" hidden></div>
-        <div id="listaCompromissos"></div>
-    </section>
 
     <section id="panorama"></section>
 
@@ -145,6 +181,7 @@
 
     <h2 class="sec">Serve nas duas <em id="qtdDuas"></em></h2>
     <ul class="lista" id="servemNasDuas"></ul>
+    </div>
 </main>
 </div>
 
@@ -156,8 +193,26 @@
 
     const ministerio = ministerioDe(chave);
     const cfg = configDe(chave);
-    document.getElementById('nomeMinisterio').textContent = cfg.nome;
-    document.querySelector('h1').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "frontline" tem 9
+    document.getElementById('abaMinisterio').textContent = cfg.nome;
+
+    // Início: o que é da pessoa. #ministerio: as escalas e as pessoas da área. O endereço guarda a aba (voltar e recarregar funcionam)
+    function mostrarVista() {
+        const vista = location.hash === '#ministerio' ? 'ministerio' : 'inicio', noInicio = vista === 'inicio';
+        const primeiro = String(usuario.nome || '').trim().split(/\s+/)[0];
+        document.getElementById('vistaInicio').hidden = !noInicio;
+        document.getElementById('vistaMinisterio').hidden = noInicio;
+        document.getElementById('nomeMinisterio').textContent = noInicio ? 'Olá,' : cfg.nome;
+        document.getElementById('nomeBloco').textContent = noInicio ? primeiro : 'Frontline';
+        document.getElementById('selo').hidden = noInicio;
+        document.querySelector('h1').style.setProperty('--n', Math.max(9, (noInicio ? primeiro : cfg.nome).length)); // "frontline" tem 9
+        document.title = `Frontline - ${noInicio ? 'Início' : cfg.nome}`;
+        document.querySelectorAll('[data-vista]').forEach(a => {
+            const atual = a.dataset.vista === vista;
+            if (a.closest('#sidebar')) a.classList.toggle('active', atual);
+            if (atual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+    }
+    window.addEventListener('hashchange', () => { mostrarVista(); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); });
     document.getElementById('selo').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "juventude" tem 9
     document.getElementById('selo').innerHTML = `${cfg.nome}<br>da<br>juventude`;
 
@@ -180,19 +235,40 @@
 
     // Escalas e reuniões em que a pessoa está, de todas as áreas, com Vou / Não vou (o mesmo do Início das unidades)
     function mostrarMeus(escalas) {
-        const lista = document.getElementById('listaCompromissos'), resumo = document.getElementById('resumoCompromissos');
-        const grupos = agruparCompromissos(escalas.filter(e => e.data && e.data >= hoje), usuario, chave);
-        mostrarCompromissos(lista, resumo, grupos, {
-            user: usuario, verDetalhes: abrirQuemVai,
-            recarregar: async () => mostrarMeus(await buscarEscalas()),
-        });
-        if (!grupos.length) resumo.textContent = 'Nenhuma escala ou reunião marcada para você.';
+        const futuras = escalas.filter(e => e.data && e.data >= hoje);
+        const grupos = agruparCompromissos(futuras, usuario, chave).filter(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA'); // o que é só para saber fica no ministério
+        // Reunião que a pessoa marcou e conduz: não pede resposta dela
+        const conduz = futuras.filter(e => tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e) === 'LIDERA' && lideranca(usuario).includes(chaveNormalizada(e.departamento)))
+            .sort((a, b) => a.data.localeCompare(b.data));
+        const parte = (lista, resumo, dela, vazio) => {
+            resumo = document.getElementById(resumo);
+            const esperam = mostrarCompromissos(document.getElementById(lista), resumo, dela, {
+                user: usuario, verDetalhes: abrirQuemVai, porMes: true,
+                recarregar: async () => mostrarMeus(await buscarEscalas()),
+            });
+            if (!esperam) resumo.textContent = dela.length ? 'Você já respondeu tudo.' : vazio;
+            return esperam;
+        };
+        const esperam = parte('listaEscalas', 'resumoEscalas', grupos.filter(g => tipoEvento(g[0].titulo) === 'CULTO'), 'Você não está em nenhuma escala marcada.')
+            + parte('listaReunioes', 'resumoReunioes', grupos.filter(g => tipoEvento(g[0].titulo) !== 'CULTO'), conduz.length ? 'Nenhuma reunião espera a sua resposta.' : 'Nenhuma reunião marcada para você.');
+        document.querySelectorAll('.conta').forEach(c => { c.hidden = !esperam; c.textContent = esperam; c.title = 'Esperam a sua resposta'; });
+        listarReunioes('conduz', conduz, e => 'Você conduz · ' + configDe(chaveNormalizada(e.departamento)).nome);
+    }
+
+    function listarReunioes(id, reunioes, onde) {
+        document.getElementById(id).replaceChildren(...reunioes.map(e => {
+            const li = document.createElement('li');
+            li.innerHTML = '<span></span><i></i>';
+            li.firstChild.textContent = tituloLimpo(e.titulo);
+            li.lastChild.textContent = `${onde(e)} · ${e.data.split('-').reverse().slice(0, 2).join('/')}`;
+            return li;
+        }));
     }
 
     // Abre a lista de quem está no evento, e o que cada um respondeu, dentro do próprio cartão
     function abrirQuemVai(e, ev) {
-        const b = ev.target.closest('.ver'), cartao = b.closest('.compromisso'), aberta = cartao.querySelector('.quem-vai');
-        b.textContent = aberta ? 'Ver detalhes' : 'Fechar detalhes';
+        const b = ev.target.closest('button'), cartao = b.closest('.compromisso, .un'), aberta = cartao.querySelector('.quem-vai');
+        b.textContent = (aberta ? 'Ver ' : 'Fechar ') + (b.classList.contains('ver') ? 'detalhes' : 'equipe');
         b.setAttribute('aria-expanded', !aberta);
         if (aberta) return aberta.remove();
         const pessoas = {};
@@ -245,6 +321,12 @@
                 link.textContent = `Abrir ${u.nome} · ${cfg.nome}`;
                 link.onclick = ev => { ev.preventDefault(); abrirUnidade(c); };
             }
+            if (escalados) {
+                const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ver-equipe', textContent: 'Ver equipe', onclick: ev => abrirQuemVai(escala, ev) });
+                b.setAttribute('aria-expanded', 'false');
+                b.setAttribute('aria-label', `Equipe de ${u.nome}`);
+                if (u === frontline) box.firstChild.append(b); else box.querySelector('a').before(b);
+            }
             duas.append(box);
             avisos.push(...pendencias(escala, configDe(c).funcoes, indisp, louvores));
         });
@@ -261,18 +343,12 @@
             soLideram: new Set(dados.flatMap(d => d.membros).map(m => nomeLimpo(m.nome)).filter(n => !contados.has(n))).size,
         });
 
-        // Reuniões que não são com a pessoa: as que ela marcou no Frontline e as das unidades, só para saber
+        // Todas as reuniões do ministério, no Frontline e nas unidades
         const reunioes = [frontline, ...unidades].flatMap(u => daArea(escalas, u.chave + ':' + ministerio)
-                .filter(e => e.data >= hoje && tipoEvento(e.titulo) !== 'CULTO' && !['', 'CONFIRMA'].includes(papelNoEvento(usuario, e))).map(e => ({ ...e, u })))
+                .filter(e => e.data >= hoje && tipoEvento(e.titulo) !== 'CULTO' && papelNoEvento(usuario, e)).map(e => ({ ...e, u })))
             .sort((a, b) => a.data.localeCompare(b.data));
         document.getElementById('secReunioes').hidden = !reunioes.length;
-        reunioes.forEach(e => {
-            const li = document.createElement('li');
-            li.innerHTML = '<span></span><i></i>';
-            li.querySelector('span').textContent = tituloLimpo(e.titulo);
-            li.querySelector('i').textContent = `${e.u.nome} · ${e.data.split('-').reverse().slice(0, 2).join('/')}`;
-            document.getElementById('reunioes').append(li);
-        });
+        listarReunioes('reunioes', reunioes, e => e.u.nome);
 
         // Quem está nas duas unidades deste ministério
         const ul = document.getElementById('servemNasDuas');
@@ -306,11 +382,11 @@
         cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE').forEach(c => {
             const k = configDe(c);
             const a = document.createElement('a');
-            a.href = 'frontline.html';
+            a.href = '#ministerio';
             a.innerHTML = `<i class="fas ${k.icone}" aria-hidden="true"></i><span></span>`;
             a.querySelector('span').textContent = k.nome;
-            if (c === chave) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
-            a.onclick = ev => { ev.preventDefault(); localStorage.setItem('departamentoAtual', c); location.reload(); };
+            if (c === chave) a.dataset.vista = 'ministerio';
+            else a.onclick = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); localStorage.setItem('departamentoAtual', c); history.replaceState(null, '', '#ministerio'); location.reload(); };
             nav.append(a);
         });
         document.getElementById('grupoUnidades').textContent = cfg.nome;
@@ -338,8 +414,13 @@
             a.onclick = ev => { ev.preventDefault(); abrirUnidade(u.chave + ':' + ministerio); };
             navU.append(a);
         });
+        // Troca de aba não sai da tela: passa na frente do efeito de saída do auth.js e fecha o menu no celular
+        document.querySelectorAll('#sidebar [data-vista]').forEach(a => a.addEventListener('click', ev => {
+            ev.stopImmediatePropagation();
+            if (document.getElementById('sidebar').classList.contains('active')) toggleMenu();
+        }));
     }
-    if (usuario) { montarBarra(); carregar(); }
+    if (usuario) { montarBarra(); mostrarVista(); carregar(); }
 </script>
 </body>
 </html>

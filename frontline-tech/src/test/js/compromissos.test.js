@@ -26,4 +26,13 @@ assert.deepStrictEqual(ids(lia, 'BASE:LOUVOR'), [[3], [4], [1]]);
 assert.deepStrictEqual(ids({ nome: 'Ana', cargo: 'MEMBRO' }, 'BASE:LOUVOR'), [[5]]);
 assert.deepStrictEqual(ids({ nome: 'P', cargo: 'PASTOR' }, 'FRONTLINE:LOUVOR'), [[3, 2], [4]]);
 
+// Um título por mês, só quando pedido; devolve quantos esperam a resposta
+const ana = { nome: 'Ana', cargo: 'MEMBRO' }, lista = {}, resumo = {};
+const dela = ctx.agruparCompromissos([evento(6, '2026-12-21', 'A', 'BASE', 'Ana (Vocal)'), evento(7, '2026-12-28', 'B', 'BASE', 'Ana (Vocal)'),
+  { ...evento(8, '2027-01-04', 'C', 'BASE', 'Ana (Vocal)'), confirmacoes: '{"Ana":"CONFIRMADO"}' }], ana, 'BASE:LOUVOR');
+assert.strictEqual(ctx.mostrarCompromissos(lista, resumo, dela, { user: ana, porMes: true }), 2);
+assert.deepStrictEqual(lista.innerHTML.match(/class="mes">[^<]+/g).map(x => x.split('>')[1]), ['Dezembro', 'Janeiro']);
+ctx.mostrarCompromissos(lista, resumo, dela, { user: ana });
+assert.ok(!lista.innerHTML.includes('class="mes"'));
+
 console.log('ok');
