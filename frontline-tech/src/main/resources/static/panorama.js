@@ -44,15 +44,17 @@
     return unidades.some(u => sem.un[u].pessoas.length) ? linhas.concat({ ...sem, resto: true }) : linhas;
   }
 
-  /** Próximo culto da área e as respostas da equipe dele. */
+  /** Próximo culto da área e as respostas da equipe dele. O culto do Frontline vale para as duas unidades; no mesmo dia, o da unidade vem antes. */
   function proximoCulto(escalas, area, hoje) {
-    const e = escalas.filter(x => x.data >= hoje && tipoEvento(x.titulo) === 'CULTO' && chaveNormalizada(x.departamento || 'LOUVOR') === area)
-      .sort((a, b) => a.data.localeCompare(b.data))[0];
+    const areaDe = x => chaveNormalizada(x.departamento || 'LOUVOR'), geral = 'FRONTLINE:' + ministerioDe(area);
+    const e = escalas.filter(x => x.data >= hoje && tipoEvento(x.titulo) === 'CULTO' && [area, geral].includes(areaDe(x)))
+      .sort((a, b) => a.data.localeCompare(b.data) || (areaDe(b) === area) - (areaDe(a) === area))[0];
     if (!e) return null;
     let conf = {};
     try { conf = JSON.parse(e.confirmacoes || '{}') || {}; } catch (x) { /* resposta com defeito conta como sem resposta */ }
     const nomes = equipeDe(e).map(p => p.nome).filter((n, i, t) => t.findIndex(x => nomeIgual(x, n)) === i);
     const r = { data: e.data, total: nomes.length, sim: 0, nao: 0, pend: 0 };
+    if (areaDe(e) !== area) r.frontline = true;
     nomes.forEach(n => {
       const k = Object.keys(conf).find(c => nomeIgual(c, n));
       r[conf[k] === 'CONFIRMADO' ? 'sim' : conf[k] === 'RECUSADO' ? 'nao' : 'pend']++;
@@ -80,7 +82,7 @@
     const total = dividir(dados.membros);
     let modo = varias ? 'JUNTOS' : unidades[0].chave;
 
-    const escalaTxt = v => v.proximo ? `${diaMes(v.proximo.data)} · ${v.proximo.total} na escala` : 'sem escala';
+    const escalaTxt = v => v.proximo ? `${diaMes(v.proximo.data)} · ${v.proximo.frontline ? 'Frontline' : v.proximo.total + ' na escala'}` : 'sem escala';
     const nomes = v => v.pessoas.map(m => m.nome).sort((a, b) => a.localeCompare(b)).map(esc).join(', ') || 'Ninguém ainda.';
 
     function barra(l, u, rotulo) {
@@ -104,7 +106,7 @@
       const detalhe = us.filter(u => l.un[u.chave]).map(u => {
         const v = l.un[u.chave];
         return `<div class="pan-det">${us.length > 1 ? `<strong>${esc(u.nome)}</strong>` : ''}<p>${nomes(v)}</p>`
-          + (v.proximo ? `<p class="pan-prox">Próximo culto: ${diaMes(v.proximo.data)} ${respostasHtml(v.proximo)}</p>` : '')
+          + (v.proximo ? `<p class="pan-prox">Próximo culto${v.proximo.frontline ? ' (Frontline)' : ''}: ${diaMes(v.proximo.data)} ${respostasHtml(v.proximo)}</p>` : '')
           + (v.area ? `<a href="inicio.html" data-area="${esc(v.area)}">Abrir ${esc(u.nome)} · ${esc(l.nome)}</a>` : '') + '</div>';
       }).join('');
       return `<li><button type="button" class="pan-linha" aria-expanded="false" aria-controls="pan-d${i}">

@@ -41,6 +41,10 @@ const e = (data, titulo, departamento, confirmacoes) => ({ data, titulo, departa
 const prox = window.proximoCulto([e('2026-12-26', 'Culto', 'BEONE:LOUVOR'), e('2026-12-19', 'Culto', 'LOUVOR', '{"ana":"CONFIRMADO","Jose":"RECUSADO"}'),
   e('2026-12-18', '[EQUIPE] Ensaio', 'BEONE:LOUVOR'), e('2026-12-18', 'Culto', 'BASE:LOUVOR'), e('2026-12-01', 'Culto', 'BEONE:LOUVOR')], 'BEONE:LOUVOR', '2026-12-13');
 assert.deepStrictEqual(limpo(prox), { data: '2026-12-19', total: 3, sim: 1, nao: 1, pend: 1 });
+// culto do Frontline vale para as duas unidades, só no mesmo ministério; no mesmo dia, o da unidade vem antes
+const geral = [e('2026-12-26', 'Culto', 'FRONTLINE:LOUVOR'), e('2026-12-20', 'Culto', 'FRONTLINE:JOIN'), e('2026-12-20', '[EQUIPE] Ensaio', 'FRONTLINE:LOUVOR')];
+['BEONE:LOUVOR', 'BASE:LOUVOR'].forEach(a => assert.deepStrictEqual(limpo(window.proximoCulto(geral, a, '2026-12-13')), { data: '2026-12-26', total: 3, sim: 0, nao: 0, pend: 3, frontline: true }));
+assert.strictEqual(window.proximoCulto(geral.concat(e('2026-12-26', 'Culto', 'BASE:LOUVOR')), 'BASE:LOUVOR', '2026-12-13').frontline, undefined);
 assert.strictEqual(window.proximoCulto([], 'BEONE:LOUVOR', '2026-12-13'), null);
 assert.strictEqual(window.proximoCulto([e('2026-12-19', 'Culto', 'BEONE:LOUVOR', 'x')], 'BEONE:LOUVOR', '2026-12-13').pend, 3);
 console.log('ok');

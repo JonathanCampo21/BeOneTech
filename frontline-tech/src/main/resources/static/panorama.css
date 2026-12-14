@@ -84,4 +84,4 @@ html.modo-escuro .pan-marca { box-shadow: inset 0 0 0 1.5px var(--linha); }
     .pan-escala { flex-basis: 128px; }
     .pan-marca { padding: 18px 16px 8px; }
 }
-@media (max-width: 350px) { .pan-modos button { padding: 0 4px; font-size: 11px; } }
+@media (max-width: 350px) { .pan-modos button { padding: 0 4px; font-size: 11px; } .pan-escala { flex-basis: auto; } }
