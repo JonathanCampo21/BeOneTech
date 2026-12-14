@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="marca-frontline">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontline: a juventude da Igreja Batista Atitude em Petrópolis</title>
+    <meta name="description" content="Sexta tem Base, 20h, para adolescentes. Sábado tem Be One, 19h30, para jovens de 18 a 30 anos. Igreja Batista Atitude, Petrópolis.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Frontline: sexta tem Base, sábado tem Be One">
+    <meta property="og:description" content="A juventude da Igreja Batista Atitude em Petrópolis.">
+    <meta property="og:url" content="https://be-one-tech.onrender.com/">
+    <meta property="og:image" content="https://be-one-tech.onrender.com/img/divulgacao.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#f4f1e8">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <link rel="preload" href="fonts/archivo-expandido-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: "Archivo", sans-serif; font-size: 18px; line-height: 1.55; overflow-x: clip; }
+        a { color: inherit; }
+        ::selection { background: #111; color: #f7ef5a; }
+        :root { --lado: clamp(20px, 4.5vw, 72px); }
+
+        /* Papel: o nome do Frontline */
+        .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px var(--lado) 0; }
+        .topo p { font-weight: 700; font-size: 16px; line-height: 1.3; }
+        .entrar { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid #111; border-radius: 8px; font-weight: 800; font-size: 15px; text-decoration: none; transition: background-color .2s, color .2s; }
+        .entrar:hover { background: #111; color: #f4f1e8; }
+        .capa { padding: clamp(20px, 3vw, 40px) var(--lado) clamp(24px, 3vw, 40px); }
+        html.marca-frontline .capa h1 { font: 900 clamp(44px, 17.3vw, 260px)/.86 "Archivo Expandido", sans-serif; letter-spacing: -.04em; text-transform: none; margin-left: -.04em; white-space: nowrap; }
+
+        /* Os dois cartazes: cada culto na cor e na letra da própria marca */
+        .cartazes { display: grid; grid-template-columns: 1fr 1fr; }
+        .cartaz { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(28px, 3.4vw, 52px) var(--lado) clamp(40px, 5vw, 72px); }
+        .cartaz .dia { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.1; }
+        .cartaz h2 { line-height: .9; white-space: nowrap; }
+        .cartaz .hora { line-height: 1; }
+        .cartaz .para { margin-top: 8px; font-weight: 700; font-size: 20px; line-height: 1.3; }
+        .cartaz .texto { margin: 24px 0 32px; max-width: 44ch; font-size: 19px; text-wrap: pretty; }
+        .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 24px; text-align: center; text-decoration: none; line-height: 1.15; transition: background-color .2s, color .2s; }
+        .cartaz .botao { margin-top: auto; }
+
+        .base { --foco: #ffd600; background: #14082e; color: #f6f1ff; font-family: "Bricolage Grotesque", sans-serif; }
+        .base .dia { font-weight: 800; color: #ffd600; }
+        .base h2 { margin: 14px 0 34px; font: 800 clamp(92px, 15.2vw, 268px)/.8 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; text-transform: uppercase; color: #ff6fd0;
+            text-shadow: .01em .01em 0 #3412f0, .02em .02em 0 #3412f0, .03em .03em 0 #3412f0, .04em .04em 0 #3412f0, .05em .05em 0 #3412f0, .06em .06em 0 #3412f0, .07em .07em 0 #3412f0, .08em .08em 0 #3412f0; }
+        .base .hora { font-weight: 800; font-size: clamp(44px, 5.4vw, 88px); letter-spacing: -.03em; color: #ffd600; }
+        .base .botao { background: #ffd600; color: #14082e; border-radius: 999px; font-weight: 800; }
+        .base .botao:hover { background: #ff6fd0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .base h2 { animation: levanta .9s cubic-bezier(.16, 1, .3, 1) .15s backwards; }
+            @keyframes levanta { from { text-shadow: 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0; } }
+        }
+
+        .beone { --foco: #f6d77a; background: #1546d8; color: #fff; }
+        .beone .dia, .beone h2, .beone .hora { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; color: #f6d77a; }
+        .beone .dia { letter-spacing: .02em; color: #fff; }
+        .beone h2 { margin: 14px 0 34px; font-size: clamp(88px, 14.4vw, 254px); line-height: .94; letter-spacing: 0; }
+        .beone .hora { text-transform: none; font-size: clamp(44px, 5.4vw, 88px); }
+        .beone .botao { background: #f6d77a; color: #1a1204; border-radius: 4px; font: 400 18px/1.15 "Anton", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+        .beone .botao:hover { background: #fff; }
+        .cartaz :focus-visible, .fim :focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
+
+        /* Finalidade do Frontline, com o post-it do culto do mês */
+        .proposito { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); align-items: center; gap: 48px clamp(40px, 7vw, 120px); padding: clamp(64px, 9vw, 136px) var(--lado); }
+        html.marca-frontline :is(.proposito, .agenda, .fim) h2 { font: 900 clamp(28px, 3.9vw, 58px)/1.06 "Archivo Expandido", sans-serif; letter-spacing: -.03em; text-transform: none; text-wrap: balance; }
+        .proposito .texto { margin-top: 24px; max-width: 52ch; font-size: 21px; }
+        .proposito .pastor { margin-top: 28px; font-weight: 700; }
+        .postit { justify-self: center; width: min(320px, 100%); padding: 34px 28px 38px; background: #f7ef5a; transform: rotate(-3deg); box-shadow: 0 18px 28px -14px rgb(17 17 17 / .38); }
+        .postit h3 { font: 400 29px/1.15 "Permanent Marker", cursive; }
+        .postit p { margin-top: 14px; font-weight: 600; line-height: 1.45; }
+
+        /* Eventos do ano */
+        .agenda { --foco: #f7ef5a; background: #2546e0; color: #fff; padding: clamp(56px, 7vw, 104px) var(--lado); }
+        .agenda ul { list-style: none; margin-top: clamp(28px, 3.4vw, 48px); }
+        .agenda li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px 32px; padding: 26px 0; border-top: 3px solid #fff; }
+        html.marca-frontline .agenda h3 { font: 900 clamp(34px, 6.6vw, 104px)/.95 "Archivo Expandido", sans-serif; letter-spacing: -.04em; text-transform: none; }
+        .agenda li p { font-size: 19px; line-height: 1.35; text-align: right; }
+        .agenda li strong { display: block; color: #f7ef5a; font-weight: 800; }
+        .agenda .aviso { padding-top: 26px; border-top: 3px solid #fff; }
+
+        .fim { --foco: #f7ef5a; background: #111; color: #f4f1e8; padding: clamp(56px, 8vw, 120px) var(--lado) 32px; }
+        .fim .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 clamp(56px, 7vw, 96px); }
+        .fim .base.botao { background: #ff6fd0; color: #14082e; border-radius: 999px; font-weight: 800; }
+        .fim .beone.botao { background: #1546d8; color: #f6d77a; border-radius: 4px; font: 400 18px/1.15 "Anton", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+        .fim .links a:hover { background: #f4f1e8; color: #111; }
+        .rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 16px; }
+        .rodape a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+
+        /* As linhas dos dois cartazes andam juntas: dia, nome, hora, público, texto, botão */
+        @media (min-width: 801px) {
+            .cartaz { display: grid; grid-row: span 6; grid-template-rows: subgrid; justify-items: start; align-items: end; }
+            .cartaz .texto { align-self: start; }
+        }
+        @media (max-width: 800px) {
+            .cartazes, .proposito { grid-template-columns: minmax(0, 1fr); }
+            .base h2 { font-size: clamp(88px, 33vw, 230px); margin: 12px 0 30px; }
+            .beone h2 { font-size: clamp(84px, 31vw, 220px); margin: 10px 0 24px; }
+            .cartaz .hora { font-size: 52px; }
+            .cartaz .botao { align-self: stretch; }
+            .proposito .texto { font-size: 19px; }
+            .agenda li { grid-template-columns: minmax(0, 1fr); }
+            .agenda li p { text-align: left; }
+            .fim .links a { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topo">
+    <p>A juventude da Igreja Batista Atitude em Petrópolis</p>
+    <a class="entrar" href="login.html" aria-label="Entrar na área da equipe">Entrar</a>
+</header>
+
+<main>
+    <div class="capa"><h1>frontline</h1></div>
+
+    <div class="cartazes">
+        <section class="cartaz base" aria-labelledby="base">
+            <p class="dia">Sexta-feira tem</p>
+            <h2 id="base">Base</h2>
+            <p class="hora">20h</p>
+            <p class="para">Para adolescentes</p>
+            <p class="texto">A Base cuida dos nossos adolescentes e os prepara para serem, desde pequenos, mensageiros do evangelho, com uma vontade guiada pelo Espírito Santo e amor profundo pelo evangelho.</p>
+            <a class="botao" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener">Ver a Base no Instagram<span class="sr-only"> (abre em outra aba)</span></a>
+        </section>
+
+        <section class="cartaz beone" aria-labelledby="beone">
+            <p class="dia">Sábado tem</p>
+            <h2 id="beone">Be One</h2>
+            <p class="hora">19h30</p>
+            <p class="para">Para jovens de 18 a 30 anos</p>
+            <p class="texto">O Be One cuida de jovens adultos e os prepara para viverem com excelência a vontade do Senhor.</p>
+            <a class="botao" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener">Ver o Be One no Instagram<span class="sr-only"> (abre em outra aba)</span></a>
+        </section>
+    </div>
+
+    <section class="proposito" aria-labelledby="proposito">
+        <div>
+            <h2 id="proposito">O Frontline direciona e une toda a juventude da Igreja Batista Atitude.</h2>
+            <p class="texto">Levamos aos quatro cantos da Terra a palavra do Senhor, através do que a juventude foi chamada para fazer.</p>
+            <p class="pastor">À frente do Frontline, Pr. Thiago.</p>
+        </div>
+        <div class="postit">
+            <h3>Uma vez por mês tem culto do Frontline!</h3>
+            <p>O dia certo sai no Instagram. Siga a Base e o Be One para não perder.</p>
+        </div>
+    </section>
+
+    <section class="agenda" aria-labelledby="agenda">
+        <h2 id="agenda">Todo ano tem</h2>
+        <ul>
+            <li><h3>Mountain Conference</h3><p>No meio do ano<strong>Data em breve</strong></p></li>
+            <li><h3>Camp Frontline</h3><p>No fim do ano<strong>Data em breve</strong></p></li>
+        </ul>
+        <p class="aviso">Assim que anunciarmos, as datas saem no Instagram.</p>
+    </section>
+</main>
+
+<footer class="fim">
+    <h2>Vem com a gente.</h2>
+    <div class="links">
+        <a class="botao base" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener">@soubasepetro<span class="sr-only"> no Instagram (abre em outra aba)</span></a>
+        <a class="botao beone" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener">@beonepetropolis<span class="sr-only"> no Instagram (abre em outra aba)</span></a>
+    </div>
+    <div class="rodape"><span>Igreja Batista Atitude, Petrópolis</span><a href="login.html">Área da equipe</a></div>
+</footer>
+
+</body>
+</html>
