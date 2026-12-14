@@ -108,8 +108,15 @@
         .un .ver-equipe + a { margin-left: 16px; }
         .un .quem-vai li { flex-wrap: wrap; gap: 0 12px; }
         .un .quem-vai b { display: inline; margin: 0; font: 700 15px/1.4 var(--fonte-texto); letter-spacing: 0; }
-        .quem-vai { grid-column: 1 / -1; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px solid var(--borda); list-style: none; }
-        .quem-vai li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
+        .quem-vai { grid-column: 1 / -1; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px solid var(--borda); }
+        .quem-vai ul, .quem-vai ol { margin: 0; padding: 0; list-style: none; }
+        .quem-vai .parte { margin: 0 0 8px; font: 900 13px/1.3 "Archivo Expandido", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto); }
+        .repertorio { margin-top: 18px; padding: 16px 18px 12px; background: var(--superficie-2); border: 2px solid var(--borda); }
+        .quem-vai .repertorio li { flex-wrap: nowrap; justify-content: flex-start; counter-increment: musica; }
+        .repertorio ol { counter-reset: musica; }
+        .repertorio li::before { content: counter(musica); flex: none; min-width: 1.2em; font: 900 13px/1.4 "Archivo Expandido", sans-serif; color: var(--texto-suave); }
+        .repertorio li span { margin-left: auto; white-space: nowrap; }
+        .quem-vai li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
         .quem-vai li span { color: var(--texto-suave); text-align: right; }
         .sec { display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .sec em { font-style: normal; color: var(--perigo); }
@@ -273,14 +280,26 @@
         (tipoEvento(e.titulo) === 'LIDERANCA' ? chamadosLideranca(membrosDaTela, e) : equipeDe(e)).forEach(p => {
             (pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, funcoes: [] }).funcoes.push(p.funcao);
         });
-        const ul = document.createElement('ul');
-        ul.className = 'quem-vai';
-        const linha = (nome, texto) => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; li.firstChild.textContent = nome; li.lastChild.textContent = texto; ul.append(li); };
+        const caixa = document.createElement('div'), ul = document.createElement('ul');
+        caixa.className = 'quem-vai';
+        const linha = (nome, texto, ul) => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; li.firstChild.textContent = nome; li.lastChild.textContent = texto; ul.append(li); };
         Object.values(pessoas).forEach(p => linha(p.nome, [tipoEvento(e.titulo) === 'CULTO' && p.funcoes.filter(Boolean).join(', '),
-            { CONFIRMADO: 'vai', RECUSADO: 'não vai', PENDENTE: 'sem resposta' }[respostaNaEscala(e, p.nome)]].filter(Boolean).join(' · ')));
-        String(e.repertorio || '').split('\n').filter(Boolean).forEach((m, i) => linha(m, i ? '' : 'Repertório'));
-        if (!ul.children.length) linha('A lista de quem foi chamado aparece na área da reunião.', '');
-        cartao.append(ul);
+            { CONFIRMADO: 'vai', RECUSADO: 'não vai', PENDENTE: 'sem resposta' }[respostaNaEscala(e, p.nome)]].filter(Boolean).join(' · '), ul));
+        if (!ul.children.length) linha('A lista de quem foi chamado aparece na área da reunião.', '', ul);
+        caixa.append(ul);
+        // As músicas do dia ficam no próprio quadro, fora da lista de pessoas
+        const musicas = String(e.repertorio || '').split('\n').map(m => m.trim()).filter(Boolean);
+        if (musicas.length) {
+            const quadro = document.createElement('section'), ol = document.createElement('ol');
+            const titulo = texto => Object.assign(document.createElement('h4'), { className: 'parte', textContent: texto });
+            musicas.forEach(m => { const [, nome, tom] = m.match(/^(.+?)\s*\(([^()]*)\)$/) || [, m, '']; linha(nome, tom && 'Tom ' + tom, ol); });
+            quadro.className = 'repertorio';
+            quadro.append(titulo('Repertório do dia'), ol);
+            const equipe = document.createElement('section');
+            equipe.append(titulo('Equipe'), ul);
+            caixa.append(equipe, quadro);
+        }
+        cartao.append(caixa);
     }
     let membrosDaTela = [];
 
