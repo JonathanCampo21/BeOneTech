@@ -40,9 +40,6 @@ public class SecurityConfig {
                         // 2. PORTA DO LOGIN: A rota de fazer login tem que ser pública
                         .requestMatchers("/api/auth/login").permitAll()
 
-                        // -> Libera a API de sugestões (Músicas)
-                        .requestMatchers("/api/musicas/**").permitAll()
-
                         // -> Sem login: ler os louvores e abrir UMA escala pelo código do link do WhatsApp
                         .requestMatchers(HttpMethod.GET, "/api/escalas/link/*", "/api/louvores/**").permitAll()
 

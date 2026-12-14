@@ -97,7 +97,7 @@
     </div>
 
     <a href="inicio.html"><i class="fas fa-home"></i> Início</a>
-    <a href="dashboard.html"><i class="fas fa-lightbulb"></i> Sugestões</a>
+    <a href="ministerio.html"><i class="fas fa-people-group"></i> Nosso ministério</a>
     <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
     <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
     <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
@@ -191,7 +191,7 @@
     }
 
     let user = JSON.parse(localStorage.getItem('usuario'));
-    if (!user) { window.location.href = 'index.html'; }
+    if (!user) { window.location.href = 'login.html'; }
     const deptAtual = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
 
     let imagemBase64 = null; 

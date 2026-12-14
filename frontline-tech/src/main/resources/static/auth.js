@@ -4,7 +4,7 @@
 const usuarioLogado = JSON.parse(localStorage.getItem('usuario'));
 const tokenStr = localStorage.getItem('token');
 
-if ((!usuarioLogado || !tokenStr) && !window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('index.html')) {
+if ((!usuarioLogado || !tokenStr) && !window.location.pathname.endsWith('login.html')) {
     window.location.href = 'login.html';
 }
 
@@ -105,18 +105,14 @@ document.addEventListener("DOMContentLoaded", () => {
             area.innerHTML = `<i class="fas ${cfg.icone}" aria-hidden="true"></i> ${cfg.nome}`;
             a.after(area);
         });
-        document.querySelectorAll('#sidebar :is(a[href="dashboard.html"], a[href="louvores.html"], a[href="membros.html"])').forEach(a => a.remove());
-    }
-
-    // Sugestões fica no menu de quem lidera o ministério; os outros sugerem pelo Repertório
-    if (userLogado.cargo !== 'CONVIDADO' && !ehLiderDe(userLogado, cfg.chave)) {
-        document.querySelectorAll('.sidebar a[href="dashboard.html"]').forEach(link => { link.style.display = 'none'; });
+        document.querySelectorAll('#sidebar :is(a[href="louvores.html"], a[href="membros.html"])').forEach(a => a.remove());
+        document.querySelectorAll('#sidebar > a[href="ministerio.html"]').forEach(a => { a.innerHTML = '<i class="fas fa-bullhorn" aria-hidden="true"></i> Quem somos'; });
     }
 
     if (cfg.ministerio !== 'LOUVOR') {
         document.querySelectorAll('.sidebar a').forEach(link => {
             const textoLink = link.innerText.toUpperCase();
-            if (textoLink.includes('REPERTÓRIO') || textoLink.includes('SUGESTÕES')) link.style.display = 'none';
+            if (textoLink.includes('REPERTÓRIO')) link.style.display = 'none';
         });
     }
 });

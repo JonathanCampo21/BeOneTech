@@ -10,7 +10,7 @@ for (const pasta of ['static', 'templates']) {
         for (const [, lista] of t.matchAll(/font-family:\s*([^;}\n]+)/g))
             for (const nome of lista.split(',').map(n => n.trim().replace(/["']/g, '').toLowerCase()).filter(Boolean))
                 assert(IGUAL.test(nome) || /^[)]|--/.test(nome) || MARCAS.includes(nome), `${f}: fonte fora das marcas: ${nome}`);
-        if (pasta === 'static' && f.endsWith('.html') && !['acordando.html', 'admin.html'].includes(f))
+        if (pasta === 'static' && f.endsWith('.html') && !['acordando.html'].includes(f))
             assert(t.includes('marcas.css'), `${f}: sem marcas.css`);
     }
 }

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontline - Nosso ministério</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="marcas.css">
+    <script src="modo.js"></script>
+    <script src="/unidades.js"></script>
+    <script src="ui.js" defer></script>
+    <script src="auth.js"></script>
+    <style>
+        [hidden], .admin-only { display: none !important; }
+        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid transparent; border-bottom: 1px solid var(--borda); margin-bottom: 15px; cursor: pointer; border-radius: 8px; }
+        .sidebar-user:hover { background: var(--superficie-2); border-color: var(--primary); }
+        .sidebar-user img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .sidebar-user-info { display: flex; flex-direction: column; }
+        .sidebar-user-info strong { font-size: 14px; }
+        .sidebar-user-info span { color: var(--texto-suave); font-size: 12px; text-transform: uppercase; }
+
+        .pagina { max-width: 1080px; margin: 0 auto; padding-bottom: 56px; container-type: inline-size; }
+        .cabeca { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; }
+        h1 { font-size: 48px; line-height: 1.02; overflow-wrap: anywhere; }
+        .onde { margin-top: 6px; color: var(--texto-suave); font-size: 16px; }
+        .sobre { max-width: 65ch; margin-top: 20px; font-size: 18px; line-height: 1.6; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
+        .pagina section { margin-top: 48px; min-width: 0; }
+        .pagina h2 { font-size: 26px; line-height: 1.15; text-wrap: balance; }
+        .titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .dica { color: var(--texto-suave); font-size: 15px; line-height: 1.5; max-width: 65ch; }
+
+        .btn { min-height: 44px; padding: 10px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font-size: 15px; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+        .btn:hover { background: var(--superficie-2); border-color: var(--tinta, var(--primary)); }
+        .btn.btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn.btn-primary:hover { filter: brightness(1.08); }
+        .btn:disabled { opacity: .6; cursor: wait; }
+        .btn.perigo { color: var(--perigo); }
+
+        /* Horário de culto: a placa da unidade, nas cores do logo dela */
+        .placa { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px 32px; padding: 22px 26px; border-radius: 8px; }
+        .placa p { font-size: 18px; font-weight: 600; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+        html.marca-beone .placa { background: var(--azul); color: #fff; }
+        html.marca-beone .placa h2 { color: var(--primary); }
+        html.marca-base .placa { background: var(--amarelo); color: #14082e; border-radius: 16px; }
+
+        .linhas { list-style: none; border-top: 1px solid var(--borda); }
+        .linhas > li { border-bottom: 1px solid var(--borda); }
+        .evento { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; padding: 20px 0; }
+        .quando b { display: block; font-family: var(--fonte-titulo); font-size: 32px; line-height: 1; letter-spacing: var(--track-titulo); color: var(--tinta, var(--primary)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        html.marca-beone .quando b { font-weight: 400; }
+        html.marca-frontline .quando b { font-weight: 900; font-size: 24px; }
+        .quando span { display: block; margin-top: 6px; color: var(--texto-suave); font-size: 14px; font-weight: 700; }
+        .pagina h3 { font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+        .evento p { margin-top: 6px; max-width: 65ch; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+        .evento .local { color: var(--texto-suave); font-size: 15px; }
+        .evento .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 340px; }
+
+        .funcoes { border-top: 1px solid var(--borda); }
+        .funcoes > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--borda); }
+        .funcoes dt { font-weight: 800; }
+        .funcoes dd { max-width: 65ch; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+
+        /* Cada nome na letra e nas cores da própria marca, em qualquer página */
+        .finalidade { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 14px 28px; padding: 18px 0; }
+        .finalidade p { max-width: 65ch; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+        .finalidade h3 span { display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 12px; border-radius: 8px; line-height: 1; overflow-wrap: normal; white-space: nowrap; }
+        .pagina .marca-de-FRONTLINE { background: #f4f1e8; color: #111; font: 900 22px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; text-transform: lowercase; }
+        html.marca-frontline:not(.modo-escuro) .marca-de-FRONTLINE { border: 2px solid #111; }
+        .pagina .marca-de-BEONE { background: #1546d8; color: #f6d77a; font: 400 36px/1 "Anton", sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+        .pagina .marca-de-BASE { background: #14082e; color: #ff6fd0; font: 800 38px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; text-transform: uppercase; text-shadow: 2px 2px 0 #2a14c9, 4px 4px 0 #2a14c9; }
+        html.marca-base .pagina .marca-de-BASE { background: #3412f0; text-shadow: 2px 2px 0 #14082e, 4px 4px 0 #14082e; }
+        .pessoa { display: flex; align-items: center; gap: 14px; padding: 12px 0; min-height: 68px; }
+        .foto { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--superficie-2); color: var(--tinta, var(--primary)); font-weight: 800; }
+        .pessoa b { min-width: 0; font-size: 18px; overflow-wrap: anywhere; }
+        .material { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 10px 0; color: var(--texto); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+        .material:hover { color: var(--tinta, var(--primary)); }
+        .material i { color: var(--tinta, var(--primary)); }
+
+        /* Formulários */
+        .form { margin-top: 24px; padding: 24px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
+        .form h2, .form h3 { margin-bottom: 4px; }
+        .form h3 { margin-top: 32px; }
+        .campo { margin-top: 18px; min-width: 0; }
+        .campo label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 15px; }
+        .campo label span { font-weight: 400; color: var(--texto-suave); }
+        .campo :is(input, textarea, select) { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid var(--texto-suave); border-radius: 8px; background: var(--campo, var(--superficie-2)); color: var(--texto); font-size: 16px; line-height: 1.45; }
+        .campo ::placeholder { color: var(--texto-suave); opacity: 1; }
+        html:not(.marca-frontline) .campo input[type="date"] { color-scheme: dark; }
+        .campo textarea { resize: vertical; display: block; }
+        .campo :is(input, textarea, select):focus-visible { outline: 2px solid var(--tinta, var(--primary)); outline-offset: 1px; }
+        .lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0 16px; }
+        .linha-material { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 48px; align-items: end; gap: 0 12px; }
+        .linha-material .btn { min-height: 48px; padding: 0; }
+        .form .fim { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+        .erro { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--perigo); border-radius: 8px; color: var(--perigo); font-weight: 700; line-height: 1.45; }
+        .recado:not(:empty) { margin-top: 16px; color: var(--sucesso); font-weight: 700; }
+
+        .mobile-header .btn-modo { margin-left: auto; }
+        .no-canto { position: absolute; top: 22px; right: 24px; z-index: 1; }
+        @media (max-width: 850px) { .no-canto { display: none; } }
+        html:not(.marca-frontline) .btn-modo { display: none; }
+        @container (max-width: 760px) {
+            .placa { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+            .evento, .finalidade { grid-template-columns: minmax(0, 1fr); }
+            .finalidade h3 { justify-self: start; min-width: 200px; } .finalidade h3 span { min-height: 68px; }
+            .quando { display: flex; align-items: baseline; gap: 10px; }
+            .quando span { margin: 0; }
+            .evento .acoes { justify-content: flex-start; max-width: none; margin-top: 6px; }
+            .funcoes > div { grid-template-columns: minmax(0, 1fr); }
+        }
+        @container (max-width: 520px) {
+            h1 { font-size: 38px; }
+            html.marca-frontline h1 { font-size: 30px; }
+            .form { padding: 18px 16px; }
+            .linha-material { grid-template-columns: minmax(0, 1fr) 48px; padding-bottom: 18px; border-bottom: 1px solid var(--borda); }
+            .linha-material .campo:first-child { grid-column: 1 / -1; }
+            .form .fim .btn { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="menu-overlay" id="overlay" onclick="toggleMenu()"></div>
+<header class="mobile-header">
+    <button class="hamburger-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+    <h2 class="marca-nome">Frontline</h2>
+    <button class="btn-modo" type="button"></button>
+</header>
+
+<aside class="sidebar" id="sidebar">
+    <h2 class="marca-nome">Frontline</h2>
+    <div class="sidebar-user" onclick="window.location.href='perfil.html'" title="Acessar Meu Perfil">
+        <img src="/img/icone-192.png" id="sidebarAvatar" alt="">
+        <div class="sidebar-user-info"><strong id="sidebarUserName"></strong><span id="sidebarUserRole"></span></div>
+    </div>
+    <a href="inicio.html"><i class="fas fa-home"></i> Início</a>
+    <a href="ministerio.html"><i class="fas fa-people-group"></i> Nosso ministério</a>
+    <a href="louvores.html"><i class="fas fa-music"></i> Repertório</a>
+    <a href="membros.html"><i class="fas fa-users"></i> Membros</a>
+    <a href="escalas.html"><i class="fas fa-calendar-alt"></i> Escalas</a>
+    <a href="painel_pastor.html" id="linkPastor" class="admin-only"><i class="fas fa-chart-pie"></i> Visão geral</a>
+    <a href="usuarios.html" id="linkAdmin" class="admin-only"><i class="fas fa-user-shield"></i> Gestão de Usuários</a>
+    <div style="flex-grow: 1;"></div>
+    <a href="javascript:void(0)" onclick="sairSistema()" class="btn-sair"><i class="fas fa-sign-out-alt"></i> Sair da Área</a>
+</aside>
+
+<main class="main-content">
+<button class="btn-modo no-canto" type="button"></button>
+<div class="pagina">
+    <header class="cabeca">
+        <div><h1 id="nome"></h1><p class="onde" id="onde"></p></div>
+        <button type="button" class="btn" id="btnEditar" hidden><i class="fas fa-pen" aria-hidden="true"></i> Editar página</button>
+    </header>
+    <p class="recado" id="recado" role="status"></p>
+
+    <form class="form" id="formPagina" novalidate hidden></form>
+
+    <div id="leitura">
+        <p class="sobre" id="sobre" hidden></p>
+        <p class="dica" id="vazia" style="margin-top: 20px" hidden></p>
+        <section class="placa" id="secHorarios" aria-labelledby="tHorarios" hidden><h2 id="tHorarios">Horário de culto</h2><p id="horarios"></p></section>
+
+        <section id="secEventos" aria-labelledby="tEventos" hidden>
+            <div class="titulo"><h2 id="tEventos">Eventos do ano</h2>
+                <button type="button" class="btn" id="btnEvento" hidden><i class="fas fa-plus" aria-hidden="true"></i> Novo evento</button></div>
+            <form class="form" id="formEvento" style="margin: 0 0 24px" novalidate hidden></form>
+            <ul class="linhas" id="eventos"></ul>
+            <p class="dica" id="semEventos" hidden></p>
+        </section>
+
+        <section id="secFuncoes" aria-labelledby="tFuncoes" hidden><div class="titulo"><h2 id="tFuncoes">O que cada função faz</h2></div><dl class="funcoes" id="funcoes"></dl></section>
+
+        <section id="secMateriais" aria-labelledby="tMateriais" hidden><div class="titulo"><h2 id="tMateriais">Materiais</h2></div><ul class="linhas" id="materiais"></ul></section>
+
+        <section id="secFinalidades" aria-labelledby="tFinalidades" hidden>
+            <div class="titulo"><h2 id="tFinalidades">Para que existimos</h2>
+                <button type="button" class="btn" id="btnFinalidades" hidden><i class="fas fa-pen" aria-hidden="true"></i> Editar textos</button></div>
+            <form class="form" id="formFinalidades" style="margin: 0 0 24px" novalidate hidden></form>
+            <ul class="linhas" id="finalidades"></ul>
+            <p class="dica" id="semFinalidades" hidden>Ainda sem texto. Em "Editar textos", conte para que existem o Frontline, a Be One e a Base. Aparece na página de todos os ministérios.</p>
+        </section>
+
+        <section id="secPastor" aria-labelledby="tPastor" hidden><div class="titulo"><h2 id="tPastor">À frente do Frontline</h2></div><ul class="linhas" id="pastor"></ul></section>
+    </div>
+</div>
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const user = JSON.parse(localStorage.getItem('usuario') || 'null') || {};
+    const area = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
+    const cfg = configDe(area), noFrontline = cfg.unidade === 'FRONTLINE'; // lá a tela é só do que é da juventude toda
+    const chefia = ['ADMIN', 'DEV', 'PASTOR'].includes(user.cargo);
+    const podePagina = !noFrontline && ehLiderDe(user, area);
+    const podeGeral = chefia || (user.cargo === 'LIDER' && lideranca(user).some(a => unidadeDe(a) === 'FRONTLINE'));
+    const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no horário daqui
+    const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    let pagina = { sobre: '', horarios: '', funcoes: {}, materiais: [] }, eventos = [], finalidades = {};
+
+    function toggleMenu() { $('sidebar').classList.toggle('active'); $('overlay').classList.toggle('active'); }
+
+    function montarTopo() {
+        const primeiro = (user.nome || '').split(' ')[0];
+        $('sidebarUserName').textContent = (user.cargo === 'PASTOR' ? 'Pr. ' : '') + primeiro;
+        $('sidebarUserRole').textContent = user.cargo || '';
+        if (user.fotoPerfil) $('sidebarAvatar').src = user.fotoPerfil;
+        if (user.cargo === 'DEV') $('linkAdmin').classList.remove('admin-only');
+        $('nome').textContent = noFrontline ? 'Frontline' : cfg.nome;
+        $('onde').textContent = noFrontline ? 'Quem somos e os próximos eventos da juventude.' : `${cfg.unidadeNome} · Nosso ministério`;
+        if (noFrontline) { $('leitura').prepend($('secFinalidades'), $('secPastor')); document.title = 'Frontline - Quem somos'; }
+        mostrarBotoes();
+    }
+
+    const buscar = async (url, padrao) => { try { const r = await fetch(url); return r.ok ? await r.json() : padrao; } catch (e) { return padrao; } };
+
+    async function carregar() {
+        const [p, evs, fins, pastores] = await Promise.all([
+            noFrontline ? pagina : buscar('/api/ministerio?area=' + encodeURIComponent(area), null),
+            buscar('/api/eventos', null),
+            buscar('/api/finalidades', null),
+            buscar('/api/ministerio/pastor', []),
+        ]);
+        if (!p || !evs || !fins) {
+            $('btnEditar').hidden = true; // sem ler o que existe, editar apagaria o texto do líder
+            $('vazia').hidden = false;
+            $('vazia').textContent = 'Não foi possível carregar a página. Verifique a internet e abra de novo.';
+            return;
+        }
+        pagina = p; eventos = evs; finalidades = fins;
+        mostrarPastor(pastores);
+        mostrarPagina();
+        mostrarFinalidades();
+        mostrarEventos();
+    }
+
+    function mostrarPagina() {
+        const funcoes = Object.entries(pagina.funcoes);
+        $('sobre').hidden = !pagina.sobre; $('sobre').textContent = pagina.sobre;
+        $('secHorarios').hidden = !pagina.horarios; $('horarios').textContent = pagina.horarios;
+        $('secFuncoes').hidden = !funcoes.length;
+        // Na ordem do cadastro do ministério
+        const ordem = f => { const i = cfg.funcoes.indexOf(f); return i < 0 ? 99 : i; };
+        $('funcoes').innerHTML = funcoes.sort((a, b) => ordem(a[0]) - ordem(b[0])).map(([f, t]) => `<div><dt>${esc(f)}</dt><dd>${esc(t)}</dd></div>`).join('');
+        $('secMateriais').hidden = !pagina.materiais.length;
+        $('materiais').innerHTML = pagina.materiais.map(m => `<li><a class="material" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer"><span>${esc(m.nome)}<span class="sr-only"> (abre em outra aba)</span></span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></li>`).join('');
+        $('vazia').hidden = noFrontline || !!(pagina.sobre || pagina.horarios || funcoes.length || pagina.materiais.length);
+        $('vazia').textContent = podePagina ? 'Esta página ainda está vazia. Em "Editar página", conte quem vocês são, o horário de culto e o que cada função faz. A equipe só vê o que estiver preenchido.'
+            : 'A liderança ainda não escreveu a apresentação deste ministério.';
+    }
+
+    function mostrarFinalidades() {
+        const lista = UNIDADES.filter(u => finalidades[u.chave]);
+        $('secFinalidades').hidden = !lista.length && !podeGeral;
+        $('finalidades').hidden = !lista.length;
+        $('semFinalidades').hidden = !!lista.length;
+        $('finalidades').innerHTML = lista.map(u => `<li class="finalidade"><h3><span class="marca-de-${u.chave}">${esc(u.nome)}</span></h3><p>${esc(finalidades[u.chave])}</p></li>`).join('');
+    }
+
+    function mostrarPastor(pastores) {
+        $('secPastor').hidden = !pastores.length;
+        $('pastor').innerHTML = pastores.map(p => {
+            const nome = /^pr\b|^pastor/i.test(p.nome) ? p.nome : 'Pr. ' + p.nome;
+            const foto = /^(data:image\/|https?:)/.test(p.foto || '') ? `<img class="foto" src="${esc(p.foto)}" alt="">` : `<span class="foto" aria-hidden="true"><i class="fas fa-user"></i></span>`;
+            return `<li class="pessoa">${foto}<b>${esc(nome)}</b></li>`;
+        }).join('');
+    }
+
+    // "10" + "jul", "10 a 12" + "jul", "30/07" + "até 02/08"; o ano só aparece quando não é o atual
+    function quando(e) {
+        const [a, m, d] = e.data.split('-'), [a2, m2, d2] = (e.dataFim || e.data).split('-');
+        const ano = a === hoje.slice(0, 4) ? '' : ' de ' + a;
+        if (m === m2 && a === a2) return [d === d2 ? d : `${d} a ${d2}`, MESES[m - 1] + ano];
+        return [`${d}/${m}`, `até ${d2}/${m2}${a === a2 ? ano : ' de ' + a2}`];
+    }
+
+    function mostrarEventos() {
+        const lista = eventos.filter(e => (e.dataFim || e.data) >= hoje && (noFrontline || ['FRONTLINE', cfg.unidade].includes(e.unidade)));
+        $('secEventos').hidden = !lista.length && !podeGeral && !noFrontline;
+        $('eventos').hidden = !lista.length;
+        $('semEventos').hidden = !!lista.length;
+        $('semEventos').textContent = 'Nenhum evento marcado daqui para a frente.' + (podeGeral ? ' Em "Novo evento", coloque acampamentos, conferências e encontros do ano.' : '');
+        $('eventos').innerHTML = lista.map(e => {
+            const [dia, mes] = quando(e);
+            const publico = e.unidade === 'FRONTLINE' ? 'Toda a juventude' : 'Só ' + UNIDADES.find(u => u.chave === e.unidade)?.nome;
+            return `<li class="evento" data-id="${e.id}"><div class="quando"><b>${dia}</b><span>${mes}</span></div>
+                <div><h3>${esc(e.titulo)}</h3><p class="local">${esc([e.local, publico].filter(Boolean).join(' · '))}</p>${e.descricao ? `<p>${esc(e.descricao)}</p>` : ''}</div>
+                <div class="acoes">${e.link ? `<a class="btn btn-primary" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Saiba mais<span class="sr-only"> sobre ${esc(e.titulo)} (abre em outra aba)</span></a>` : ''}
+                ${podeGeral ? `<button type="button" class="btn" data-acao="editar" aria-label="Editar ${esc(e.titulo)}">Editar</button><button type="button" class="btn perigo" data-acao="apagar" aria-label="Apagar ${esc(e.titulo)}">Apagar</button>` : ''}</div></li>`;
+        }).join('');
+    }
+
+    // ---------- Formulários ----------
+    const campo = (id, rotulo, html, opcional) => `<div class="campo"><label for="${id}">${rotulo}${opcional ? ' <span>(opcional)</span>' : ''}</label>${html}</div>`;
+    const fimDoForm = salvar => `<p class="erro" role="alert" tabindex="-1" hidden></p><div class="fim"><button type="submit" class="btn btn-primary">${salvar}</button><button type="button" class="btn" data-acao="cancelar">Cancelar</button></div>`;
+    const comHttps = s => { const l = s.trim(); return l && !/^[a-z][a-z0-9+.-]*:/i.test(l) ? 'https://' + l : l; };
+
+    /** Envia; se der erro, mostra o motivo no formulário e mantém o que a pessoa escreveu. */
+    async function enviar(form, url, metodo, corpo) {
+        const erro = form.querySelector('.erro'), botao = form.querySelector('[type="submit"]'), texto = botao.textContent;
+        erro.hidden = true; botao.disabled = true; botao.textContent = 'Salvando…';
+        let motivo = 'Sem conexão. Nada se perdeu: tente salvar de novo.';
+        try {
+            const r = await fetch(url, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+            if (r.ok) return true;
+            motivo = (r.status === 400 || r.status === 409) && await r.text() || 'Não foi possível salvar. Tente de novo.';
+        } catch (e) { console.error(e); } finally { botao.disabled = false; botao.textContent = texto; }
+        erro.textContent = motivo; erro.hidden = false; erro.focus();
+        return false;
+    }
+
+    let mexeu = false;
+    document.querySelectorAll('.form').forEach(f => f.addEventListener('input', () => { mexeu = true; }));
+    window.addEventListener('beforeunload', e => { if (mexeu) e.preventDefault(); });
+    const podeFechar = () => !mexeu || confirm('Sair sem salvar o que você escreveu?');
+    function avisar(texto) { $('recado').textContent = texto; setTimeout(() => { $('recado').textContent = ''; }, 6000); }
+
+    const linhaMaterial = (m, i) => `<div class="linha-material">${campo('mn' + i, 'Nome', `<input id="mn${i}" name="mnome" maxlength="120" value="${esc(m.nome)}" placeholder="Ex.: Apostila de vocal">`)}
+        ${campo('ml' + i, 'Link', `<input id="ml${i}" name="mlink" type="url" inputmode="url" maxlength="490" value="${esc(m.link)}" placeholder="Cole o link aqui">`)}
+        <button type="button" class="btn perigo" data-acao="tirar" aria-label="Tirar este material"><i class="fas fa-trash-alt" aria-hidden="true"></i></button></div>`;
+    let nMaterial = 0;
+
+    function editarPagina() {
+        const extras = Object.keys(pagina.funcoes).filter(f => !cfg.funcoes.includes(f));
+        $('formPagina').innerHTML = `<h2>Editar página</h2><p class="dica">Preencha só o que quiser. O que ficar em branco não aparece para a equipe.</p>
+            ${campo('fSobre', 'Quem somos', `<textarea id="fSobre" rows="5" maxlength="3000" placeholder="O propósito do ministério em poucas frases. Se quiserem, o versículo do ano.">${esc(pagina.sobre)}</textarea>`)}
+            ${campo('fHorarios', 'Horário de culto', `<textarea id="fHorarios" rows="3" maxlength="1000" placeholder="Dia e hora do culto e a que horas a equipe chega.">${esc(pagina.horarios)}</textarea>`)}
+            <h3>O que cada função faz</h3>
+            ${cfg.funcoes.concat(extras).map((f, i) => campo('ff' + i, esc(f), `<textarea id="ff${i}" data-funcao="${esc(f)}" rows="2" maxlength="600">${esc(pagina.funcoes[f])}</textarea>`)).join('')}
+            <h3>Materiais</h3><p class="dica">Apostilas, vídeos e pastas. Confira se o link abre para a equipe.</p>
+            <div id="linhasMateriais">${pagina.materiais.map(m => linhaMaterial(m, nMaterial++)).join('')}</div>
+            <button type="button" class="btn" data-acao="mais" style="margin-top: 18px"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar material</button>
+            ${fimDoForm('Salvar página')}`;
+        abrir('formPagina');
+    }
+
+    function editarFinalidades() {
+        $('formFinalidades').innerHTML = `<h3 style="margin-top: 0">Para que existimos</h3><p class="dica">Aparece na página de todos os ministérios. O que ficar em branco não é mostrado.</p>
+            ${UNIDADES.map(u => campo('fin' + u.chave, esc(u.nome), `<textarea id="fin${u.chave}" data-unidade="${u.chave}" rows="4" maxlength="1500" placeholder="A finalidade em poucas frases.">${esc(finalidades[u.chave])}</textarea>`)).join('')}
+            ${fimDoForm('Salvar textos')}`;
+        abrir('formFinalidades');
+    }
+
+    function editarEvento(e) {
+        const ev = e || { unidade: 'FRONTLINE' };
+        const f = $('formEvento');
+        f.dataset.id = e ? e.id : '';
+        f.innerHTML = `<h3 style="margin-top: 0">${e ? 'Editar evento' : 'Novo evento'}</h3>
+            ${campo('eTitulo', 'Nome do evento', `<input id="eTitulo" maxlength="120" value="${esc(ev.titulo)}" placeholder="Ex.: Acampamento de inverno">`)}
+            <div class="lado">${campo('eData', 'Começa em', `<input id="eData" type="date" value="${esc(ev.data)}">`)}
+            ${campo('eFim', 'Termina em', `<input id="eFim" type="date" value="${esc(ev.dataFim)}">`, true)}
+            ${campo('eUnidade', 'Para quem', `<select id="eUnidade">${UNIDADES.map(u => `<option value="${u.chave}"${u.chave === ev.unidade ? ' selected' : ''}>${u.chave === 'FRONTLINE' ? 'Toda a juventude' : 'Só ' + esc(u.nome)}</option>`).join('')}</select>`)}</div>
+            ${campo('eLocal', 'Local', `<input id="eLocal" maxlength="200" value="${esc(ev.local)}">`, true)}
+            ${campo('eDescricao', 'Detalhes', `<textarea id="eDescricao" rows="3" maxlength="2000" placeholder="Valor, o que levar, até quando se inscrever">${esc(ev.descricao)}</textarea>`, true)}
+            ${campo('eLink', 'Link de inscrição ou informações', `<input id="eLink" type="url" inputmode="url" maxlength="490" value="${esc(ev.link)}">`, true)}
+            ${fimDoForm(e ? 'Salvar evento' : 'Publicar evento')}`;
+        abrir('formEvento');
+    }
+
+    // Um formulário aberto por vez
+    const BOTAO = { formPagina: 'btnEditar', formEvento: 'btnEvento', formFinalidades: 'btnFinalidades' };
+    function mostrarBotoes() {
+        const editandoPagina = !$('formPagina').hidden;
+        $('leitura').hidden = editandoPagina;
+        $('btnEditar').hidden = !podePagina || editandoPagina;
+        $('btnEvento').hidden = !podeGeral || !$('formEvento').hidden;
+        $('btnFinalidades').hidden = !podeGeral || !$('formFinalidades').hidden;
+    }
+    function abrir(id) {
+        mexeu = false;
+        Object.keys(BOTAO).forEach(f => { $(f).hidden = f !== id; });
+        mostrarBotoes();
+        $(id).querySelector('input, textarea').focus();
+    }
+    function fechar(id) { mexeu = false; $(id).hidden = true; mostrarBotoes(); $(BOTAO[id]).focus(); }
+
+    $('btnEditar').onclick = () => podeFechar() && editarPagina();
+    $('btnEvento').onclick = () => podeFechar() && editarEvento(null);
+    $('btnFinalidades').onclick = () => podeFechar() && editarFinalidades();
+
+    document.querySelectorAll('.form').forEach(f => f.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-acao]');
+        if (!b) return;
+        if (b.dataset.acao === 'cancelar' && podeFechar()) fechar(f.id);
+        if (b.dataset.acao === 'mais') { $('linhasMateriais').insertAdjacentHTML('beforeend', linhaMaterial({}, nMaterial++)); $('linhasMateriais').lastElementChild.querySelector('input').focus(); }
+        if (b.dataset.acao === 'tirar') { b.closest('.linha-material').remove(); mexeu = true; f.querySelector('[data-acao="mais"]').focus(); }
+    }));
+
+    $('formPagina').onsubmit = async ev => {
+        ev.preventDefault();
+        const f = ev.target, nova = {
+            sobre: $('fSobre').value.trim(), horarios: $('fHorarios').value.trim(),
+            funcoes: Object.fromEntries([...f.querySelectorAll('[data-funcao]')].map(t => [t.dataset.funcao, t.value.trim()]).filter(([, t]) => t)),
+            materiais: [...f.querySelectorAll('.linha-material')].map(l => ({ nome: l.querySelector('[name="mnome"]').value.trim(), link: comHttps(l.querySelector('[name="mlink"]').value) })).filter(m => m.nome || m.link),
+        };
+        if (!await enviar(f, '/api/ministerio?area=' + encodeURIComponent(area), 'PUT', nova)) return;
+        pagina = nova;
+        mostrarPagina();
+        fechar('formPagina');
+        document.querySelector('.main-content').scrollTop = 0;
+        avisar('Página salva. A equipe já pode ver.');
+    };
+
+    $('formFinalidades').onsubmit = async ev => {
+        ev.preventDefault();
+        const novas = Object.fromEntries([...ev.target.querySelectorAll('[data-unidade]')].map(t => [t.dataset.unidade, t.value.trim()]));
+        if (!await enviar(ev.target, '/api/finalidades', 'PUT', novas)) return;
+        finalidades = novas;
+        mostrarFinalidades();
+        fechar('formFinalidades');
+        avisar('Textos salvos. Todos os ministérios já podem ver.');
+    };
+
+    $('formEvento').onsubmit = async ev => {
+        ev.preventDefault();
+        const f = ev.target, id = f.dataset.id;
+        const corpo = { titulo: $('eTitulo').value, data: $('eData').value, dataFim: $('eFim').value, unidade: $('eUnidade').value, local: $('eLocal').value, descricao: $('eDescricao').value, link: comHttps($('eLink').value) };
+        if (!await enviar(f, '/api/eventos' + (id ? '/' + id : ''), id ? 'PUT' : 'POST', corpo)) return;
+        eventos = await buscar('/api/eventos', eventos);
+        mostrarEventos();
+        fechar('formEvento');
+        avisar(id ? 'Evento salvo.' : 'Evento publicado.');
+    };
+
+    $('eventos').onclick = async ev => {
+        const b = ev.target.closest('[data-acao]');
+        if (!b) return;
+        const e = eventos.find(x => x.id === Number(b.closest('li').dataset.id));
+        if (b.dataset.acao === 'editar') return podeFechar() && editarEvento(e);
+        if (!confirm(`Apagar "${e.titulo}"? Some para todos e não dá para desfazer.`)) return;
+        b.disabled = true;
+        const r = await fetch('/api/eventos/' + e.id, { method: 'DELETE' }).catch(() => null);
+        if (!r || !r.ok) { b.disabled = false; return alert('Não foi possível apagar. Tente de novo.'); }
+        eventos = eventos.filter(x => x !== e);
+        mostrarEventos();
+        $('btnEvento').focus();
+        avisar('Evento apagado.');
+    };
+
+    if (user.nome) { montarTopo(); carregar(); }
+</script>
+</body>
+</html>

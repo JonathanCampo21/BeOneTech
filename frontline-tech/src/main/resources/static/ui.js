@@ -61,7 +61,7 @@
         }
 
         // Marca no menu a página atual (várias telas não marcavam nenhuma)
-        const pagina = location.pathname.split('/').pop() || 'index.html';
+        const pagina = location.pathname.split('/').pop() || 'login.html';
         const atual = document.querySelector(`.sidebar a[href="${pagina}"]`);
         // A tela do Frontline já marca a área aberta: todas as áreas dela têm o mesmo endereço
         if (atual && !document.querySelector('.sidebar a[aria-current="page"]')) {
