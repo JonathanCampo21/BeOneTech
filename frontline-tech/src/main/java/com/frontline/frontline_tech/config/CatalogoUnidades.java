@@ -22,12 +22,12 @@ public final class CatalogoUnidades {
             List.of("Líder", "Coordenador", "Boas Vindas"));
     private static final Ministerio KIDS = new Ministerio("KIDS", "Kids", "fa-child",
             List.of("Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"));
-    // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Base.
+    // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Be One e da Base.
     private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
             List.of("Som", "Projeção", "Iluminação", "Transmissão"));
 
     private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone", "#f6d77a",
-            List.of(LOUVOR, COMUNICACAO, SALT, VINTE_SETE, JOIN, KIDS));
+            List.of(LOUVOR, COMUNICACAO, TECNICA, SALT, VINTE_SETE, JOIN, KIDS));
     private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base", "#ff6fd0",
             List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT));
 
