@@ -24,7 +24,7 @@
         body { font-family: "Archivo", sans-serif; font-size: 18px; line-height: 1.55; overflow-x: clip; }
         a { color: inherit; }
         ::selection { background: #111; color: #f7ef5a; }
-        :root { --lado: clamp(20px, 4.5vw, 72px); }
+        :root { --lado: clamp(20px, 4.5vw, 72px); --moldura: clamp(12px, 1.5vw, 24px); }
 
         /* Papel: o nome do Frontline */
         .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px var(--lado) 0; }
@@ -40,30 +40,44 @@
         .cartaz .dia { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.1; }
         .cartaz h2 { line-height: .9; white-space: nowrap; }
         .cartaz .hora { line-height: 1; }
-        .cartaz .para { margin-top: 8px; font-weight: 700; font-size: 20px; line-height: 1.3; }
+        .cartaz .etiqueta { margin-top: 16px; font-size: 18px; line-height: 1.2; }
         .cartaz .texto { margin: 24px 0 32px; max-width: 44ch; font-size: 19px; text-wrap: pretty; }
-        .botao { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 24px; text-align: center; text-decoration: none; line-height: 1.15; transition: background-color .2s, color .2s; }
+        .cartaz .rua { margin-top: 12px; font-size: 18px; font-weight: 600; }
+        .hora { position: relative; align-self: stretch; justify-self: stretch; }
+        .enfeites { position: absolute; right: 0; bottom: 0; display: flex; gap: clamp(6px, .9vw, 14px); }
+
+        /* Botões: mesma forma e mesmo tamanho nos dois ministérios, só a cor muda */
+        .botao { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 340px; height: 60px; padding: 0 20px; border-radius: 12px; font: 800 18px/1 "Archivo", sans-serif; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
+        .botao .ig { flex: none; width: 26px; height: 26px; }
         .cartaz .botao { margin-top: auto; }
 
-        .base { --foco: #ffd600; background: #14082e; color: #f6f1ff; font-family: "Bricolage Grotesque", sans-serif; }
+        /* Base: roxo elétrico, letras em blocos com sombra e os ícones coloridos do perfil */
+        .base { --foco: #ffd600; background: #3a14f5; color: #fff; font-family: "Bricolage Grotesque", sans-serif; }
         .base .dia { font-weight: 800; color: #ffd600; }
-        .base h2 { margin: 14px 0 34px; font: 800 clamp(92px, 15.2vw, 268px)/.8 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; text-transform: uppercase; color: #ff6fd0;
-            text-shadow: .01em .01em 0 #3412f0, .02em .02em 0 #3412f0, .03em .03em 0 #3412f0, .04em .04em 0 #3412f0, .05em .05em 0 #3412f0, .06em .06em 0 #3412f0, .07em .07em 0 #3412f0, .08em .08em 0 #3412f0; }
-        .base .hora { font-weight: 800; font-size: clamp(44px, 5.4vw, 88px); letter-spacing: -.03em; color: #ffd600; }
-        .base .botao { background: #ffd600; color: #14082e; border-radius: 999px; font-weight: 800; }
-        .base .botao:hover { background: #ff6fd0; }
-        @media (prefers-reduced-motion: no-preference) {
-            .base h2 { animation: levanta .9s cubic-bezier(.16, 1, .3, 1) .15s backwards; }
-            @keyframes levanta { from { text-shadow: 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0, 0 0 0 #3412f0; } }
-        }
+        .base h2 { width: 100%; margin: 18px 0 34px; }
+        .logo-base { display: block; width: 100%; max-width: 620px; height: auto; margin-left: -1%; }
+        .base .hora { font-weight: 800; font-size: clamp(52px, 5.6vw, 92px); letter-spacing: -.03em; color: #ffd600; }
+        .base .enfeites svg { width: clamp(48px, 6.2vw, 104px); height: auto; }
+        .base .enfeites svg:nth-child(1) { transform: rotate(-8deg); }
+        .base .enfeites svg:nth-child(3) { transform: rotate(9deg); }
+        .etiqueta { justify-self: start; padding: 7px 14px 8px; }
+        .base .etiqueta { background: #a8f000; color: #14082e; border-radius: 999px; font-weight: 800; }
+        .botao.da-base { background: #ffd600; color: #14082e; }
+        .botao.da-base:hover { background: #a8f000; }
 
-        .beone { --foco: #f6d77a; background: #1546d8; color: #fff; }
-        .beone .dia, .beone h2, .beone .hora { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; color: #f6d77a; }
-        .beone .dia { letter-spacing: .02em; color: #fff; }
-        .beone h2 { margin: 14px 0 34px; font-size: clamp(88px, 14.4vw, 254px); line-height: .94; letter-spacing: 0; }
-        .beone .hora { text-transform: none; font-size: clamp(44px, 5.4vw, 88px); }
-        .beone .botao { background: #f6d77a; color: #1a1204; border-radius: 4px; font: 400 18px/1.15 "Anton", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-        .beone .botao:hover { background: #fff; }
+        /* Be One: a moldura tijolo granulada dos cartazes dele, com o azul da marca dentro */
+        .beone { --foco: #f6d77a; position: relative; z-index: 0; background: #c43f2c; color: #fff; }
+        .beone::before { content: ""; position: absolute; inset: 0; z-index: -2; mix-blend-mode: multiply; opacity: .55;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"); }
+        .beone::after { content: ""; position: absolute; inset: var(--moldura); z-index: -1; background: #1546d8; }
+        .beone .dia, .beone h2, .beone .hora { font-family: "Anton", sans-serif; font-weight: 400; color: #f6d77a; }
+        .beone .dia { letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+        .beone h2 { margin: 14px 0 30px; font-size: clamp(88px, 13.6vw, 240px); line-height: .94; text-transform: uppercase; }
+        .beone .hora { font-size: clamp(52px, 5.6vw, 92px); }
+        .selo-beone { width: clamp(92px, 9vw, 150px); height: auto; margin-bottom: -10px; transform: rotate(-10deg); }
+        .beone .etiqueta { background: #c43f2c; font-weight: 800; }
+        .botao.do-beone { background: #f6d77a; color: #1a1204; }
+        .botao.do-beone:hover { background: #fff; }
         .cartaz :focus-visible, .fim :focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
 
         /* Finalidade do Frontline, com o post-it do culto do mês */
@@ -85,28 +99,29 @@
         .agenda .aviso { padding-top: 26px; border-top: 3px solid #fff; }
 
         .fim { --foco: #f7ef5a; background: #111; color: #f4f1e8; padding: clamp(56px, 8vw, 120px) var(--lado) 32px; }
-        .fim .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 clamp(56px, 7vw, 96px); }
-        .fim .base.botao { background: #ff6fd0; color: #14082e; border-radius: 999px; font-weight: 800; }
-        .fim .beone.botao { background: #1546d8; color: #f6d77a; border-radius: 4px; font: 400 18px/1.15 "Anton", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-        .fim .links a:hover { background: #f4f1e8; color: #111; }
+        .fim .onde { margin-top: 18px; font-size: 21px; }
+        .fim .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 900px; margin: 32px 0 clamp(56px, 7vw, 96px); }
+        .fim .botao { max-width: none; }
+        .fim .mapa { background: #f4f1e8; color: #111; }
+        .fim .mapa:hover { background: #f7ef5a; }
         .rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 16px; }
         .rodape a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
 
-        /* As linhas dos dois cartazes andam juntas: dia, nome, hora, público, texto, botão */
+        /* As linhas dos dois cartazes andam juntas: dia, nome, hora, público, rua, texto, botão */
         @media (min-width: 801px) {
-            .cartaz { display: grid; grid-row: span 6; grid-template-rows: subgrid; justify-items: start; align-items: end; }
+            .cartaz { display: grid; grid-row: span 7; grid-template-rows: subgrid; justify-items: start; align-items: end; }
             .cartaz .texto { align-self: start; }
         }
         @media (max-width: 800px) {
             .cartazes, .proposito { grid-template-columns: minmax(0, 1fr); }
-            .base h2 { font-size: clamp(88px, 33vw, 230px); margin: 12px 0 30px; }
-            .beone h2 { font-size: clamp(84px, 31vw, 220px); margin: 10px 0 24px; }
+            .beone h2 { font-size: clamp(74px, 28vw, 210px); margin: 10px 0 24px; }
+            .beone { padding: calc(var(--moldura) + 26px) calc(var(--moldura) + 18px) calc(var(--moldura) + 26px); }
             .cartaz .hora { font-size: 52px; }
-            .cartaz .botao { align-self: stretch; }
+            .botao { max-width: none; }
             .proposito .texto { font-size: 19px; }
             .agenda li { grid-template-columns: minmax(0, 1fr); }
             .agenda li p { text-align: left; }
-            .fim .links a { flex: 1 1 100%; }
+            .fim .links { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 </head>
@@ -123,20 +138,22 @@
     <div class="cartazes">
         <section class="cartaz base" aria-labelledby="base">
             <p class="dia">Sexta-feira tem</p>
-            <h2 id="base">Base</h2>
-            <p class="hora">20h</p>
-            <p class="para">Para adolescentes</p>
+            <h2 id="base"><svg class="logo-base" viewBox="-24 0 450 124" role="img" aria-label="Base"><defs><g id="letras-base"><path d="M0 0H78L100 20V40L91 50L100 60V80L78 100H0ZM40 22V37H60V22ZM40 63V78H60V63Z" fill-rule="evenodd"/><path d="M160 0L216 100H104Z"/><path d="M220 0H320V27H262V37H320V100H220V73H278V63H220Z"/><path d="M326 0H426V27H370V37H426V63H370V73H426V100H326Z"/></g></defs><g fill="#14087a"><use href="#letras-base" x="-2" y="2"/><use href="#letras-base" x="-4" y="4"/><use href="#letras-base" x="-6" y="6"/><use href="#letras-base" x="-8" y="8"/><use href="#letras-base" x="-10" y="10"/><use href="#letras-base" x="-12" y="12"/><use href="#letras-base" x="-14" y="14"/><use href="#letras-base" x="-16" y="16"/><use href="#letras-base" x="-18" y="18"/><use href="#letras-base" x="-20" y="20"/><use href="#letras-base" x="-22" y="22"/><use href="#letras-base" x="-24" y="24"/></g><use href="#letras-base" fill="#ff62d4"/></svg></h2>
+            <p class="hora">20h<span class="enfeites" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#ffd600"/><g transform="translate(4.1 3.2)"><path fill="#2a0a66" d="M0 0h7v1h-7zM0 1h7v1h-7zM0 2h7v1h-7zM0 3h7v1h-7zM0 4h7v1h-7zM0 5h7v1h-7zM0 6h7v1h-7zM0 7h7v1h-7zM0 8h7v1h-7z" transform="translate(.9 .9)"/><path fill="#6a1fd0" d="M0 0h7v1h-7zM0 1h3v1h-3zM4 1h3v1h-3zM0 2h3v1h-3zM4 2h3v1h-3zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h3v1h-3zM4 4h3v1h-3zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h3v1h-3zM4 6h3v1h-3zM0 7h7v1h-7z"/><path fill="#ffffff" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h5v1h-5zM3 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1z"/><path fill="#f6f1ff" d="M0 8h7v1h-7z"/></g></svg><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#16d9f5"/><g transform="translate(3.1 3.2)"><path fill="#b07a00" d="M2 0h5v1h-5zM1 1h7v1h-7zM0 2h9v1h-9zM0 3h9v1h-9zM0 4h9v1h-9zM0 5h9v1h-9zM0 6h9v1h-9zM1 7h7v1h-7zM2 8h5v1h-5z" transform="translate(.9 .9)"/><path fill="#ffd600" d="M2 0h5v1h-5zM1 1h7v1h-7zM0 2h2v1h-2zM3 2h3v1h-3zM7 2h2v1h-2zM0 3h2v1h-2zM3 3h3v1h-3zM7 3h2v1h-2zM0 4h9v1h-9zM0 5h1v1h-1zM2 5h5v1h-5zM8 5h1v1h-1zM0 6h2v1h-2zM7 6h2v1h-2zM1 7h7v1h-7zM2 8h5v1h-5z"/><path fill="#14082e" d="M2 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM1 5h1v1h-1zM7 5h1v1h-1zM2 6h5v1h-5z"/></g></svg><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#a8f000"/><g transform="translate(4.1 4.2)"><path fill="#8e1a78" d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v1h-7zM0 2h7v1h-7zM0 3h7v1h-7zM1 4h5v1h-5zM2 5h3v1h-3zM3 6h1v1h-1z" transform="translate(.9 .9)"/><path fill="#ff4fc8" d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h1v1h-1zM2 1h5v1h-5zM0 2h7v1h-7zM0 3h7v1h-7zM1 4h5v1h-5zM2 5h3v1h-3zM3 6h1v1h-1z"/><path fill="#ffd3f1" d="M1 1h1v1h-1z"/></g></svg></span></p>
+            <p class="etiqueta">Para adolescentes</p>
+            <p class="rua">Rua Quissamã, 777, Petrópolis</p>
             <p class="texto">A Base cuida dos nossos adolescentes e os prepara para serem, desde pequenos, mensageiros do evangelho, com uma vontade guiada pelo Espírito Santo e amor profundo pelo evangelho.</p>
-            <a class="botao" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener">Ver a Base no Instagram<span class="sr-only"> (abre em outra aba)</span></a>
+            <a class="botao da-base" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></svg><span>@soubasepetro</span><span class="sr-only"> no Instagram (abre em outra aba)</span></a>
         </section>
 
         <section class="cartaz beone" aria-labelledby="beone">
             <p class="dia">Sábado tem</p>
             <h2 id="beone">Be One</h2>
-            <p class="hora">19h30</p>
-            <p class="para">Para jovens de 18 a 30 anos</p>
+            <p class="hora">19h30<span class="enfeites" aria-hidden="true"><svg class="selo-beone" viewBox="0 0 100 100"><polygon points="50.0,0.0 57.1,9.6 67.1,3.0 70.5,14.5 82.1,11.7 81.4,23.6 93.3,25.0 88.5,36.0 99.2,41.3 91.0,50.0 99.2,58.7 88.5,64.0 93.3,75.0 81.4,76.4 82.1,88.3 70.5,85.5 67.1,97.0 57.1,90.4 50.0,100.0 42.9,90.4 32.9,97.0 29.5,85.5 17.9,88.3 18.6,76.4 6.7,75.0 11.5,64.0 0.8,58.7 9.0,50.0 0.8,41.3 11.5,36.0 6.7,25.0 18.6,23.6 17.9,11.7 29.5,14.5 32.9,3.0 42.9,9.6" fill="#f6d77a"/><text x="50" y="56.5" text-anchor="middle" fill="#1546d8" font-family="Archivo Expandido, sans-serif" font-weight="900" font-size="18" letter-spacing="-1">BEONE</text></svg></span></p>
+            <p class="etiqueta">Para jovens de 18 a 30 anos</p>
+            <p class="rua">Rua Quissamã, 777, Petrópolis</p>
             <p class="texto">O Be One cuida de jovens adultos e os prepara para viverem com excelência a vontade do Senhor.</p>
-            <a class="botao" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener">Ver o Be One no Instagram<span class="sr-only"> (abre em outra aba)</span></a>
+            <a class="botao do-beone" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></svg><span>@beonepetropolis</span><span class="sr-only"> no Instagram (abre em outra aba)</span></a>
         </section>
     </div>
 
@@ -164,9 +181,11 @@
 
 <footer class="fim">
     <h2>Vem com a gente.</h2>
+    <p class="onde">Rua Quissamã, 777, Petrópolis</p>
     <div class="links">
-        <a class="botao base" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener">@soubasepetro<span class="sr-only"> no Instagram (abre em outra aba)</span></a>
-        <a class="botao beone" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener">@beonepetropolis<span class="sr-only"> no Instagram (abre em outra aba)</span></a>
+        <a class="botao da-base" href="https://www.instagram.com/soubasepetro" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></svg><span>@soubasepetro</span><span class="sr-only"> no Instagram (abre em outra aba)</span></a>
+        <a class="botao do-beone" href="https://www.instagram.com/beonepetropolis" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></svg><span>@beonepetropolis</span><span class="sr-only"> no Instagram (abre em outra aba)</span></a>
+        <a class="botao mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Quissam%C3%A3+777+Petr%C3%B3polis+RJ" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22c4.5-5 7-8.8 7-12.2A7 7 0 0 0 5 9.800c0 3.400 2.500 7.200 7 12.200z"/><circle cx="12" cy="9.800" r="2.600"/></svg><span>Como chegar</span><span class="sr-only"> (abre o mapa em outra aba)</span></a>
     </div>
     <div class="rodape"><span>Igreja Batista Atitude, Petrópolis</span><a href="login.html">Área da equipe</a></div>
 </footer>
