@@ -164,7 +164,6 @@
             <h2 class="sec">Suas reuniões</h2>
             <p class="resumo" id="resumoReunioes" aria-live="polite">Carregando…</p>
             <div id="listaReunioes"></div>
-            <ul class="lista" id="conduz" aria-label="Reuniões que você conduz"></ul>
         </section>
     </div>
 
@@ -238,21 +237,20 @@
         const futuras = escalas.filter(e => e.data && e.data >= hoje);
         const grupos = agruparCompromissos(futuras, usuario, chave).filter(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA'); // o que é só para saber fica no ministério
         // Reunião que a pessoa marcou e conduz: não pede resposta dela
-        const conduz = futuras.filter(e => tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e) === 'LIDERA' && lideranca(usuario).includes(chaveNormalizada(e.departamento)))
-            .sort((a, b) => a.data.localeCompare(b.data));
+        const conduz = futuras.filter(e => tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e) === 'LIDERA' && lideranca(usuario).includes(chaveNormalizada(e.departamento))).map(e => [e]);
+        const reunioes = grupos.filter(g => tipoEvento(g[0].titulo) !== 'CULTO');
         const parte = (lista, resumo, dela, vazio) => {
             resumo = document.getElementById(resumo);
             const esperam = mostrarCompromissos(document.getElementById(lista), resumo, dela, {
                 user: usuario, verDetalhes: abrirQuemVai, porMes: true,
                 recarregar: async () => mostrarMeus(await buscarEscalas()),
             });
-            if (!esperam) resumo.textContent = dela.length ? 'Você já respondeu tudo.' : vazio;
+            if (!esperam) resumo.textContent = !dela.length ? vazio : dela.some(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA') ? 'Você já respondeu tudo.' : 'Nenhuma espera a sua resposta.';
             return esperam;
         };
         const esperam = parte('listaEscalas', 'resumoEscalas', grupos.filter(g => tipoEvento(g[0].titulo) === 'CULTO'), 'Você não está em nenhuma escala marcada.')
-            + parte('listaReunioes', 'resumoReunioes', grupos.filter(g => tipoEvento(g[0].titulo) !== 'CULTO'), conduz.length ? 'Nenhuma reunião espera a sua resposta.' : 'Nenhuma reunião marcada para você.');
+            + parte('listaReunioes', 'resumoReunioes', reunioes.concat(conduz).sort((a, b) => a[0].data.localeCompare(b[0].data)), 'Nenhuma reunião marcada para você.');
         document.querySelectorAll('.conta').forEach(c => { c.hidden = !esperam; c.textContent = esperam; c.title = 'Esperam a sua resposta'; });
-        listarReunioes('conduz', conduz, e => 'Você conduz · ' + configDe(chaveNormalizada(e.departamento)).nome);
     }
 
     function listarReunioes(id, reunioes, onde) {

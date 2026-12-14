@@ -36,6 +36,7 @@
 
   function areaDeResposta(g, user, mudando) {
     if (papelNoEvento(user, g[0]) === 'CIENTE') return '<div class="resposta respondida"><span class="dito ciente"><i class="fas fa-eye" aria-hidden="true"></i> Só para você saber</span></div>';
+    if (papelNoEvento(user, g[0]) === 'LIDERA') return '<div class="resposta respondida"><span class="dito ciente"><i class="fas fa-user-tie" aria-hidden="true"></i> Você conduz</span></div>';
     const r = g.some(e => respostaNaEscala(e, user.nome) === 'PENDENTE') ? 'PENDENTE' : respostaNaEscala(g[0], user.nome), vai = r === 'CONFIRMADO';
     if (r === 'PENDENTE' || mudando) return `<div class="resposta">
       <button type="button" class="btn-rsvp yes" data-resposta="CONFIRMADO"><i class="fas fa-check" aria-hidden="true"></i> Vou</button>

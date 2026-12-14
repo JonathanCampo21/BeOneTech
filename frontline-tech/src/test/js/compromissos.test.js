@@ -35,4 +35,8 @@ assert.deepStrictEqual(lista.innerHTML.match(/class="mes">[^<]+/g).map(x => x.sp
 ctx.mostrarCompromissos(lista, resumo, dela, { user: ana });
 assert.ok(!lista.innerHTML.includes('class="mes"'));
 
+// Reunião que a própria líder conduz: cartão igual aos outros, sem pedir resposta
+assert.strictEqual(ctx.mostrarCompromissos(lista, resumo, [[evento(9, '2026-12-26', '[LIDERADOS] Reunião, 17h30', 'FRONTLINE', 'Ana (Vocal)')]], { user: lia }), 0);
+assert.ok(lista.innerHTML.includes('Você conduz') && lista.innerHTML.includes('Ver detalhes') && !lista.innerHTML.includes('data-resposta'));
+
 console.log('ok');
