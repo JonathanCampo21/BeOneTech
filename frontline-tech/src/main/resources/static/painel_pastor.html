@@ -387,7 +387,8 @@
     }
 
     function descricaoDe(m) {
-        const lidera = lideranca(m).filter(c => AREAS.includes(c) || (unidadeDe(c) === 'FRONTLINE' && (!areaFrontline || c === areaFrontline)));
+        const lidera = lideranca(m).filter(c => AREAS.includes(c) || (unidadeDe(c) === 'FRONTLINE' && (!areaFrontline || c === areaFrontline)))
+            .sort((a, b) => (unidadeDe(b) === 'FRONTLINE') - (unidadeDe(a) === 'FRONTLINE'));
         const serve = (m.departamentos || []).map(chaveNormalizada).filter(c => AREAS.includes(c));
         const nomes = c => `<span class="min-${unidadeDe(c)}">${esc(configDe(c).unidadeNome)} · ${esc(configDe(c).nome)}</span>`;
         return lidera.length ? 'Líder: ' + lidera.map(nomes).join(', ') : serve.map(nomes).join(', ');

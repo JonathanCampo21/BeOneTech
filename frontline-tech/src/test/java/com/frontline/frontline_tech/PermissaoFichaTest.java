@@ -123,6 +123,15 @@ class PermissaoFichaTest {
     }
 
     @Test
+    void liderFrontlineDeixaDeLiderarAUnidadeEContinuaNoFrontline() {
+        ficha(LIDER_FRONT, "LIDER", "BEONE:LOUVOR, FRONTLINE:LOUVOR", "BEONE:LOUVOR", "BASE:LOUVOR");
+        muda(true, LIDER_FRONT, LIDER_FRONT, "BEONE:LOUVOR", m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); m.setFuncao("Vocal"); m.setDepartamentos(List.of("BEONE:LOUVOR", "BASE:LOUVOR")); });
+        assertEquals("FRONTLINE:LOUVOR", fichas.get(LIDER_FRONT).getLiderDe());
+        assertEquals(List.of("BEONE:LOUVOR", "BASE:LOUVOR"), fichas.get(LIDER_FRONT).getDepartamentos());
+        muda(true, LIDER_FRONT, MEMBRO, "BEONE:LOUVOR", m -> m.setFuncao("Baixo")); // e segue cuidando da unidade
+    }
+
+    @Test
     void liderancaDoFrontlineSoAChefiaDa() {
         muda(false, LIDER_FRONT, MEMBRO, null, m -> { m.setLiderDe("FRONTLINE:LOUVOR"); m.setCargo("LIDER"); });
     }

@@ -38,6 +38,10 @@
         input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: var(--fonte-texto); width: 100%; transition: 0.3s;}
         input:focus, select:focus { border-color: var(--primary); }
         input:disabled { opacity: 0.5; cursor: not-allowed; }
+        .tambem-lider { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 15px; cursor: pointer; }
+        .tambem-lider[hidden] { display: none; }
+        .tambem-lider input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
+        .tambem-lider small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
         
         .admin-only, .boss-only { display: none !important; }
         .search-container { display: flex; margin-bottom: 20px; width: 100%; }
@@ -118,6 +122,10 @@
             </div>
         </div>
 
+        <label id="boxTambemLider" class="tambem-lider" hidden>
+            <input type="checkbox" id="tambemLider">
+            <span><b id="textoTambemLider"></b><small>Desmarcado, lidera só pelo Frontline e continua com o mesmo acesso aqui.</small></span>
+        </label>
         <p id="avisoCargo" style="margin: 15px 0 0; font-size: 14px; line-height: 1.5;" hidden></p>
 
         <p style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0;"><i class="fas fa-tags"></i> Selecione a(s) função(ões) dele NESTE ministério:</p>
@@ -300,7 +308,7 @@
                 <img src="${fotoMembro}" class="membro-avatar" alt="Foto">
                 <div class="membro-info-text">
                     <strong style="font-size:18px;">${m.nome}</strong>
-                    ${doFrontline ? `<span class="selo-frontline" style="margin-left: 8px; vertical-align: middle;"><span class="f-marca" aria-hidden="true">F</span> Líder ${configDe(deptAtual).nome} Frontline</span>`
+                    ${doFrontline ? `<span class="selo-frontline" style="margin-left: 8px; vertical-align: middle;"><span class="f-marca" aria-hidden="true">F</span> Líder ${configDe(deptAtual).nome} Frontline</span>${lideranca(m).includes(deptAtual) ? `<small style="color:var(--text-dim); margin-left: 5px;">(líder também ${naUnidade})</small>` : ''}`
                         : `<small style="color:var(--text-dim); margin-left: 5px;">(${cargoStr.toLowerCase()})</small>`}
                     <div>${tagsHtml} ${tagOutros}</div>
                 </div>
@@ -314,6 +322,8 @@
             </div>`;
         }).join('');
     }
+
+    const naUnidade = unidadeDe(deptAtual) === 'BASE' ? 'da Base' : 'do Be One';
 
     function prepararEdicaoMembro(id) {
         const m = membrosDB.find(item => item.id == id);
@@ -337,7 +347,10 @@
         funcoesSelecionadas = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(f => listaFuncoesArea.includes(f)) : [];
         
         pintarFuncoes();
-        // A liderança do Frontline se cadastra na tela do Frontline; aqui só as funções
+        // A liderança do Frontline se cadastra na tela do Frontline; aqui, as funções e se a pessoa também lidera a unidade
+        document.getElementById('boxTambemLider').hidden = !ehLiderFrontline(m, deptAtual);
+        document.getElementById('textoTambemLider').textContent = `Também é líder de ${configDe(deptAtual).nome} ${naUnidade}`;
+        document.getElementById('tambemLider').checked = lideranca(m).includes(deptAtual);
         // Cargo de chefia só a chefia muda: para quem lidera, aparece qual é e onde se troca
         const cargoChefia = { PASTOR: 'Pastor', ADMIN: 'Administrador', DEV: 'Dev' }, dele = cargoChefia[String(m.cargo).toUpperCase()];
         const travado = !!dele && !cargoChefia[String(user.cargo).toUpperCase()];
@@ -386,9 +399,9 @@
                 mochilaDeLider = lideranca(baseMembro);
             }
 
-            if (doFrontline) {
-                // continua com a liderança que já tem
-            } else if (cargoSelecionado === 'LIDER') {
+            const lideraAqui = !doFrontline ? cargoSelecionado === 'LIDER'
+                : idMembroSendoEditado ? document.getElementById('tambemLider').checked : mochilaDeLider.includes(deptAtual);
+            if (lideraAqui) {
                 if (!mochilaDeLider.includes(deptAtual)) mochilaDeLider.push(deptAtual);
             } else {
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
@@ -441,6 +454,10 @@
             const res = await fetch(finalUrl, { method: metodo, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
             
             if(res.ok) { 
+                if (baseMembro && baseMembro.id === user.id) {
+                    user.liderDe = payload.liderDe;
+                    localStorage.setItem('usuario', JSON.stringify(user));
+                }
                 const area = configDe(deptAtual).nome;
                 const aviso = idMembroSendoEditado ? `${nome.split(' ')[0]} foi atualizado(a) em ${area}.`
                     : membroEncontradoNoScanner ? `${nome.split(' ')[0]} agora também serve ${unidadeDe(deptAtual) === 'BASE' ? 'na Base' : 'no Be One'}, em ${area}.`
@@ -506,6 +523,7 @@
         funcoesSelecionadas = [];
         document.getElementById('secaoPrivilegios').style.display = 'grid';
         document.getElementById('avisoCargo').hidden = true;
+        document.getElementById('boxTambemLider').hidden = true;
         pintarFuncoes();
     }
 
