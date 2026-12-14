@@ -132,8 +132,24 @@
         .campo[hidden] { display: none; }
         @media (max-width: 340px) { .dia-hora { grid-template-columns: 1fr; gap: 0; } }
         .campo .ajuda { margin: 6px 0 0; font-size: 14px; color: var(--texto-suave); }
+        .escolha { min-width: 0; margin-inline: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+        .escolha.lado { grid-template-columns: 1fr 1fr; }
+        .escolha legend { padding: 0; }
+        .escolha label { display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; margin: 0; padding: 8px 14px; border: 2px solid var(--borda); border-radius: 8px; font-size: 16px; font-weight: 500; text-transform: none; letter-spacing: 0; cursor: pointer; }
+        .escolha label:hover { background: var(--superficie-2); }
+        .escolha label:has(:checked) { background: var(--texto); color: var(--fundo); }
+        .escolha label:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .escolha input { flex: none; width: 18px; min-height: 0; height: 18px; margin: 0; padding: 0; accent-color: var(--primary); outline: 0; }
+        .escolha b, .escolha small { display: block; line-height: 1.3; }
+        .escolha small { font-size: 14px; color: var(--texto-suave); }
+        .escolha :checked ~ span small { color: inherit; }
+        #campoMinisterios summary { display: flex; align-items: center; gap: 10px; min-height: 48px; border-radius: 8px; cursor: pointer; list-style: none; }
+        #campoMinisterios summary::-webkit-details-marker { display: none; }
+        #campoMinisterios summary .rotulo { margin: 0; }
+        #campoMinisterios summary i { margin-left: auto; transition: rotate .2s; }
+        #campoMinisterios[open] summary i { rotate: 180deg; }
+        #quaisMinisterios { font-size: 15px; color: var(--texto-suave); }
         .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-        .pills + .rotulo { margin-top: 14px; }
         .vai-para { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; background: var(--superficie-2); font-size: 15px; line-height: 1.45; }
         .vai-para.falta { color: var(--perigo); font-weight: 700; }
         .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--borda); background: transparent; color: var(--texto); font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -214,7 +230,7 @@
             <div class="calendario" id="calendarioGrid"></div>
             <ul class="legenda">
                 <li class="tipo-CULTO">Culto / escala</li>
-                <li class="tipo-EQUIPE">Reunião com a equipe</li>
+                <li class="tipo-EQUIPE">Reunião de voluntários</li>
                 <li class="tipo-LIDERANCA">Reunião de liderança</li>
             </ul>
         </section>
@@ -226,14 +242,16 @@
         <button class="fechar" type="button" onclick="fecharJanela('janelaNovo')" aria-label="Fechar"><i class="fas fa-times" aria-hidden="true"></i></button>
         <h2 id="tNovo">Novo evento</h2>
         <p class="data">Aparece no Início de quem participa.</p>
-        <div class="campo">
-            <label for="evTipo">Tipo</label>
-            <select id="evTipo" onchange="explicarTipo()">
-                <option value="EQUIPE">Reunião com a equipe</option>
-                <option value="LIDERANCA">Reunião de liderança</option>
-                <option value="CULTO">Culto / evento (escala de cada área)</option>
-            </select>
-            <p class="ajuda" id="ajudaTipo"></p>
+        <fieldset class="campo escolha lado">
+            <legend class="rotulo">O que você vai marcar</legend>
+            <label><input type="radio" name="evTipo" value="REUNIAO" checked><b>Reunião</b></label>
+            <label><input type="radio" name="evTipo" value="CULTO"><b>Culto ou evento</b></label>
+        </fieldset>
+        <fieldset class="campo escolha" id="escolhaNivel"><legend class="rotulo">Quem você quer chamar</legend></fieldset>
+        <div class="campo" id="campoUnidades">
+            <span class="rotulo" id="rotuloNiveis"></span>
+            <div class="pills" id="pillsNiveis" role="group" aria-labelledby="rotuloNiveis"></div>
+            <p class="ajuda" id="ajudaCulto">Cria a escala de cada ministério, para o líder montar a equipe. No culto do Frontline, quem monta é o líder do Frontline.</p>
         </div>
         <div class="campo">
             <label for="evTitulo">Título</label>
@@ -243,12 +261,10 @@
             <div class="campo"><label for="evData">Dia</label><input type="date" id="evData" required></div>
             <div class="campo"><label for="evHora">Hora</label><input type="time" id="evHora"></div>
         </div>
-        <div class="campo">
-            <span class="rotulo" id="rotuloNiveis">Para quem</span>
-            <div class="pills" id="pillsNiveis" role="group" aria-labelledby="rotuloNiveis"></div>
-            <span class="rotulo" id="rotuloMinisterios">Ministérios</span>
-            <div class="pills" id="pillsMinisterios" role="group" aria-labelledby="rotuloMinisterios"></div>
-        </div>
+        <details class="campo" id="campoMinisterios">
+            <summary><span class="rotulo">Ministérios</span><span id="quaisMinisterios"></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="pills" id="pillsMinisterios" role="group" aria-label="Ministérios"></div>
+        </details>
         <p class="vai-para" id="vaiPara" aria-live="polite"></p>
         <button class="btn-principal" type="button" id="btnAgendar" onclick="salvarEvento()"><i class="fas fa-check" aria-hidden="true"></i> Agendar</button>
     </div>
@@ -306,7 +322,7 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const NOMES_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const NOME_TIPO = { CULTO: 'Culto / escala', EQUIPE: 'Reunião com a equipe', LIDERANCA: 'Reunião de liderança' };
+    const NOME_TIPO = { CULTO: 'Culto / escala', EQUIPE: 'Reunião de voluntários', LIDERANCA: 'Reunião de liderança' };
     const ICONE_TIPO = { CULTO: 'fa-church', EQUIPE: 'fa-users', LIDERANCA: 'fa-user-tie' };
     const PREFIXO = { CULTO: '', EQUIPE: '[EQUIPE] ', LIDERANCA: '[LIDERANÇA] ' };
 
@@ -482,7 +498,7 @@
                     if (!dela.length) return [];
                     return areaFrontline || dela.length === u.ministerios.length ? [u.nome] : [`${u.nome} · ${dela.map(c => configDe(c).nome).join(', ')}`];
                 });
-                return `<button class="evento tipo-${ev.tipo}" type="button" data-chave="${esc(ev.chave)}"><i class="tipo fas ${ICONE_TIPO[ev.tipo]}" role="img" aria-label="${NOME_TIPO[ev.tipo]}"></i><span><strong>${esc(ev.titulo)}</strong>${onde.map(o => `<span class="sub">${esc(o)}</span>`).join('')}</span><i class="seta fas fa-arrow-right" aria-hidden="true"></i></button>`;
+                return `<button class="evento tipo-${ev.tipo}" type="button" data-chave="${esc(ev.chave)}"><i class="tipo fas ${ICONE_TIPO[ev.tipo]}" role="img" aria-label="${NOME_TIPO[ev.tipo]}"></i><span><strong>${esc(ev.titulo)}</strong>${(ev.tipo === 'CULTO' ? onde : [nivelDaReuniao(ev.escalas), ...onde.filter(o => o.includes(' · '))]).map(o => `<span class="sub">${esc(o)}</span>`).join('')}</span><i class="seta fas fa-arrow-right" aria-hidden="true"></i></button>`;
             }).join('') + '</div></section>';
         }).join('');
         const area = document.getElementById('areaEventos');
@@ -501,7 +517,7 @@
         if (!ev) return;
         eventoAbertoChave = chave;
         document.getElementById('statusTitulo').innerHTML = `<i class="fas ${ICONE_TIPO[ev.tipo]}" aria-hidden="true"></i> ${esc(ev.titulo)}`;
-        document.getElementById('statusData').textContent = `${ev.data.split('-').reverse().join('/')} · ${NOME_TIPO[ev.tipo]}`;
+        document.getElementById('statusData').textContent = `${ev.data.split('-').reverse().join('/')} · ${ev.tipo === 'CULTO' ? NOME_TIPO.CULTO : resumoDaReuniao(ev.escalas, chamadosDaReuniao(membrosGlobais, ev.escalas))}`;
         const conf = {};
         ev.escalas.forEach(e => { try { Object.assign(conf, JSON.parse(e.confirmacoes || '{}')); } catch (x) {} });
 
@@ -575,38 +591,61 @@
         finally { btn.disabled = false; }
     }
 
-    // Para quem: o nível (Frontline, Be One, Base) e os ministérios. No modo do líder do Frontline o ministério já é o dele.
-    let niveis = new Set(areaFrontline ? UNIDADES_VISTAS.map(u => u.chave) : ['BEONE']), ministerios = new Set(); // sem ministério marcado = todos
+    // Reunião: que nível chamar. Culto: de quem é. Os ministérios refinam os dois; sem ministério marcado = todos.
+    const TODAS = UNIDADES.map(u => u.chave), DAS_UNIDADES = TODAS.filter(u => u !== 'FRONTLINE');
+    const NIVEIS = [
+        { chave: 'FRONTLINE', nome: 'Liderança Frontline', unidades: ['FRONTLINE'] },
+        { chave: 'BEONE', nome: 'Liderança Be One', unidades: ['BEONE'] },
+        { chave: 'BASE', nome: 'Liderança Base', unidades: ['BASE'] },
+        { chave: 'TOTAL', nome: 'Liderança total', quem: 'Os três níveis · ', unidades: TODAS },
+        { chave: 'VOLUNTARIOS', nome: 'Todos os voluntários', quem: 'Be One e Base · ', unidades: DAS_UNIDADES },
+    ].filter(n => n.unidades.some(u => AREAS_EVENTO.some(c => unidadeDe(c) === u)));
+    document.getElementById('escolhaNivel').insertAdjacentHTML('beforeend', NIVEIS.map(n =>
+        `<label><input type="radio" name="evNivel" value="${n.chave}"><span><b>${n.nome}</b><small>${n.quem || ''}<span data-quantos="${n.chave}"></span></small></span></label>`).join(''));
+    const marcado = nome => (document.querySelector(`#janelaNovo [name="${nome}"]:checked`) || {}).value || '';
+    const tipoNovo = () => marcado('evTipo') === 'CULTO' ? 'CULTO' : marcado('evNivel') === 'VOLUNTARIOS' ? 'EQUIPE' : 'LIDERANCA';
+
+    let niveis = new Set(), ministerios = new Set();
     function montarPills() {
-        const tipo = document.getElementById('evTipo').value;
+        const tipo = tipoNovo(), culto = tipo === 'CULTO';
         // A equipe do Frontline é a das duas unidades: para ela, escolher Be One e Base
         const opcoes = UNIDADES.filter(u => AREAS_EVENTO.some(c => unidadeDe(c) === u.chave) && !(tipo === 'EQUIPE' && u.chave === 'FRONTLINE'));
-        niveis = new Set([...niveis].filter(n => opcoes.some(u => u.chave === n)));
         const doNivel = [...new Set(AREAS_EVENTO.filter(c => niveis.has(unidadeDe(c))).map(ministerioDe))];
         ministerios = new Set([...ministerios].filter(m => doNivel.includes(m)));
+        const nomeDe = m => configDe(AREAS_EVENTO.find(c => ministerioDe(c) === m)).nome;
 
         const pill = (id, valor, rotulo, ligado) => `<button type="button" class="pill" data-${id}="${esc(valor)}" aria-pressed="${ligado}">${esc(rotulo)}</button>`;
-        document.getElementById('rotuloNiveis').textContent = tipo === 'LIDERANCA' ? 'Qual liderança' : tipo === 'CULTO' ? 'Culto de quem' : 'Equipe de quem';
+        document.getElementById('escolhaNivel').hidden = culto;
+        document.getElementById('ajudaCulto').hidden = !culto;
+        document.getElementById('campoUnidades').hidden = tipo === 'LIDERANCA';
+        document.getElementById('rotuloNiveis').textContent = culto ? 'Culto de quem' : 'Voluntários de onde';
         document.getElementById('pillsNiveis').innerHTML = opcoes.map(u => pill('nivel', u.chave, u.nome, niveis.has(u.chave))).join('');
-        const umSo = !!areaFrontline || !doNivel.length;
-        document.getElementById('rotuloMinisterios').hidden = document.getElementById('pillsMinisterios').hidden = umSo;
-        document.getElementById('pillsMinisterios').innerHTML = umSo ? '' : pill('ministerio', '', 'Todos', !ministerios.size)
-            + doNivel.map(m => pill('ministerio', m, configDe(AREAS_EVENTO.find(c => ministerioDe(c) === m)).nome, ministerios.has(m))).join('');
+        document.getElementById('campoMinisterios').hidden = !!areaFrontline || !doNivel.length;
+        document.getElementById('quaisMinisterios').textContent = ministerios.size ? [...ministerios].map(nomeDe).join(', ') : 'Todos';
+        document.getElementById('pillsMinisterios').innerHTML = pill('ministerio', '', 'Todos', !ministerios.size) + doNivel.map(m => pill('ministerio', m, nomeDe(m), ministerios.has(m))).join('');
         contarConvidados();
     }
-    const areasEscolhidas = () => AREAS_EVENTO.filter(c => niveis.has(unidadeDe(c)) && (!ministerios.size || ministerios.has(ministerioDe(c))));
+    const areasDe = unidades => AREAS_EVENTO.filter(c => unidades.has(unidadeDe(c)) && (!ministerios.size || ministerios.has(ministerioDe(c))));
+    const areasEscolhidas = () => areasDe(niveis);
     const equipeConvidada = d => (membrosPorArea[d] || []).filter(m => m.id !== userLogado.id);
+    const convidadosDe = (tipo, areas) => semRepetir(tipo === 'LIDERANCA' ? membrosGlobais.filter(m => lideranca(m).some(c => areas.includes(c))) : areas.flatMap(equipeConvidada));
 
-    // Antes de agendar: quem vai ser avisado
+    // Antes de agendar: quem vai ser avisado. Devolve o que falta para poder agendar, ou ''.
     function contarConvidados() {
-        const tipo = document.getElementById('evTipo').value, areas = areasEscolhidas(), el = document.getElementById('vaiPara');
+        const tipo = tipoNovo(), areas = areasEscolhidas(), el = document.getElementById('vaiPara');
+        NIVEIS.forEach(n => {
+            const total = convidadosDe(n.chave === 'VOLUNTARIOS' ? 'EQUIPE' : 'LIDERANCA', areasDe(marcado('evNivel') === n.chave ? niveis : new Set(n.unidades))).length;
+            document.querySelector(`[data-quantos="${n.chave}"]`).textContent = total === 1 ? '1 pessoa' : `${total} pessoas`;
+        });
         const lista = nomes => nomes.length > 6 ? `${nomes.slice(0, 5).join(', ')} e mais ${nomes.length - 5}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
-        const chamados = semRepetir(tipo === 'LIDERANCA' ? membrosGlobais.filter(m => lideranca(m).some(c => areas.includes(c))) : areas.flatMap(equipeConvidada)).map(m => m.nome).sort((a, b) => a.localeCompare(b));
-        el.classList.toggle('falta', !areas.length || (tipo !== 'CULTO' && !chamados.length));
-        el.textContent = !areas.length ? 'Escolha para quem é o evento.'
-            : tipo === 'CULTO' ? `${areas.length === 1 ? 'Cria 1 escala' : `Cria ${areas.length} escalas`} para montar: ${lista(areas.map(c => `${configDe(c).nome} ${configDe(c).unidadeNome}`))}. Cada pessoa é avisada quando entrar na equipe.`
-            : !chamados.length ? (tipo === 'LIDERANCA' ? 'Ninguém está cadastrado como líder aqui ainda.' : 'Ainda não há voluntários aqui.')
-            : `${chamados.length === 1 ? 'Chama 1 pessoa' : `Chama ${chamados.length} pessoas`}: ${lista(chamados)}.`;
+        const chamados = convidadosDe(tipo, areas).map(m => m.nome).sort((a, b) => a.localeCompare(b));
+        const falta = !areas.length ? (tipo === 'CULTO' ? 'Escolha de quem é o culto.' : tipo === 'EQUIPE' ? 'Escolha Be One, Base ou os dois.' : 'Escolha quem você quer chamar.')
+            : tipo !== 'CULTO' && !chamados.length ? (tipo === 'LIDERANCA' ? 'Ninguém está cadastrado como líder aqui ainda.' : 'Ainda não há voluntários aqui.') : '';
+        el.classList.remove('falta');
+        el.textContent = falta || (tipo === 'CULTO'
+            ? `${areas.length === 1 ? 'Cria 1 escala' : `Cria ${areas.length} escalas`} para montar: ${lista(areas.map(c => `${configDe(c).nome} ${configDe(c).unidadeNome}`))}. Cada pessoa é avisada quando entrar na equipe.`
+            : `${chamados.length === 1 ? 'Chama 1 pessoa' : `Chama ${chamados.length} pessoas`}: ${lista(chamados)}. ${chamados.length === 1 ? 'Ela confirma' : 'Cada uma confirma'} no próprio Início.`);
+        return falta;
     }
 
     document.getElementById('janelaNovo').addEventListener('click', ev => {
@@ -618,24 +657,27 @@
         montarPills();
         [...document.querySelectorAll('#janelaNovo .pill')].find(p => p.dataset.nivel === nivel && p.dataset.ministerio === ministerio)?.focus();
     });
+    document.getElementById('janelaNovo').addEventListener('change', ev => { if (ev.target.type === 'radio') trocarEscolha(); });
 
-    function explicarTipo() {
-        document.getElementById('ajudaTipo').textContent = {
-            EQUIPE: 'Convida todos os voluntários das áreas escolhidas. Cada um vê no próprio Início e confirma presença.',
-            LIDERANCA: 'Chama só os líderes do nível escolhido. Aparece no Início de cada um, para confirmar, e avisa no celular de quem ativou os avisos.',
-            CULTO: 'Cria a escala de cada ministério, para o líder montar a equipe. No culto do Frontline, quem monta é o líder do Frontline.',
-        }[document.getElementById('evTipo').value];
-        pedirHora('evHora', document.getElementById('evTipo').value !== 'CULTO');
+    function trocarEscolha() {
+        const culto = tipoNovo() === 'CULTO', nivel = NIVEIS.find(n => n.chave === marcado('evNivel'));
+        niveis = new Set(culto ? (areaFrontline ? DAS_UNIDADES : ['BEONE']) : nivel ? nivel.unidades : []);
+        document.getElementById('campoMinisterios').open = culto;
+        pedirHora('evHora', !culto);
         montarPills();
     }
 
     async function salvarEvento() {
-        const tipo = document.getElementById('evTipo').value;
+        const tipo = tipoNovo();
+        if (contarConvidados()) {
+            document.getElementById('vaiPara').classList.add('falta');
+            document.querySelector('#escolhaNivel:not([hidden]) input, #pillsNiveis .pill').focus();
+            return;
+        }
         if (!completos('evTitulo', 'evData', 'evHora')) return;
         const titulo = comHora(document.getElementById('evTitulo').value, document.getElementById('evHora').value);
         const data = document.getElementById('evData').value;
         const areas = areasEscolhidas();
-        if (document.getElementById('vaiPara').classList.contains('falta')) { alert(document.getElementById('vaiPara').textContent); return; }
 
         const btn = document.getElementById('btnAgendar');
         btn.disabled = true;
@@ -651,6 +693,7 @@
             if (!respostas.every(r => r.ok)) throw new Error('escala ' + respostas.find(r => !r.ok).status);
             fecharJanela('janelaNovo');
             document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = ''; document.getElementById('evHora').value = '';
+            document.querySelectorAll('[name="evNivel"]').forEach(r => { r.checked = false; }); ministerios.clear(); trocarEscolha();
             inicializarDashboard();
         } catch (e) { alert('Não foi possível agendar. Tente de novo.'); }
         finally { btn.disabled = false; }
@@ -673,8 +716,7 @@
 
     function sair() { (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal')); location.href = 'login.html'; }
 
-    if (!areaFrontline) document.getElementById('evTipo').value = 'CULTO';
-    explicarTipo(); inicializarDashboard();
+    trocarEscolha(); inicializarDashboard();
 </script>
 </body>
 </html>

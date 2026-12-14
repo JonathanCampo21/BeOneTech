@@ -108,6 +108,7 @@
         .un .ver-equipe + a { margin-left: 16px; }
         .un .quem-vai b { display: inline; margin: 0; font: 700 15px/1.4 var(--fonte-texto); letter-spacing: 0; }
         .quem-vai { grid-column: 1 / -1; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px solid var(--borda); }
+        .quem-vai .nivel { margin: 0 0 4px; font-size: 14px; line-height: 1.45; color: var(--texto-suave); }
         .quem-vai ul, .quem-vai ol { margin: 0; padding: 0; list-style: none; }
         .quem-vai .parte { margin: 0 0 8px; font: 900 13px/1.3 "Archivo Expandido", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto); }
         .repertorio { margin-top: 18px; padding: 16px 18px 12px; background: var(--superficie-2); border: 2px solid var(--borda); }
@@ -254,7 +255,7 @@
         const parte = (lista, resumo, dela, vazio) => {
             resumo = document.getElementById(resumo);
             const esperam = mostrarCompromissos(document.getElementById(lista), resumo, dela, {
-                user: usuario, verDetalhes: abrirQuemVai, porMes: true,
+                user: usuario, todas: escalas, verDetalhes: abrirQuemVai, porMes: true,
                 recarregar: async () => mostrarMeus(await buscarEscalas()),
             });
             if (!esperam) resumo.textContent = !dela.length ? vazio : dela.some(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA') ? 'Você já respondeu tudo.' : 'Nenhuma espera a sua resposta.';
@@ -281,7 +282,7 @@
         b.textContent = (aberta ? 'Ver ' : 'Fechar ') + (b.classList.contains('ver') ? 'detalhes' : 'equipe');
         b.setAttribute('aria-expanded', !aberta);
         if (aberta) return aberta.remove();
-        const registros = mesmaReuniao(escalasDaTela, e), pessoas = {};
+        const registros = mesmaReuniao(escalasDaTela, e), pessoas = {}, reuniao = tipoEvento(e.titulo) !== 'CULTO';
         let vazio = 'Ninguém foi chamado ainda.';
         if (tipoEvento(e.titulo) === 'LIDERANCA') {
             try { chamadosDaReuniao(await todosOsMembros(), registros).forEach(p => { pessoas[nomeLimpo(p.nome)] = p; }); }
@@ -304,6 +305,7 @@
             ul.append(li);
         });
         if (!ul.children.length) linha(vazio, '', ul);
+        else if (reuniao) caixa.append(Object.assign(document.createElement('p'), { className: 'nivel', textContent: resumoDaReuniao(registros, Object.values(pessoas)) }));
         caixa.append(ul);
         // As músicas do dia ficam no próprio quadro, fora da lista de pessoas
         const musicas = String(e.repertorio || '').split('\n').map(m => m.trim()).filter(Boolean);

@@ -46,8 +46,9 @@
   }
 
   /** Desenha os compromissos em "lista" (porMes: com o nome do mês antes de cada grupo) e devolve quantos esperam resposta.
+   *  todas: todas as escalas, para dizer o nível inteiro que a reunião chama (a pessoa só tem as áreas dela).
    *  verDetalhes(escala, clique) abre o evento; recarregar() roda depois de responder. */
-  function mostrarCompromissos(lista, resumo, grupos, { user, verDetalhes, recarregar, porMes }) {
+  function mostrarCompromissos(lista, resumo, grupos, { user, verDetalhes, recarregar, porMes, todas }) {
     const pendentes = grupos.filter(g => papelNoEvento(user, g[0]) === 'CONFIRMA' && g.some(e => respostaNaEscala(e, user.nome) === 'PENDENTE')).length;
     resumo.innerHTML = pendentes
       ? `<strong class="espera">${pendentes === 1 ? '1 compromisso espera' : pendentes + ' compromissos esperam'} a sua resposta.</strong>`
@@ -58,7 +59,7 @@
       const funcoes = funcoesNoEvento(user, e);
       const onde = g.map(x => configDe(areaDe(x))).map(c => `${c.nome} · ${c.unidadeNome}`);
       const oQue = tipo === 'CULTO' ? (funcoes.length ? `Você: <strong>${esc(funcoes.join(', '))}</strong>` : 'Você está na escala')
-        : tipo === 'LIDERANCA' ? 'Reunião de liderança' : 'Reunião da equipe';
+        : 'Reunião · ' + esc(nivelDaReuniao(mesmaReuniao(todas || g, e)));
       const mudouMes = porMes && (!i || grupos[i - 1][0].data.slice(0, 7) !== e.data.slice(0, 7));
       return `${mudouMes ? `<h3 class="mes">${nomeDoMes(e.data)}</h3>` : ''}<article class="compromisso un-${unidadeDe(areaDe(e))}" data-i="${i}">
         <div class="quando"><b>${dia}</b><span>${MESES[Number(mes) - 1]}</span></div>

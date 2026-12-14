@@ -118,8 +118,32 @@
   const mesmaReuniao = (escalas, e) => tipoEvento(e.titulo) === 'CULTO' || prefixoDe(e.titulo) === '[LIDERADOS] ' ? [e]
     : escalas.filter(x => x.data === e.data && x.titulo === e.titulo);
 
-  /** Todos os chamados de uma reunião de liderança, com o que cada um lidera nela (ou o cargo, para quem é da chefia) e a resposta. */
+  /** Que nível a reunião chama: "Liderança Be One", "Liderança total", "Todos os voluntários"... */
+  function nivelDaReuniao(registros) {
+    const areas = registros.map(e => chaveNormalizada(e.departamento));
+    const us = window.UNIDADES.filter(u => areas.some(a => unidadeDe(a) === u.chave)), nomes = us.map(u => u.nome).join(' e ');
+    if (tipoEvento(registros[0].titulo) === 'LIDERANCA') return 'Liderança ' + (us.length === window.UNIDADES.length ? 'total' : nomes);
+    if (areas.length === 1) return 'Equipe ' + configDe(areas[0]).nome;
+    return ministeriosDasUnidades().every(a => areas.includes(a)) ? 'Todos os voluntários' : 'Voluntários ' + nomes;
+  }
+
+  /** "Liderança total · 8 pessoas: 3 vão, 1 não vai, 4 sem resposta" */
+  function resumoDaReuniao(registros, pessoas) {
+    const n = r => pessoas.filter(p => p.resposta === r).length, sim = n('CONFIRMADO'), nao = n('RECUSADO'), sem = sim + nao ? pessoas.length - sim - nao : 0;
+    const partes = [sim && `${sim} ${sim === 1 ? 'vai' : 'vão'}`, nao && `${nao} não ${nao === 1 ? 'vai' : 'vão'}`, sem && `${sem} sem resposta`].filter(Boolean);
+    return `${nivelDaReuniao(registros)} · ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}${partes.length ? ': ' + partes.join(', ') : pessoas.length ? ', ninguém respondeu ainda' : ''}`;
+  }
+
+  /** Todos os chamados da reunião e a resposta. Na de liderança, com o que cada um lidera nela (ou o cargo, para quem é da chefia). */
   function chamadosDaReuniao(membros, registros) {
+    if (tipoEvento(registros[0].titulo) !== 'LIDERANCA') {
+      const pessoas = {};
+      registros.forEach(e => equipeDe(e).forEach(({ nome }) => {
+        const p = pessoas[nomeLimpo(nome)] = pessoas[nomeLimpo(nome)] || { nome, papel: '', resposta: 'PENDENTE' };
+        if (p.resposta === 'PENDENTE') p.resposta = respostaNaEscala(e, nome);
+      }));
+      return Object.values(pessoas).sort((a, b) => a.nome.localeCompare(b.nome));
+    }
     const cargos = { PASTOR: 'Pastor', ADMIN: 'Administrador', DEV: 'Dev' }, areas = registros.map(e => chaveNormalizada(e.departamento));
     return membros.filter(m => registros.some(e => chamadosLideranca([m], e).length)).map(m => {
       const dele = areas.filter(a => lideranca(m).includes(a)).map(configDe).map(c => `${c.unidadeNome} · ${c.nome}`);
@@ -134,6 +158,6 @@
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();

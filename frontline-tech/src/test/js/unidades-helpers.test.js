@@ -132,6 +132,20 @@ assert.strictEqual(h.mesmaReuniao([reserv, { ...reserv }], reserv).length, 1); /
 const gente = [{ nome: 'F', cargo: 'LIDER', liderDe: 'BEONE:LOUVOR, FRONTLINE:LOUVOR' }, { nome: 'K', cargo: 'LIDER', liderDe: 'FRONTLINE:KIDS' }, liderBase, { nome: 'antigo', cargo: 'DEV' }];
 assert.deepStrictEqual(Array.from(h.chamadosDaReuniao(gente, regs), p => [p.nome, p.papel, p.resposta].join('|')),
   ['F|Líder: Frontline · LOUVOR|PENDENTE', 'K|Líder: Frontline · KIDS|RECUSADO', 'antigo|Dev|CONFIRMADO']);
+// o nível chamado, em palavras, e a contagem das respostas
+const em = (titulo, ...areas) => areas.map(departamento => ({ titulo, departamento, data: '2026-12-25', equipe: 'Ana (Vocal)\nBia' }));
+const todasDasUnidades = Array.from(h.ministeriosDasUnidades());
+const nomeU = c => window.UNIDADES.find(u => u.chave === c).nome;
+assert.strictEqual(h.nivelDaReuniao(em('[LIDERANÇA] X', 'FRONTLINE:LOUVOR')), 'Liderança ' + nomeU('FRONTLINE'));
+assert.strictEqual(h.nivelDaReuniao(em('[LIDERANÇA] X', 'BASE:LOUVOR')), 'Liderança ' + nomeU('BASE'));
+assert.strictEqual(h.nivelDaReuniao(em('[LIDERANÇA] X', 'FRONTLINE:LOUVOR', 'BEONE:LOUVOR', 'BASE:LOUVOR')), 'Liderança total');
+assert.strictEqual(h.nivelDaReuniao(em('[EQUIPE] X', ...todasDasUnidades)), 'Todos os voluntários');
+assert.ok(h.nivelDaReuniao(em('[EQUIPE] X', todasDasUnidades[0])).startsWith('Equipe '));
+const vol = em('[EQUIPE] X', ...todasDasUnidades); vol[1].confirmacoes = '{"ana":"CONFIRMADO"}';
+const chamados = h.chamadosDaReuniao([], vol); // a mesma pessoa em várias áreas conta uma vez
+assert.deepStrictEqual(Array.from(chamados, p => p.nome + '|' + p.resposta), ['Ana|CONFIRMADO', 'Bia|PENDENTE']);
+assert.strictEqual(h.resumoDaReuniao(vol, chamados), 'Todos os voluntários · 2 pessoas: 1 vai, 1 sem resposta');
+assert.ok(h.resumoDaReuniao(vol, [{ resposta: 'PENDENTE' }]).endsWith('1 pessoa, ninguém respondeu ainda'));
 // culto do Frontline: quem está na escala confirma, o líder do Frontline cuida
 const cultoF = { titulo: 'Culto Frontline', departamento: 'FRONTLINE:LOUVOR', equipe: 'Ana Paula (Vocal)' };
 assert.strictEqual(h.papelNoEvento(ana, cultoF), 'CONFIRMA');

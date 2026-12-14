@@ -23,6 +23,7 @@
     <script src="avisos.js" defer></script>
 
     <style>
+        .detalhe-box .nivel { margin: 0 0 4px; color: var(--texto-suave); }
         .chamados { list-style: none; margin: 0; padding: 0; }
         .chamados li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; }
         .chamados li + li { border-top: 1px solid var(--borda); }
@@ -199,7 +200,7 @@
     </div>
 
     <div style="margin-top: 40px;">
-        <h2 style="font-size: 22px; margin-bottom: 5px; color: var(--texto);">Minhas Próximas Escalas</h2>
+        <h2 style="font-size: 22px; margin-bottom: 5px; color: var(--texto);">Meus próximos compromissos</h2>
         <p id="resumoCompromissos" aria-live="polite" style="color: var(--text-dim); margin-bottom: 25px; font-size: 14px;">Escalas e reuniões em que você está, de todas as suas áreas.</p>
 
         <div data-avisos="convite" style="margin-bottom: 24px;" hidden></div>
@@ -250,7 +251,7 @@
     <div class="genie-content">
         <div class="detalhe-grid" id="gridDetalhesEscala">
             <div class="detalhe-box">
-                <h5><i class="fas fa-users"></i> <span id="modalEscalaQuem">Equipe Escalada</span></h5>
+                <h5><i class="fas fa-users"></i> <span id="modalEscalaQuem">Equipe escalada</span></h5>
                 <div id="modalEscalaEquipe" style="font-size: 14px; line-height: 1.6; color: var(--texto);">Carregando...</div>
             </div>
             
@@ -269,7 +270,7 @@
         </div>
 
         <div class="area-chamada" id="areaChamadaLider" style="display: none;">
-            <h4><i class="fas fa-clipboard-check"></i> Controle de Presença Pós-Culto</h4>
+            <h4><i class="fas fa-clipboard-check"></i> <span id="modalChamadaTitulo">Presença no culto</span></h4>
             <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 15px;">Atenção: Marcar 'Falta' aqui vai notificar diretamente o Painel do Pastor.</p>
             <div id="listaNomesChamada">
                 <p style="font-size: 12px; color: var(--texto-suave);">Carregando chamada...</p>
@@ -441,7 +442,7 @@
 
                 compromissos = agruparCompromissos(proximas, user, deptAtual);
                 mostrarCompromissos(document.getElementById('listaCompromissos'), document.getElementById('resumoCompromissos'), compromissos,
-                    { user, recarregar: carregarTudo, verDetalhes: (e, ev) => abrirEscalaModal(e.id, ev) });
+                    { user, todas: todasEscalas, recarregar: carregarTudo, verDetalhes: (e, ev) => abrirEscalaModal(e.id, ev) });
                 renderizarEscalasEmPilha(proximas.filter(e => deptoDe(e) === deptAtual && papelNoEvento(user, e) === 'LIDERA')); // o que eu só lidero: da área aberta
             }
         } catch (error) { console.error(error); }
@@ -530,7 +531,7 @@
                 <div class="escala-date"><div class="day">${dia}</div><div class="month">${mes}</div></div>
                 <div class="escala-info">
                     <h4>${iconeSecreto} ${tituloLimpo}</h4>
-                    <p>Clique para ver detalhes e equipe</p>
+                    <p>${tipoEvento(e.titulo) === 'CULTO' ? 'Clique para ver detalhes e equipe' : 'Clique para ver quem foi chamado'}</p>
                 </div>
             </div>`;
         }).join('');
@@ -604,9 +605,9 @@
         escalaAtualAberta = todasEscalas.find(e => e.id == id);
         if(!escalaAtualAberta) return;
 
-        const isReuniao = (escalaAtualAberta.titulo || '').includes('[LIDERANÇA]');
+        const tipo = tipoEvento(escalaAtualAberta.titulo), isReuniao = tipo !== 'CULTO';
         let tituloLimpo = window.tituloLimpo(escalaAtualAberta.titulo);
-        if(isReuniao) tituloLimpo = '<i class="fas fa-user-tie" style="color:var(--aviso);"></i> ' + tituloLimpo;
+        if(isReuniao) tituloLimpo = `<i class="fas ${tipo === 'LIDERANCA' ? 'fa-user-tie' : 'fa-users'}" style="color:var(--aviso);"></i> ${tituloLimpo}`;
 
         document.getElementById('modalEscalaTitulo').innerHTML = tituloLimpo;
         document.getElementById('modalEscalaData').innerText = escalaAtualAberta.data ? escalaAtualAberta.data.split('-').reverse().join('/') : 'Sem Data';
@@ -651,17 +652,19 @@
             document.getElementById('modalEscalaRepertorio').innerHTML = htmlRepertorio;
         }
 
-        document.getElementById('modalEscalaQuem').textContent = isReuniao ? 'Quem foi chamado' : 'Equipe Escalada';
+        document.getElementById('modalEscalaQuem').textContent = isReuniao ? 'Quem foi chamado' : 'Equipe escalada';
+        document.getElementById('modalChamadaTitulo').textContent = isReuniao ? 'Presença na reunião' : 'Presença no culto';
         let htmlEquipe = '';
         let nomesParaChamada = [];
 
         if (isReuniao) {
             // Todos os chamados, de todas as áreas da reunião; a chamada (mais abaixo) continua só com os desta área
             const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-            htmlEquipe = chamadosDaReuniao(membrosGlobais, mesmaReuniao(todasEscalas, escalaAtualAberta)).map(p =>
+            const registros = mesmaReuniao(todasEscalas, escalaAtualAberta), chamados = chamadosDaReuniao(membrosGlobais, registros);
+            htmlEquipe = chamados.map(p =>
                 `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel).replace(/Be One/g, 'Be&nbsp;One')}</small></span>${seloResposta(p.resposta)}</li>`).join('');
-            htmlEquipe = htmlEquipe ? `<ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Nenhum líder cadastrado nesse departamento.</p>';
-            nomesParaChamada = chamadosLideranca(membrosGlobais, escalaAtualAberta).map(m => m.nome);
+            htmlEquipe = htmlEquipe ? `<p class="nivel">${esc(resumoDaReuniao(registros, chamados))}</p><ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Ninguém foi chamado ainda.</p>';
+            nomesParaChamada = (tipo === 'LIDERANCA' ? chamadosLideranca(membrosGlobais, escalaAtualAberta) : equipeDe(escalaAtualAberta)).map(m => m.nome);
         } else {
             const equipeFormatada = agruparEquipe(escalaAtualAberta.equipe);
             if (equipeFormatada.length > 0) {
