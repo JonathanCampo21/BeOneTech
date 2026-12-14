@@ -29,7 +29,8 @@
         .chamados li > span:first-child { flex: 1 1 76px; min-width: 0; overflow-wrap: anywhere; }
         .chamados b, .chamados small { display: block; line-height: 1.35; }
         .chamados b { font-size: 15px; color: var(--texto); }
-        .chamados small { font-size: 13px; color: var(--texto-suave); }
+        .chamados small { font-size: 14px; color: var(--texto-suave); }
+        @media (max-width: 480px) { #escalaModal :is(.detalhe-box, .rsvp-area, .area-chamada) { padding: 20px 14px; } }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 30px; }
         .stat-card { background: var(--superficie); border: 1px solid var(--borda); padding: 25px; border-radius: 12px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: 0.3s; }
         .stat-card:hover { border-color: var(--primary); transform: translateY(-3px); }
@@ -85,10 +86,11 @@
         .detalhe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; transition: 0.3s ease;}
         .detalhe-box { background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; }
         .detalhe-box h5 { color: var(--primary); font-size: 12px; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; border-bottom: 1px solid var(--borda); padding-bottom: 5px;}
-        .detalhe-box p { font-size: 14px; line-height: 1.6; color: #ddd; margin: 0; }
+        .detalhe-box p { font-size: 14px; line-height: 1.6; color: var(--texto); margin: 0; }
 
-        .btn-close-genie { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.1); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.3s;}
-        .btn-close-genie:hover { background: var(--perigo); }
+        .btn-close-genie { position: absolute; top: 10px; right: 10px; background: var(--superficie); color: var(--texto); border: 1px solid var(--borda); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.3s;}
+        .btn-close-genie:hover { background: var(--perigo); color: var(--fundo); }
+        #modalEscalaTitulo { padding: 0 34px; }
 
         .rsvp-area { background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; text-align: center; }
         .rsvp-status { font-size: 12px; text-transform: uppercase; font-weight: bold; margin-bottom: 15px; color: var(--text-dim); }
@@ -98,12 +100,12 @@
         .chamada-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borda); }
         .chamada-row:last-child { border-bottom: none; }
         .chamada-nome { color: var(--texto); font-size: 14px; font-weight: bold; }
-        .chamada-toggles { display: flex; background: #000; border-radius: 6px; overflow: hidden; border: 1px solid var(--borda); }
+        .chamada-toggles { display: flex; background: var(--fundo); border-radius: 6px; overflow: hidden; border: 1px solid var(--borda); }
         .btn-tog { background: transparent; border: none; color: var(--texto-suave); padding: 6px 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
-        .btn-tog.active-pres { background: var(--sucesso); color: #000; }
+        .btn-tog.active-pres { background: var(--sucesso); color: var(--fundo); }
         .btn-tog.active-falta { background: var(--perigo); color: #fff; }
         .btn-salvar-chamada { width: 100%; background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 15px; cursor: pointer; transition: 0.3s; font-family: var(--fonte-texto); }
-        .btn-salvar-chamada:hover { background: var(--primary); color: #000; }
+        .btn-salvar-chamada:hover { background: var(--primary); color: var(--fundo); }
 
         .escala-musica-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 8px; margin-bottom: 8px; transition: 0.2s; }
         .escala-musica-item.clickable { cursor: pointer; }
@@ -249,7 +251,7 @@
         <div class="detalhe-grid" id="gridDetalhesEscala">
             <div class="detalhe-box">
                 <h5><i class="fas fa-users"></i> <span id="modalEscalaQuem">Equipe Escalada</span></h5>
-                <div id="modalEscalaEquipe" style="font-size: 14px; line-height: 1.6; color: #ddd;">Carregando...</div>
+                <div id="modalEscalaEquipe" style="font-size: 14px; line-height: 1.6; color: var(--texto);">Carregando...</div>
             </div>
             
             <div class="detalhe-box" id="boxRepertorio">
@@ -373,7 +375,9 @@
         return nomesParaModal;
     }
 
+    let voltarFoco = null;
     function fecharEscalaModal() {
+        if (voltarFoco) { voltarFoco.focus({ preventScroll: true }); voltarFoco = null; }
         document.getElementById('escalaOverlay').classList.remove('active');
         const modal = document.getElementById('escalaModal');
         modal.style.transform = 'translate(-50%, -50%) scale(0)';
@@ -655,7 +659,7 @@
             // Todos os chamados, de todas as áreas da reunião; a chamada (mais abaixo) continua só com os desta área
             const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
             htmlEquipe = chamadosDaReuniao(membrosGlobais, mesmaReuniao(todasEscalas, escalaAtualAberta)).map(p =>
-                `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel)}</small></span>${seloResposta(p.resposta)}</li>`).join('');
+                `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel).replace(/Be One/g, 'Be&nbsp;One')}</small></span>${seloResposta(p.resposta)}</li>`).join('');
             htmlEquipe = htmlEquipe ? `<ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Nenhum líder cadastrado nesse departamento.</p>';
             nomesParaChamada = chamadosLideranca(membrosGlobais, escalaAtualAberta).map(m => m.nome);
         } else {
@@ -697,6 +701,8 @@
         modal.style.left = '50%'; modal.style.top = '50%';
         modal.style.transform = 'translate(-50%, -50%) scale(0)';
         document.getElementById('escalaOverlay').classList.add('active');
+        voltarFoco = document.activeElement; // ao fechar, o teclado volta para o botão que abriu
+        modal.querySelector('.btn-close-genie').focus({ preventScroll: true });
 
         setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
     }
