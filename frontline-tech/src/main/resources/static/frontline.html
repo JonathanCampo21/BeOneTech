@@ -116,17 +116,12 @@
         .repertorio li::before { content: counter(musica); flex: none; min-width: 1.2em; font: 900 13px/1.4 "Archivo Expandido", sans-serif; color: var(--texto-suave); }
         .repertorio li span { margin-left: auto; white-space: nowrap; }
         .quem-vai li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
-        .quem-vai li span { color: var(--texto-suave); text-align: right; }
-        /* A resposta de cada um salta aos olhos: cheia para quem respondeu, só o contorno para quem falta */
+        .quem-vai li span:not(.selo-resp) { color: var(--texto-suave); text-align: right; }
         .quem-vai li.pessoa { flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; }
         .quem-vai li.pessoa + li.pessoa { border-top: 1px solid color-mix(in srgb, var(--texto) 18%, transparent); }
         .quem-vai .pessoa div { flex: 1 1 110px; min-width: 0; }
         .quem-vai .pessoa div b, .quem-vai .pessoa div span { display: block; text-align: left; }
         .quem-vai .pessoa div span { font-size: 14px; line-height: 1.35; }
-        .quem-vai .pessoa .foi { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; width: 148px; min-height: 32px; border: 2px solid var(--pend); border-radius: 6px; color: var(--texto-suave); font: 800 13px/1 var(--fonte-texto); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
-        .quem-vai .pessoa .foi.sim { background: var(--sucesso); border-color: var(--sucesso); color: var(--fundo); }
-        .quem-vai .pessoa .foi.nao { background: var(--perigo); border-color: var(--perigo); color: var(--fundo); }
-        @container (max-width: 520px) { .un:not(.FRONTLINE) .quem-vai .pessoa .foi { width: 100%; font-size: 12px; gap: 5px; } }
         .sec { display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
         .sec em { font-style: normal; color: var(--perigo); }
         .lista { list-style: none; padding: 0; margin: 6px 0 0; }
@@ -293,9 +288,9 @@
         caixa.className = 'quem-vai';
         const linha = (nome, texto, ul) => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; li.firstChild.textContent = nome; li.lastChild.textContent = texto; ul.append(li); };
         Object.values(pessoas).forEach(p => {
-            const li = document.createElement('li'), [classe, icone, texto] = { CONFIRMADO: ['sim', 'check', 'Vai'], RECUSADO: ['nao', 'times', 'Não vai'] }[respostaNaEscala(e, p.nome)] || ['', 'clock', 'Sem resposta'];
+            const li = document.createElement('li');
             li.className = 'pessoa';
-            li.innerHTML = `<div><b></b><span></span></div><span class="foi ${classe}"><i class="fas fa-${icone}" aria-hidden="true"></i>${texto}</span>`;
+            li.innerHTML = '<div><b></b><span></span></div>' + seloResposta(respostaNaEscala(e, p.nome));
             li.querySelector('b').textContent = p.nome;
             li.querySelector('div span').textContent = tipoEvento(e.titulo) === 'CULTO' ? p.funcoes.filter(Boolean).join(', ') : '';
             ul.append(li);

@@ -72,6 +72,12 @@
       + `<span class="pan-resp-txt">${partes.map(([, t]) => t).join(' · ')}</span>`;
   }
 
+  /** Selo com a resposta de uma pessoa: o mesmo na equipe da escala e no painel do pastor. */
+  function seloResposta(r) {
+    const [classe, icone, texto] = { CONFIRMADO: ['sim', 'check', 'Vai'], RECUSADO: ['nao', 'times', 'Não vai'] }[r] || ['pend', 'clock', 'Sem resposta'];
+    return `<span class="selo-resp ${classe}"><i class="fas fa-${icone}" aria-hidden="true"></i> ${texto}</span>`;
+  }
+
   /**
    * dados: { titulo, unidades: [{chave, nome, marca}], membros: {BEONE: [...]}, soLideram, porMinisterio,
    *          linhas: [{ nome, icone, resto, un: { BEONE: { pessoas, area, proximo } } }] }  (un sem a unidade = não existe lá)
@@ -193,5 +199,5 @@
     }
   }
 
-  Object.assign(window, { servem, semRepetir, dividir, linhasPorFuncao, proximoCulto, respostasHtml, montarPanorama });
+  Object.assign(window, { servem, semRepetir, dividir, linhasPorFuncao, proximoCulto, respostasHtml, seloResposta, montarPanorama });
 })();

@@ -57,6 +57,10 @@ html.modo-escuro .pan { --cor-beone: #5b7dff; --cor-base: #e0489f; --cor-duas: #
 .pan-det a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; text-underline-offset: 3px; }
 .pan-resp { display: flex; gap: 2px; width: 100%; max-width: 220px; height: 8px; margin: 6px 0 4px; }
 .pan-resp i { min-width: 4px; border-radius: 2px; background: var(--pend); }
+/* Resposta de cada pessoa: cheio para quem respondeu, só o contorno para quem falta */
+.selo-resp { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1.5px solid var(--pend, var(--texto-suave)); border-radius: 4px; color: var(--texto-suave); font: 800 12px/1.3 var(--fonte-texto); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.selo-resp.sim { background: var(--sucesso); border-color: var(--sucesso); color: var(--fundo); }
+.selo-resp.nao { background: var(--perigo); border-color: var(--perigo); color: var(--fundo); }
 .pan-resp .sim { background: var(--sim); }
 .pan-resp .nao { background: var(--falta); }
 .pan-resp-txt { font-size: 14px; font-weight: 500; }

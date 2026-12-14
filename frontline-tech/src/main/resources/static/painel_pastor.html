@@ -161,8 +161,6 @@
         .min-FRONTLINE { font: 900 11px/1.3 "Archivo Expandido", sans-serif; letter-spacing: -.01em; color: var(--texto); }
         .pessoas img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--borda); }
         .pessoas .quem { display: flex; align-items: center; gap: 12px; }
-        .selo-resp { flex: none; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
-        .selo-resp.sim { color: var(--sucesso); } .selo-resp.nao { color: var(--perigo); } .selo-resp.pend { color: var(--texto-suave); }
     </style>
 </head>
 <body>
@@ -491,10 +489,7 @@
         area.querySelectorAll('.evento').forEach(b => b.onclick = () => abrirDetalheEvento(b.dataset.chave));
     }
 
-    const respostaDe = (conf, nome) => {
-        const r = conf[nome] || 'PENDENTE';
-        return r === 'CONFIRMADO' ? '<span class="selo-resp sim">Vai</span>' : r === 'RECUSADO' ? '<span class="selo-resp nao">Não vai</span>' : '<span class="selo-resp pend">Sem resposta</span>';
-    };
+    const respostaDe = (conf, nome) => seloResposta(conf[nome]);
     const pessoasDaEquipe = escala => String(escala.equipe || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
         const i = l.lastIndexOf('(');
         return { nome: i > 0 ? l.slice(0, i).trim() : l, funcao: i > 0 ? l.slice(i + 1, l.lastIndexOf(')')).trim() : '' };
