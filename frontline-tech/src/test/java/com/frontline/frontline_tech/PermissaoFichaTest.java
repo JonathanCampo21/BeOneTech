@@ -100,6 +100,15 @@ class PermissaoFichaTest {
     void liderNaoDaCargoDeChefia() { muda(false, LIDER_BEONE, MEMBRO, null, m -> m.setCargo("PASTOR")); }
 
     @Test
+    void liderPassaMembroParaConvidadoMasNaoPastor() {
+        Consumer<Membro> convidado = m -> { m.setCargo("CONVIDADO"); m.setLiderDe(""); m.setDepartamentos(List.of()); };
+        muda(true, LIDER_FRONT, MEMBRO, "BEONE:LOUVOR", convidado);
+        ficha(OUTRO, "PASTOR", "", "BEONE:LOUVOR");
+        muda(false, LIDER_FRONT, OUTRO, "BEONE:LOUVOR", convidado);
+        muda(true, ADMIN, OUTRO, "BEONE:LOUVOR", convidado);
+    }
+
+    @Test
     void liderNaoTrocaSenhaDeOutro() { muda(false, LIDER_BEONE, MEMBRO, null, m -> m.setSenha("x")); }
 
     @Test

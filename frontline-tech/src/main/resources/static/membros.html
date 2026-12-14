@@ -118,6 +118,8 @@
             </div>
         </div>
 
+        <p id="avisoCargo" style="margin: 15px 0 0; font-size: 14px; line-height: 1.5;" hidden></p>
+
         <p style="font-size: 12px; color: gray; font-weight: bold; text-transform: uppercase; margin: 20px 0 5px 0;"><i class="fas fa-tags"></i> Selecione a(s) função(ões) dele NESTE ministério:</p>
         <div class="funcoes-grid" id="listaFuncoes"></div>
         
@@ -336,7 +338,13 @@
         
         pintarFuncoes();
         // A liderança do Frontline se cadastra na tela do Frontline; aqui só as funções
-        document.getElementById('secaoPrivilegios').style.display = ehLiderFrontline(m, deptAtual) ? 'none' : 'grid';
+        // Cargo de chefia só a chefia muda: para quem lidera, aparece qual é e onde se troca
+        const cargoChefia = { PASTOR: 'Pastor', ADMIN: 'Administrador', DEV: 'Dev' }, dele = cargoChefia[String(m.cargo).toUpperCase()];
+        const travado = !!dele && !cargoChefia[String(user.cargo).toUpperCase()];
+        document.getElementById('secaoPrivilegios').style.display = travado || ehLiderFrontline(m, deptAtual) ? 'none' : 'grid';
+        const aviso = document.getElementById('avisoCargo');
+        aviso.hidden = !travado;
+        aviso.textContent = travado ? `${m.nome.split(' ')[0]} tem o cargo de ${dele}. Aqui você muda só as funções. O cargo, só um Pastor, Dev ou Administrador muda, na tela de Usuários.` : '';
 
         document.getElementById('tituloFormMembro').innerHTML = '<i class="fas fa-edit highlight"></i> Alterar Funções do Membro';
         document.getElementById('btnSalvarMembro').innerText = 'Atualizar Ficha';
@@ -497,6 +505,7 @@
         document.getElementById('btnSalvarMembro').innerText = 'Cadastrar Membro';
         funcoesSelecionadas = [];
         document.getElementById('secaoPrivilegios').style.display = 'grid';
+        document.getElementById('avisoCargo').hidden = true;
         pintarFuncoes();
     }
 
