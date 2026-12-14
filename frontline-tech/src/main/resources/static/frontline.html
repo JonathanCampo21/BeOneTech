@@ -245,6 +245,7 @@
 
     // Escalas e reuniões em que a pessoa está, de todas as áreas, com Vou / Não vou (o mesmo do Início das unidades)
     function mostrarMeus(escalas) {
+        escalasDaTela = escalas;
         const futuras = escalas.filter(e => e.data && e.data >= hoje);
         const grupos = agruparCompromissos(futuras, usuario, chave).filter(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA'); // o que é só para saber fica no ministério
         // Reunião que a pessoa marcou e conduz: não pede resposta dela
@@ -275,14 +276,21 @@
     }
 
     // Abre a lista de quem está no evento, e o que cada um respondeu, dentro do próprio cartão
-    function abrirQuemVai(e, ev) {
+    async function abrirQuemVai(e, ev) {
         const b = ev.target.closest('button'), cartao = b.closest('.compromisso, .un'), aberta = cartao.querySelector('.quem-vai');
         b.textContent = (aberta ? 'Ver ' : 'Fechar ') + (b.classList.contains('ver') ? 'detalhes' : 'equipe');
         b.setAttribute('aria-expanded', !aberta);
         if (aberta) return aberta.remove();
-        const pessoas = {};
-        (tipoEvento(e.titulo) === 'LIDERANCA' ? chamadosLideranca(membrosDaTela, e) : equipeDe(e)).forEach(p => {
-            (pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, funcoes: [] }).funcoes.push(p.funcao);
+        const registros = mesmaReuniao(escalasDaTela, e), pessoas = {};
+        let vazio = 'Ninguém foi chamado ainda.';
+        if (tipoEvento(e.titulo) === 'LIDERANCA') {
+            try { chamadosDaReuniao(await todosOsMembros(), registros).forEach(p => { pessoas[nomeLimpo(p.nome)] = p; }); }
+            catch (x) { vazio = 'Não foi possível carregar a lista. Feche e abra os detalhes de novo.'; }
+            if (b.getAttribute('aria-expanded') !== 'true' || cartao.querySelector('.quem-vai')) return; // fechou enquanto carregava
+        } else registros.flatMap(r => equipeDe(r).map(p => ({ ...p, r }))).forEach(p => {
+            const x = pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, funcoes: [], resposta: 'PENDENTE' };
+            x.funcoes.push(p.funcao);
+            if (x.resposta === 'PENDENTE') x.resposta = respostaNaEscala(p.r, p.nome);
         });
         const caixa = document.createElement('div'), ul = document.createElement('ul');
         caixa.className = 'quem-vai';
@@ -290,12 +298,12 @@
         Object.values(pessoas).forEach(p => {
             const li = document.createElement('li');
             li.className = 'pessoa';
-            li.innerHTML = '<div><b></b><span></span></div>' + seloResposta(respostaNaEscala(e, p.nome));
+            li.innerHTML = '<div><b></b><span></span></div>' + seloResposta(p.resposta);
             li.querySelector('b').textContent = p.nome;
-            li.querySelector('div span').textContent = tipoEvento(e.titulo) === 'CULTO' ? p.funcoes.filter(Boolean).join(', ') : '';
+            li.querySelector('div span').textContent = p.papel || (tipoEvento(e.titulo) === 'CULTO' ? p.funcoes.filter(Boolean).join(', ') : '');
             ul.append(li);
         });
-        if (!ul.children.length) linha('A lista de quem foi chamado aparece na área da reunião.', '', ul);
+        if (!ul.children.length) linha(vazio, '', ul);
         caixa.append(ul);
         // As músicas do dia ficam no próprio quadro, fora da lista de pessoas
         const musicas = String(e.repertorio || '').split('\n').map(m => m.trim()).filter(Boolean);
@@ -311,7 +319,10 @@
         }
         cartao.append(caixa);
     }
-    let membrosDaTela = [];
+    let escalasDaTela = [], membrosTodos = null;
+    // Só busca quando alguém abre uma reunião de liderança; se falhar, a próxima abertura tenta de novo
+    const todosOsMembros = () => membrosTodos = membrosTodos || fetch('/api/membros').then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .catch(x => { membrosTodos = null; throw x; });
 
     async function carregar() {
         const [indisp, louvores, escalas] = await Promise.all([
@@ -324,7 +335,6 @@
             const membros = await fetch('/api/membros?departamento=' + encodeURIComponent(c)).then(r => jsonOu(r, [])).catch(() => []);
             return { u, c, membros };
         }));
-        membrosDaTela = semRepetir(dados.flatMap(d => d.membros));
         mostrarMeus(escalas);
 
         const duas = document.getElementById('duas');

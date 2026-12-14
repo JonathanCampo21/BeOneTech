@@ -124,6 +124,14 @@ assert.deepStrictEqual(Array.from(h.chamadosLideranca([ana, liderBase, liderF, p
 assert.strictEqual(h.respostaNaEscala(lidF, 'ANTIGO'), 'CONFIRMADO');
 assert.strictEqual(h.respostaNaEscala(lidF, 'F'), 'PENDENTE');
 assert.strictEqual(h.respostaNaEscala({ confirmacoes: 'quebrado' }, 'F'), 'PENDENTE');
+// reunião marcada para várias áreas: junta os registros e mostra todos os chamados, cada um com o que lidera nela
+const regs = [lidF, { ...lidF, departamento: 'FRONTLINE:KIDS', confirmacoes: '{"K":"RECUSADO"}' }];
+const tudo = [...regs, { ...lidF, data: '2026-12-25' }, culto];
+assert.strictEqual(h.mesmaReuniao(tudo, regs[0]).length, 2);
+assert.strictEqual(h.mesmaReuniao([reserv, { ...reserv }], reserv).length, 1); // a dos liderados é de cada líder
+const gente = [{ nome: 'F', cargo: 'LIDER', liderDe: 'BEONE:LOUVOR, FRONTLINE:LOUVOR' }, { nome: 'K', cargo: 'LIDER', liderDe: 'FRONTLINE:KIDS' }, liderBase, { nome: 'antigo', cargo: 'DEV' }];
+assert.deepStrictEqual(Array.from(h.chamadosDaReuniao(gente, regs), p => [p.nome, p.papel, p.resposta].join('|')),
+  ['F|Líder: Frontline · LOUVOR|PENDENTE', 'K|Líder: Frontline · KIDS|RECUSADO', 'antigo|Dev|CONFIRMADO']);
 // culto do Frontline: quem está na escala confirma, o líder do Frontline cuida
 const cultoF = { titulo: 'Culto Frontline', departamento: 'FRONTLINE:LOUVOR', equipe: 'Ana Paula (Vocal)' };
 assert.strictEqual(h.papelNoEvento(ana, cultoF), 'CONFIRMA');

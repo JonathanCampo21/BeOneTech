@@ -114,12 +114,26 @@
   const chamadosLideranca = (membros, escala) => membros.filter(m => lideranca(m).includes(chaveNormalizada(escala.departamento))
     || respostaNaEscala(escala, m.nome) !== 'PENDENTE');
 
+  /** Reunião marcada para várias áreas é um registro por área: devolve todos. A dos liderados é de cada líder, não se junta. */
+  const mesmaReuniao = (escalas, e) => tipoEvento(e.titulo) === 'CULTO' || prefixoDe(e.titulo) === '[LIDERADOS] ' ? [e]
+    : escalas.filter(x => x.data === e.data && x.titulo === e.titulo);
+
+  /** Todos os chamados de uma reunião de liderança, com o que cada um lidera nela (ou o cargo, para quem é da chefia) e a resposta. */
+  function chamadosDaReuniao(membros, registros) {
+    const cargos = { PASTOR: 'Pastor', ADMIN: 'Administrador', DEV: 'Dev' }, areas = registros.map(e => chaveNormalizada(e.departamento));
+    return membros.filter(m => registros.some(e => chamadosLideranca([m], e).length)).map(m => {
+      const dele = areas.filter(a => lideranca(m).includes(a)).map(configDe).map(c => `${c.unidadeNome} · ${c.nome}`);
+      return { nome: m.nome, papel: dele.length ? 'Líder: ' + dele.join(', ') : cargos[String(m.cargo).toUpperCase()] || '',
+               resposta: registros.map(e => respostaNaEscala(e, m.nome)).find(r => r !== 'PENDENTE') || 'PENDENTE' };
+    });
+  }
+
   /** Tem todas as funções do ministério. */
   function fazTudo(funcoes, chave) {
     const todas = configDe(chave).funcoes, dela = String(funcoes || '').split(',').map(f => f.trim());
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades });
 })();
