@@ -655,7 +655,7 @@
         document.getElementById('modalEscalaQuem').textContent = isReuniao ? 'Quem foi chamado' : 'Equipe escalada';
         document.getElementById('modalChamadaTitulo').textContent = isReuniao ? 'Presença na reunião' : 'Presença no culto';
         let htmlEquipe = '';
-        let nomesParaChamada = [];
+        let nomesParaChamada = [], soPastor = false;
 
         if (isReuniao) {
             // Todos os chamados, de todas as áreas da reunião; a chamada (mais abaixo) continua só com os desta área
@@ -664,7 +664,10 @@
             htmlEquipe = chamados.map(p =>
                 `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel).replace(/Be One/g, 'Be&nbsp;One')}</small></span>${seloResposta(p.resposta)}</li>`).join('');
             htmlEquipe = htmlEquipe ? `<p class="nivel">${esc(resumoDaReuniao(registros, chamados))}</p><ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Ninguém foi chamado ainda.</p>';
-            nomesParaChamada = (tipo === 'LIDERANCA' ? chamadosLideranca(membrosGlobais, escalaAtualAberta) : equipeDe(escalaAtualAberta)).map(m => m.nome);
+            // Na reunião da liderança do Frontline, só o pastor faz a chamada, e de todos os chamados dela
+            soPastor = tipo === 'LIDERANCA' && nivelDaReuniao(registros) === 'Liderança Frontline';
+            nomesParaChamada = soPastor ? chamados.map(p => p.nome).filter(n => !nomeIgual(n, user.nome))
+                : (tipo === 'LIDERANCA' ? chamadosLideranca(membrosGlobais, escalaAtualAberta) : equipeDe(escalaAtualAberta)).map(m => m.nome);
         } else {
             const equipeFormatada = agruparEquipe(escalaAtualAberta.equipe);
             if (equipeFormatada.length > 0) {
@@ -690,7 +693,7 @@
             document.getElementById('statusPresenca').innerHTML = `Seu status: <span style="color: ${cor};">${txtVis}</span>`;
         }
 
-        const ehChefe = papel !== 'CIENTE' && (cargoUser === 'CONVIDADO' || ehLiderDe(user, deptoDaEscala));
+        const ehChefe = soPastor ? cargoUser === 'PASTOR' : papel !== 'CIENTE' && (cargoUser === 'CONVIDADO' || ehLiderDe(user, deptoDaEscala));
 
         if (ehChefe && nomesParaChamada.length > 0) {
             document.getElementById('areaChamadaLider').style.display = 'block';
