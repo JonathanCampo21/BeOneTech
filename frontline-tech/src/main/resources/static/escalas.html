@@ -522,7 +522,7 @@
 
     function abrirPrancheta(dataSelecionada) {
         const form = document.getElementById('cardNovaEscala');
-        form.style.display = 'block';
+        if (form.style.display !== 'block' || form.dataset.revelado === 'n') { form.style.display = 'block'; revelar(form, true); }
         document.getElementById('dataEscala').value = dataSelecionada;
         renderizarMembros();
         renderizarLouvores();
@@ -530,7 +530,8 @@
     }
 
     function fecharPrancheta() {
-        document.getElementById('cardNovaEscala').style.display = 'none';
+        const form = document.getElementById('cardNovaEscala');
+        if (form.style.display === 'block' && form.dataset.revelado !== 'n') revelar(form, false, () => { form.style.display = 'none'; });
         document.getElementById('tituloForm').innerHTML = '<i class="fas fa-plus-circle" style="color: var(--tinta, var(--primary));"></i> Prancheta de Escala';
         idEscalaSendoEditada = null; equipeSel = []; louvorSel = []; funcaoAtiva = null;
         document.getElementById('tituloEscala').value = '';
@@ -631,12 +632,16 @@
         document.getElementById('tituloReuniao').textContent = reuniao ? 'Editar reunião' : 'Marcar reunião';
         document.querySelector('#btnSalvarReuniao span').textContent = reuniao ? 'Salvar reunião' : 'Marcar reunião';
         const card = document.getElementById('cardReuniao');
-        card.style.display = 'block';
+        if (card.style.display !== 'block' || card.dataset.revelado === 'n') { card.style.display = 'block'; revelar(card, true); }
         renderizarConvidados();
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         document.getElementById('nomeReuniao').focus({ preventScroll: true });
     }
-    function fecharReuniao() { document.getElementById('cardReuniao').style.display = 'none'; idReuniaoEditada = null; }
+    function fecharReuniao() {
+        const card = document.getElementById('cardReuniao');
+        if (card.style.display === 'block' && card.dataset.revelado !== 'n') revelar(card, false, () => { card.style.display = 'none'; });
+        idReuniaoEditada = null;
+    }
 
     function renderizarConvidados() {
         const data = document.getElementById('dataReuniao').value;

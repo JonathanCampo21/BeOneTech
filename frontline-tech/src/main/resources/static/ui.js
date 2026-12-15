@@ -81,6 +81,20 @@
     });
 })();
 
+// Bloco que abre e fecha dentro da página: cresce ao abrir, recolhe mais rápido ao fechar (quem pede menos movimento não vê).
+// Ao fechar, depois() roda no fim; se o bloco foi aberto de novo no meio do caminho, não roda.
+window.revelar = function (el, abrir, depois) {
+    el.dataset.revelado = abrir ? 's' : 'n';
+    el.getAnimations().forEach(a => a.cancel());
+    const fim = () => { if (!abrir && el.dataset.revelado === 'n' && depois) depois(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fim();
+    const fechado = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px', opacity: 0 };
+    el.style.overflow = 'hidden';
+    const a = el.animate([abrir ? { ...fechado, offset: 0 } : { ...fechado, offset: 1 }],
+        abrir ? { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' } : { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' });
+    a.finished.then(fim, () => {}).finally(() => { el.style.overflow = ''; });
+};
+
 // App instalável (PWA): registra o service worker
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

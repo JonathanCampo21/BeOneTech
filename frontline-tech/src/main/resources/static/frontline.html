@@ -278,16 +278,16 @@
 
     // Abre a lista de quem está no evento, e o que cada um respondeu, dentro do próprio cartão
     async function abrirQuemVai(e, ev) {
-        const b = ev.target.closest('button'), cartao = b.closest('.compromisso, .un'), aberta = cartao.querySelector('.quem-vai');
+        const b = ev.target.closest('button'), cartao = b.closest('.compromisso, .un'), aberta = cartao.querySelector('.quem-vai:not([data-revelado="n"])');
         b.textContent = (aberta ? 'Ver ' : 'Fechar ') + (b.classList.contains('ver') ? 'detalhes' : 'equipe');
         b.setAttribute('aria-expanded', !aberta);
-        if (aberta) return aberta.remove();
+        if (aberta) return revelar(aberta, false, () => aberta.remove());
         const registros = mesmaReuniao(escalasDaTela, e), pessoas = {}, reuniao = tipoEvento(e.titulo) !== 'CULTO';
         let vazio = 'Ninguém foi chamado ainda.';
         if (tipoEvento(e.titulo) === 'LIDERANCA') {
             try { chamadosDaReuniao(await todosOsMembros(), registros).forEach(p => { pessoas[nomeLimpo(p.nome)] = p; }); }
             catch (x) { vazio = 'Não foi possível carregar a lista. Feche e abra os detalhes de novo.'; }
-            if (b.getAttribute('aria-expanded') !== 'true' || cartao.querySelector('.quem-vai')) return; // fechou enquanto carregava
+            if (b.getAttribute('aria-expanded') !== 'true' || cartao.querySelector('.quem-vai:not([data-revelado="n"])')) return; // fechou enquanto carregava
         } else registros.flatMap(r => equipeDe(r).map(p => ({ ...p, r }))).forEach(p => {
             const x = pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, funcoes: [], resposta: 'PENDENTE' };
             x.funcoes.push(p.funcao);
@@ -319,7 +319,9 @@
             equipe.append(titulo('Equipe'), ul);
             caixa.append(equipe, quadro);
         }
+        cartao.querySelectorAll('.quem-vai[data-revelado="n"]').forEach(x => x.remove()); // a que ainda estava recolhendo
         cartao.append(caixa);
+        revelar(caixa, true);
     }
     let escalasDaTela = [], membrosTodos = null;
     // Só busca quando alguém abre uma reunião de liderança; se falhar, a próxima abertura tenta de novo
