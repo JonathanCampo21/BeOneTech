@@ -194,3 +194,9 @@ html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-
 #sidebar.barra-f .btn-sair { color: var(--perigo); margin-top: auto; }
 #sidebar.barra-f .btn-sair i { color: var(--perigo); }
 #sidebar.barra-f .conta { margin-left: auto; }
+
+/* Barra lateral: o destaque muda suave; a tela sai antes de abrir a próxima (ui.js e auth.js) */
+#sidebar a, #sidebar a i { transition: background-color .22s ease, color .22s ease; }
+.main-content.saindo, .pagina.saindo { animation: sairTela .17s ease forwards; pointer-events: none; }
+@keyframes sairTela { to { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { #sidebar a, #sidebar a i { transition: none; } .main-content.saindo, .pagina.saindo { animation: none; } }

@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             setTimeout(() => {
                 window.location.href = destino;
-            }, 150);
+            }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180); // o tempo da saída (marcas.css)
         });
     });
 });

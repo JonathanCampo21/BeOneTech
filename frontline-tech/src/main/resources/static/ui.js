@@ -60,6 +60,22 @@
             }).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
         }
 
+        // Trocar de opção na barra: o destaque passa para a opção tocada e a tela sai suave antes de abrir a próxima
+        document.addEventListener('click', e => {
+            const a = e.target.closest?.('.sidebar a[href]');
+            const href = a?.getAttribute('href') || '';
+            if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank' || a.classList.contains('btn-sair') || /^(#|javascript:)/.test(href)) return;
+            document.querySelectorAll('.sidebar a.active').forEach(x => { if (x !== a) { x.classList.remove('active'); x.removeAttribute('aria-current'); } });
+            a.classList.add('active');
+            if (e.defaultPrevented) return; // o auth.js já faz a saída nas telas antigas
+            e.preventDefault();
+            const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            document.querySelector('.main-content, .pagina')?.classList.add('saindo');
+            setTimeout(() => { location.href = a.href; }, calmo ? 0 : 180);
+        });
+        // Voltar pelo navegador reabre a tela guardada: sem a saída presa
+        window.addEventListener('pageshow', ev => { if (ev.persisted) document.querySelectorAll('.saindo').forEach(x => x.classList.remove('saindo')); });
+
         // Marca no menu a página atual (várias telas não marcavam nenhuma)
         const pagina = location.pathname.split('/').pop() || 'login.html';
         const atual = document.querySelector(`.sidebar a[href="${pagina}"]`);
