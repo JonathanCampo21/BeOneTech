@@ -42,6 +42,8 @@ public class SecurityConfig {
 
                         // -> Sem login: ler os louvores e abrir UMA escala pelo código do link do WhatsApp
                         .requestMatchers(HttpMethod.GET, "/api/escalas/link/*", "/api/louvores/**").permitAll()
+                        // -> Sem login: o calendário pessoal (o app de calendário não faz login; a chave do link confere a pessoa)
+                        .requestMatchers(HttpMethod.GET, "/api/agenda/*/*").permitAll()
 
                         // 3. A CATRACA: Daqui pra baixo, TUDO dentro de /api exige o Token!
                         .requestMatchers("/api/**").authenticated()

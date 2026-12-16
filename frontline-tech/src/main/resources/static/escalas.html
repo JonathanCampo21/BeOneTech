@@ -162,7 +162,12 @@
         .btn-trocar:hover { background: #2563eb; color: white; }
         .btn-sair-conta { color: var(--perigo); border: 1px dashed var(--perigo); }
         .btn-sair-conta:hover { background: var(--perigo-forte); color: white; }
-    </style>
+            .agenda-copiado:empty { display: none; }
+        .avisos .agenda-copiado { margin-top: 6px; color: var(--texto); font-weight: 700; overflow-wrap: anywhere; }
+        .abrir-agenda { min-height: 44px; margin-left: 12px; padding: 0 4px; background: none; border: 0; color: var(--texto-suave); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .abrir-agenda:hover { color: var(--texto); }
+        .abrir-agenda:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+</style>
 </head>
 <body>
 
@@ -218,6 +223,20 @@
         </div>
     </div>
 
+    <div class="avisos" id="avisoAgenda" style="margin-bottom: 20px;" hidden>
+        <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+        <div>
+            <h3>Escalas no seu calendário</h3>
+            <p>Elas aparecem sozinhas na agenda do celular, com lembrete na véspera.</p>
+            <p class="agenda-copiado" role="status"></p>
+        </div>
+        <div class="avisos-botoes">
+            <button type="button" id="btnAgenda">Adicionar ao calendário</button>
+            <button type="button" class="leve" id="btnCopiarAgenda">Copiar link</button>
+            <button type="button" class="leve" id="btnAgendaDepois">Agora não</button>
+        </div>
+    </div>
+
     <div class="card">
         <div class="calendar-header">
             <button onclick="mudarMes(-1)"><i class="fas fa-chevron-left"></i></button>
@@ -233,6 +252,7 @@
         <div class="calendar-grid" id="diasCalendario"></div>
         <p style="font-size: 12px; color: var(--text-dim); margin-top: 15px; text-align: center;">
             <i class="fas fa-circle" style="color: var(--aviso);"></i> Meus Dias de Ausência
+            <button type="button" class="abrir-agenda" id="abrirAgenda" hidden><i class="fas fa-calendar-plus" aria-hidden="true"></i> Escalas no seu calendário</button>
         </p>
     </div>
 
@@ -1019,6 +1039,29 @@
 
     trocarModo(!souLiderAqui ? 'FALTA' : new URLSearchParams(location.search).get('modo') === 'REUNIAO' ? 'REUNIAO' : 'ESCALA');
     carregarPagina();
+
+    // Calendário pessoal: aviso acima do calendário; dispensado, vira um link discreto embaixo dele
+    (async () => {
+        if (cargoUser === 'DEV' || cargoUser === 'CONVIDADO') return;
+        let caminho;
+        try { const res = await fetch('/api/agenda/meu-link'); if (!res.ok) return; caminho = (await res.json()).caminho; } catch (e) { return; }
+        const aviso = document.getElementById('avisoAgenda'), abrir = document.getElementById('abrirAgenda');
+        const link = location.origin + caminho, webcal = 'webcal://' + location.host + caminho;
+        const mostrar = aberto => { aviso.hidden = !aberto; abrir.hidden = aberto; };
+        const recolher = () => { localStorage.setItem('agendaRecolhida', '1'); mostrar(false); };
+        document.getElementById('btnAgenda').onclick = () => {
+            recolher(); // o iPhone e o Mac assinam pelo webcal://; os outros, pelo Google Agenda
+            location.href = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? webcal : 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
+        };
+        document.getElementById('btnCopiarAgenda').onclick = async () => {
+            const msg = aviso.querySelector('.agenda-copiado');
+            try { await navigator.clipboard.writeText(link); msg.textContent = 'Link copiado. No app de calendário, use "Adicionar por URL".'; }
+            catch (e) { msg.textContent = link; } // sem permissão para copiar: mostra o link
+        };
+        document.getElementById('btnAgendaDepois').onclick = recolher;
+        abrir.onclick = () => { mostrar(true); document.getElementById('btnAgenda').focus(); };
+        mostrar(!localStorage.getItem('agendaRecolhida'));
+    })();
 </script>
 </body>
 </html>
