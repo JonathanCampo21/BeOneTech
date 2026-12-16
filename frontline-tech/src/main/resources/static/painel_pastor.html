@@ -12,6 +12,7 @@
     <script src="modo.js"></script>
     <link rel="stylesheet" href="panorama.css">
     <script src="/unidades.js"></script>
+    <script src="planilha.js" defer></script>
     <script src="panorama.js"></script>
     <script src="ui.js" defer></script>
     <title>Frontline - Visão geral</title>
@@ -525,18 +526,23 @@
         area.querySelectorAll('.evento').forEach(b => b.onclick = () => abrirDetalheEvento(b.dataset.chave));
     }
 
-    // Planilha do mês aberto no calendário: abre no Excel e no Google Planilhas
+    // Planilha do mês aberto no calendário, em Excel (planilha.js): abre no Excel e no Google Planilhas
     function baixarPresenca() {
-        const doMes = Object.values(eventosAgrupados).filter(ev => ev.data.startsWith(`${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}`))
+        const mes = `${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}`;
+        const doMes = Object.values(eventosAgrupados).filter(ev => ev.data.startsWith(mes))
             .sort((a, b) => (a.data + a.titulo).localeCompare(b.data + b.titulo));
-        const { colunas, linhas } = planilhaDePresenca(doMes, membrosGlobais, faltasGlobais, new Date().toLocaleDateString('sv-SE'));
+        const hoje = new Date();
+        const { linhas } = planilhaDePresenca(doMes, membrosGlobais, faltasGlobais, hoje.toLocaleDateString('sv-SE'));
         if (!linhas.length) { alert('Ninguém foi escalado nem chamado para reunião neste mês.'); return; }
-        // Texto que começa com = + - @ viraria fórmula na planilha
-        const celula = v => typeof v === 'number' ? v : `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-        const csv = '\ufeff' + [colunas, ...linhas].map(l => l.map(celula).join(';')).join('\r\n');
+        const area = areaFrontline ? configDe(areaFrontline).nome : '';
+        const bytes = planilhaXlsx({
+            titulo: area ? `Presença · ${area} do Frontline` : 'Presença · Frontline',
+            subtitulo: `${NOMES_MESES[mesExibicao]} de ${anoExibicao} · gerada em ${hoje.toLocaleDateString('pt-BR')} pelo Frontline`,
+            eventos: doMes, linhas,
+        });
         const a = Object.assign(document.createElement('a'), {
-            href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })),
-            download: `presenca-${(areaFrontline ? configDe(areaFrontline).nome : 'frontline').toLowerCase()}-${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}.csv`,
+            href: URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })),
+            download: `presenca-${(area || 'frontline').toLowerCase()}-${mes}.xlsx`,
         });
         a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
