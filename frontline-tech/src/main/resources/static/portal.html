@@ -27,17 +27,14 @@
         html:is(.marca-beone, .marca-base) .btn-modo { display: none; } /* as unidades são sempre escuras */
         /* Dentro da unidade há mais botões: no celular eles descem */
         @media (max-width: 480px) {
-            .btn-guia { width: 44px; padding: 0; justify-content: center; } .btn-guia span { display: none; }
             .topo:has(#btnVoltar:not([hidden])) { flex-wrap: wrap; }
             .topo:has(#btnVoltar:not([hidden])) .acoes-topo { width: 100%; margin-left: 0; }
             .topo:has(#btnVoltar:not([hidden])) .btn-topo { flex: 1; justify-content: center; }
-            .topo:has(#btnVoltar:not([hidden])) .btn-guia { flex: none; }
         }
-        @media (max-width: 360px) { .topo > strong { display: none; } } /* tela bem estreita: fica só o F, e os botões cabem */
         .btn-topo {
             min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
             background: transparent; border: 2px solid currentColor; border-radius: 8px; color: var(--texto);
-            font: 800 14px var(--fonte-texto); cursor: pointer; text-decoration: none; box-sizing: border-box;
+            font: 800 14px var(--fonte-texto); cursor: pointer;
         }
         .btn-topo:hover { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
         .btn-topo:focus-visible, .painel:focus-visible, .area:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
@@ -142,7 +139,6 @@
         <button class="btn-modo" type="button"></button>
         <div class="acoes-topo">
             <button class="btn-topo" id="btnVoltar" type="button" hidden onclick="location.hash = ''"><i class="fas fa-arrow-left" aria-hidden="true"></i> Unidades</button>
-            <a class="btn-topo btn-guia" href="guia.html" aria-label="Guia rápido"><i class="fas fa-circle-question" aria-hidden="true"></i> <span>Guia</span></a>
             <button class="btn-topo" type="button" onclick="deslogarSistema()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
         </div>
     </header>

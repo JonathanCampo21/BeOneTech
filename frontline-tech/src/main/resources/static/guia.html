@@ -53,7 +53,7 @@
         <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
         <div class="acoes">
             <button class="btn-modo" type="button"></button>
-            <a class="btn-topo" href="portal.html" aria-label="Voltar ao Portal"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Portal</span></a>
+            <a class="btn-topo" href="perfil.html" aria-label="Voltar ao perfil"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Perfil</span></a>
         </div>
     </header>
 
@@ -149,7 +149,10 @@
     </section>
 </main>
 <script>
-    if (!localStorage.getItem('usuario')) location.href = 'login.html';
+    // Só o Dev abre o guia (o atalho fica no perfil dele)
+    const quem = JSON.parse(localStorage.getItem('usuario') || 'null');
+    if (!quem) location.href = 'login.html';
+    else if (String(quem.cargo).toUpperCase().trim() !== 'DEV') location.href = 'portal.html';
 </script>
 </body>
 </html>
