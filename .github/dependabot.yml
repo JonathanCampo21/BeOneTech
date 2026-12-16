@@ -1,0 +1,17 @@
+# Uma vez por mês, propõe atualizar as bibliotecas (servidor, ações do GitHub e a imagem do Docker).
+# As propostas chegam como pull request: nada entra no site sem alguém aceitar.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /frontline-tech
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /frontline-tech
+    schedule:
+      interval: monthly

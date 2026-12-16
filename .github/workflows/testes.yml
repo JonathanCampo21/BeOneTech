@@ -1,0 +1,28 @@
+# Roda os testes a cada envio ao main e a cada pull request. Se algo quebrar, o GitHub marca o envio com um X vermelho.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes das telas
+        run: for f in frontline-tech/src/test/js/*.test.js; do node "$f"; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Testes do servidor
+        # O teste que sobe o sistema inteiro precisa de banco; os outros não
+        run: mvn -B -f frontline-tech/pom.xml test -Dtest='!FrontlineTechApplicationTests'
