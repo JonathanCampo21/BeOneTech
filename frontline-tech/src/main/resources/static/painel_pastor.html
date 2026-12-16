@@ -178,9 +178,35 @@
         .min-FRONTLINE { display: inline-block; padding: 3px 7px 2px; border-radius: 3px; background: var(--texto); color: var(--fundo); font: 900 11px/1.2 "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; vertical-align: 1px; }
         .pessoas img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--borda); }
         .pessoas .quem { display: flex; align-items: center; gap: 12px; }
+        /* Visão geral do líder do Frontline: barra lateral igual à das outras telas da área */
+        .mobile-header[hidden], .menu-overlay[hidden], #sidebar[hidden] { display: none; }
+        body.com-barra { padding-left: 260px; }
+        body.com-barra .topo > .f-marca, body.com-barra .topo > strong, body.com-barra .acoes-topo { display: none; }
+        body.com-barra .topo { justify-content: flex-end; }
+        body.com-barra #sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100dvh; box-sizing: border-box; padding: 20px 20px max(30px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; z-index: 1000; transition: transform .4s cubic-bezier(.2, 1, .2, 1); }
+        body.com-barra #sidebar a { display: flex; align-items: center; text-decoration: none; transition: background .2s; }
+        body.com-barra #sidebar a.active { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+        .menu-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 998; }
+        .menu-overlay.active { display: block; }
+        .mobile-header { display: none; position: sticky; top: 0; z-index: 997; align-items: center; gap: 16px; height: 64px; padding: 0 16px; background: var(--superficie); border-bottom: 2px solid var(--borda); }
+        .mobile-header .marca-f { display: flex; align-items: center; gap: 10px; font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+        .hamburger-btn { background: none; border: 0; color: var(--texto); font-size: 22px; cursor: pointer; }
+        @media (max-width: 850px) {
+            body.com-barra { padding-left: 0; }
+            body.com-barra .mobile-header { display: flex; }
+            body.com-barra #sidebar { transform: translateX(-100%); }
+            body.com-barra #sidebar.active { transform: none; box-shadow: 10px 0 30px rgba(0,0,0,.4); }
+        }
+        @media (prefers-reduced-motion: reduce) { body.com-barra #sidebar { transition: none; } }
     </style>
 </head>
 <body>
+<div class="menu-overlay" id="overlay" onclick="toggleMenu()" hidden></div>
+<header class="mobile-header" hidden>
+    <button class="hamburger-btn" onclick="toggleMenu()" aria-label="Abrir menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    <span class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</span>
+</header>
+<aside class="sidebar" id="sidebar" hidden></aside>
 <div class="pagina">
     <header class="topo">
         <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
@@ -343,9 +369,11 @@
         document.getElementById('titulo').innerHTML = `${esc(nome)}<br><span class="bloco">visão geral</span>`;
         document.getElementById('subtitulo').textContent = `${UNIDADES_VISTAS.map(u => u.nome).join(' e ')} · liderança Frontline`;
         document.getElementById('tituloRaioX').textContent = `Raio-X do ${nome}`;
-        const juntos = document.getElementById('linkJuntos');
-        juntos.hidden = false;
-        juntos.onclick = () => localStorage.setItem('departamentoAtual', areaFrontline);
+        // Mesma barra lateral das outras telas da área: o caminho de volta fica sempre no mesmo lugar
+        document.body.classList.add('com-barra');
+        ['sidebar', 'overlay'].forEach(id => { document.getElementById(id).hidden = false; });
+        document.querySelector('.mobile-header').hidden = false;
+        montarBarraFrontline(document.getElementById('sidebar'), configDe(areaFrontline), userLogado);
     } else {
         const primeiro = (userLogado.nome || '').split(' ')[0];
         document.getElementById('subtitulo').textContent = `${cargo === 'PASTOR' ? 'Pr. ' : ''}${primeiro} · Be One e Base`;
@@ -726,6 +754,11 @@
         if (e.key === 'Escape') document.querySelectorAll('.janela-fundo').forEach(j => { if (j.style.display === 'flex') fecharJanela(j.id); });
     });
 
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+    function sairSistema() { location.href = cardsDoPortal(userLogado).length > 1 ? 'portal.html' : (sair(), 'login.html'); }
     function sair() { (m => { localStorage.clear(); if (m) localStorage.setItem('modoPortal', m); })(localStorage.getItem('modoPortal')); location.href = 'login.html'; }
 
     trocarEscolha(); inicializarDashboard();
