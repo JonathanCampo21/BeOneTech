@@ -137,6 +137,7 @@
     <p class="grupo">Geral</p>
     <a href="portal.html"><i class="fas fa-th-large" aria-hidden="true"></i> Portal</a>
     <a href="perfil.html"><i class="fas fa-user" aria-hidden="true"></i> Meu perfil</a>
+    <template id="soDev"><a href="usuarios.html"><i class="fas fa-user-shield" aria-hidden="true"></i> Gestão de usuários</a></template>
     <a href="javascript:void(0)" onclick="sairSistema()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
 </aside>
 
@@ -414,6 +415,8 @@
             else a.onclick = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); localStorage.setItem('departamentoAtual', c); history.replaceState(null, '', '#ministerio'); location.reload(); };
             nav.append(a);
         });
+        const soDev = document.getElementById('soDev');
+        if (String(usuario.cargo).toUpperCase() === 'DEV') soDev.replaceWith(soDev.content); // gestão de usuários: só o Dev, como nas unidades
         document.getElementById('grupoUnidades').textContent = cfg.nome;
         const navU = document.getElementById('navUnidades');
         const visao = document.createElement('a');

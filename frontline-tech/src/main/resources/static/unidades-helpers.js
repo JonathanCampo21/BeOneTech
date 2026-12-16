@@ -206,6 +206,7 @@
           <p class="grupo">Geral</p>
           ${link('portal.html', 'fa-th-large', 'Portal')}
           ${link('perfil.html', 'fa-user', 'Meu perfil')}
+          ${String(usuario.cargo).toUpperCase() === 'DEV' ? link('usuarios.html', 'fa-user-shield', 'Gestão de usuários') : ''}
           <a href="javascript:void(0)" onclick="sairSistema()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>`;
       barra.querySelector('.quem strong').textContent = usuario.nome || '';
       barra.querySelector('.quem span').textContent = usuario.cargo || '';
