@@ -390,7 +390,7 @@
     // 👉 O NOME FOI ALTERADO AQUI!
 
     function carregarSidebar() {
-        if (!user || !user.nome) return;
+        if (!user || !user.nome || !document.getElementById('sidebarAvatar')) return; // barra do Frontline: sem foto
         let fotoFinal = user.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.nome)}&background=222&color=10b981`;
         document.getElementById('sidebarAvatar').src = fotoFinal;
         
