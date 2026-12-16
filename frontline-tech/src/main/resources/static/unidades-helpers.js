@@ -159,12 +159,13 @@
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
-  // Barra lateral da liderança do Frontline nas telas da área (Escalas, Visão geral); estilos em marcas.css
+  // Barra lateral da liderança do Frontline nas telas da área (Escalas, Visão geral); estilos em marcas.css.
+  // Sem área (cfg null): a Visão geral do Frontline inteiro, do pastor
   function montarBarraFrontline(barra, cfg, usuario) {
-      const ministerio = cfg.ministerio, pagina = location.pathname.split('/').pop();
+      const ministerio = cfg?.ministerio, daArea = cfg ? '?area=' + encodeURIComponent(cfg.chave) : '', pagina = location.pathname.split('/').pop();
       const link = (href, icone, texto, extra = '') => `<a href="${href}" ${extra}><i class="fas ${icone}" aria-hidden="true"></i> <span></span></a>`.replace('<span></span>', `<span>${String(texto).replace(/[&<>"]/g, '')}</span>`);
       const areas = cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE');
-      const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
+      const unidades = cfg ? UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio)) : [];
       barra.classList.add('barra-f');
       barra.innerHTML = `
           <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline</div>
@@ -174,9 +175,9 @@
           <nav aria-label="Áreas do Frontline">${areas.map(c => link('frontline.html#ministerio', configDe(c).icone, configDe(c).nome, `data-area="${c}"`)).join('')}</nav>
           <p class="grupo"></p>
           <nav aria-label="Telas desta área">
-              ${link('painel_pastor.html?area=' + encodeURIComponent(cfg.chave), 'fa-calendar-days', 'Visão geral')}
-              ${link('escalas.html', 'fa-calendar-plus', 'Escalas e reuniões')}
-              ${['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase()) ? link('lideranca_frontline.html?area=' + encodeURIComponent(cfg.chave), 'fa-user-plus', 'Cadastrar liderança') : ''}
+              ${link('painel_pastor.html' + daArea, 'fa-calendar-days', 'Visão geral')}
+              ${cfg ? link('escalas.html', 'fa-calendar-plus', 'Escalas e reuniões') : ''}
+              ${['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase()) ? link('lideranca_frontline.html' + daArea, 'fa-user-plus', 'Cadastrar liderança') : ''}
               ${unidades.map(u => link('inicio.html', 'fa-arrow-right', u.nome, `class="un-${u.chave.toLowerCase()}" data-area="${u.chave}:${ministerio}"`)).join('')}
           </nav>
           <p class="grupo">Geral</p>
@@ -185,7 +186,7 @@
           <a href="javascript:void(0)" onclick="sairSistema()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>`;
       barra.querySelector('.quem strong').textContent = usuario.nome || '';
       barra.querySelector('.quem span').textContent = usuario.cargo || '';
-      barra.querySelectorAll('.grupo')[1].textContent = cfg.nome;
+      barra.querySelectorAll('.grupo')[1].textContent = cfg ? cfg.nome : 'Frontline';
       // Trocar de área ou de unidade muda a área aberta antes de ir
       barra.querySelectorAll('[data-area]').forEach(a => a.addEventListener('click', () => localStorage.setItem('departamentoAtual', a.dataset.area)));
       const atual = [...barra.querySelectorAll('nav a')].find(a => a.getAttribute('href').split('?')[0] === pagina);

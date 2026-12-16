@@ -27,6 +27,14 @@
             alvo.click();
             return;
         }
+        if (e.key === 'Tab') {
+            // Com uma janela aberta, o Tab circula só dentro dela
+            const j = janelaAberta(), itens = j ? focaveis(j) : [];
+            if (!itens.length) return;
+            const [primeiro, ultimo] = [itens[0], itens[itens.length - 1]];
+            if (!j.contains(alvo) || alvo === (e.shiftKey ? primeiro : ultimo)) { e.preventDefault(); (e.shiftKey ? ultimo : primeiro).focus(); }
+            return;
+        }
         if (e.key !== 'Escape') return;
         const sidebar = document.getElementById('sidebar');
         if (sidebar?.classList.contains('active') && typeof window.toggleMenu === 'function') {
@@ -43,7 +51,24 @@
         abertas.pop()?.click();
     });
 
+    // Janelas por cima (escala, louvor, histórico, foto, reunião). Abertas: com .active, com opacidade 1 posta pela tela
+    // (as de escala e louvor), ou o fundo .janela-fundo à mostra (Visão geral)
+    const janelaAberta = () => [...document.querySelectorAll('[class*="-modal"], .janela-fundo')]
+        .filter(j => getComputedStyle(j).display !== 'none' && (j.matches('.active, .janela-fundo') || j.style.opacity === '1')).pop();
+    const focaveis = j => [...j.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.getClientRects().length);
+
     document.addEventListener('DOMContentLoaded', () => {
+        // Ao abrir, o foco entra na janela; ao fechar, volta para quem abriu (se a tela não cuidou disso)
+        let aberta = null, antes = null;
+        new MutationObserver(() => {
+            const j = janelaAberta() || null;
+            if (j === aberta) return;
+            if (j && !aberta) antes = j.contains(document.activeElement) ? null : document.activeElement;
+            if (j && !j.contains(document.activeElement)) focaveis(j)[0]?.focus();
+            if (!j && antes && document.contains(antes) && (!document.activeElement || document.activeElement === document.body || aberta.contains(document.activeElement))) antes.focus();
+            aberta = j;
+        }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+
         const sidebar = document.getElementById('sidebar');
         document.querySelectorAll('.hamburger-btn').forEach(b => {
             b.setAttribute('aria-label', 'Abrir menu');

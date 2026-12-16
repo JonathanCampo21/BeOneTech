@@ -98,7 +98,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Área do Frontline: a barra é a mesma da tela do Frontline (frontline.html), não a da unidade
     const barra = document.getElementById('sidebar');
-    if (cfg.unidade === 'FRONTLINE' && barra?.querySelector(':scope > a[href="inicio.html"]')) montarBarraFrontline(barra, cfg, userLogado);
+    if (cfg.unidade === 'FRONTLINE' && barra?.querySelector(':scope > a[href="inicio.html"]')) {
+        montarBarraFrontline(barra, cfg, userLogado);
+        // No celular, o topo mostra o mesmo logo F da barra
+        document.querySelector('.mobile-header .marca-nome')?.replaceWith(Object.assign(document.createElement('span'), {
+            className: 'marca-f', innerHTML: '<span class="f-marca" aria-hidden="true">F</span>frontline' }));
+    }
 
     if (cfg.ministerio !== 'LOUVOR') {
         document.querySelectorAll('.sidebar a').forEach(link => {

@@ -30,18 +30,6 @@
         .u-BASE { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: 0; }
 
         .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
-        .topo strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
-        .acoes-topo { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-        .btn-topo {
-            box-sizing: border-box; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px;
-            background: transparent; border: 2px solid var(--borda); border-radius: 8px; color: var(--texto);
-            text-decoration: none; cursor: pointer;
-        }
-        .topo .btn-modo { order: 1; margin-left: 8px; }
-        .btn-topo:hover { background: var(--texto); color: var(--fundo); }
-        @media (max-width: 560px) { .topo { flex-wrap: wrap; } .acoes-topo { margin-left: 0; width: 100%; } .acoes-topo .btn-topo { flex: 1 1 auto; justify-content: center; } .topo .btn-modo { order: 0; margin-left: auto; } }
-        .btn-topo.sair { color: var(--perigo); border-color: var(--perigo); }
-        .btn-topo.sair:hover { background: var(--perigo); color: var(--superficie); }
 
         .titulo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
         /* --n: letras da linha mais longa; o nome do ministério encolhe para caber sempre numa linha */
@@ -181,7 +169,6 @@
         /* Visão geral do líder do Frontline: barra lateral igual à das outras telas da área */
         .mobile-header[hidden], .menu-overlay[hidden], #sidebar[hidden] { display: none; }
         body.com-barra { padding-left: 260px; }
-        body.com-barra .topo > .f-marca, body.com-barra .topo > strong, body.com-barra .acoes-topo { display: none; }
         body.com-barra .topo { justify-content: flex-end; }
         body.com-barra #sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100dvh; box-sizing: border-box; padding: 20px 20px max(30px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; z-index: 1000; transition: transform .4s cubic-bezier(.2, 1, .2, 1); }
         body.com-barra #sidebar a { display: flex; align-items: center; text-decoration: none; transition: background .2s; }
@@ -209,14 +196,7 @@
 <aside class="sidebar" id="sidebar" hidden></aside>
 <div class="pagina">
     <header class="topo">
-        <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
         <button class="btn-modo" type="button"></button>
-        <nav class="acoes-topo" aria-label="Navegação">
-            <a class="btn-topo botao" id="linkJuntos" href="frontline.html#ministerio" hidden><i class="fas fa-people-arrows" aria-hidden="true"></i> Liderança</a>
-            <a class="btn-topo botao" id="linkCadastro" href="lideranca_frontline.html" hidden><i class="fas fa-user-plus" aria-hidden="true"></i> Cadastrar liderança</a>
-            <a class="btn-topo botao" href="portal.html"><i class="fas fa-th-large" aria-hidden="true"></i> Portal</a>
-            <button class="btn-topo botao sair" type="button" onclick="sair()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
-        </nav>
     </header>
 
     <div class="titulo">
@@ -359,7 +339,6 @@
     // Os eventos também podem ser do Frontline (culto do Frontline, reunião dos líderes do Frontline)
     const AREAS_EVENTO = UNIDADES.find(u => u.chave === 'FRONTLINE').ministerios.map(m => 'FRONTLINE:' + m.chave)
         .filter(c => !areaFrontline || c === areaFrontline).concat(AREAS);
-    document.getElementById('linkCadastro').hidden = !['ADMIN', 'DEV', 'PASTOR'].includes(String((userLogado || {}).cargo).toUpperCase());
     const UNIDADES_VISTAS = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && AREAS.some(c => unidadeDe(c) === u.chave));
 
     if (areaFrontline) {
@@ -369,16 +348,16 @@
         document.getElementById('titulo').innerHTML = `${esc(nome)}<br><span class="bloco">visão geral</span>`;
         document.getElementById('subtitulo').textContent = `${UNIDADES_VISTAS.map(u => u.nome).join(' e ')} · liderança Frontline`;
         document.getElementById('tituloRaioX').textContent = `Raio-X do ${nome}`;
-        // Mesma barra lateral das outras telas da área: o caminho de volta fica sempre no mesmo lugar
-        document.body.classList.add('com-barra');
-        ['sidebar', 'overlay'].forEach(id => { document.getElementById(id).hidden = false; });
-        document.querySelector('.mobile-header').hidden = false;
-        montarBarraFrontline(document.getElementById('sidebar'), configDe(areaFrontline), userLogado);
     } else {
         const primeiro = (userLogado.nome || '').split(' ')[0];
         document.getElementById('subtitulo').textContent = `${cargo === 'PASTOR' ? 'Pr. ' : ''}${primeiro} · Be One e Base`;
         document.getElementById('tituloRaioX').textContent = 'Raio-X do Frontline';
     }
+    // Mesma barra lateral das outras telas do Frontline: o caminho de volta fica sempre no mesmo lugar
+    document.body.classList.add('com-barra');
+    ['sidebar', 'overlay'].forEach(id => { document.getElementById(id).hidden = false; });
+    document.querySelector('.mobile-header').hidden = false;
+    montarBarraFrontline(document.getElementById('sidebar'), areaFrontline ? configDe(areaFrontline) : null, userLogado);
 
     let escalasGlobais = [], membrosGlobais = [], voluntarios = [], faltasGlobais = [], eventosAgrupados = {};
     const membrosPorArea = {};
