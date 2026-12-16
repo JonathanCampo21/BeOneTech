@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="marca-frontline">
+<head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#f4f1e8">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
+    <script src="ui.js" defer></script>
+    <title>Frontline - Guia rápido</title>
+    <script src="modo.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { margin: 0; min-height: 100dvh; font-family: var(--fonte-texto); background: var(--fundo); color: var(--texto); }
+        .guia { max-width: 760px; margin: 0 auto; padding: 24px 20px 72px; box-sizing: border-box; }
+        .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+        .topo strong { font: 900 20px/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+        .topo .f-marca { flex: none; }
+        .topo .acoes { margin-left: auto; display: flex; gap: 8px; }
+        .btn-topo {
+            min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box;
+            border: 2px solid currentColor; border-radius: 8px; color: var(--texto); text-decoration: none;
+            font: 800 14px var(--fonte-texto);
+        }
+        .btn-topo:hover { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+        :is(.btn-topo, .indice a):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+        h1 { font: 900 clamp(40px, 8vw, 64px)/.95 "Archivo Expandido", sans-serif; letter-spacing: -.03em; margin: 0 0 14px; text-wrap: balance; }
+        .sub { color: var(--texto-suave); font-size: 17px; line-height: 1.5; margin: 0 0 28px; max-width: 60ch; }
+        .indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 48px; padding: 0; list-style: none; }
+        .indice a {
+            min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; box-sizing: border-box;
+            border: 1.5px solid var(--borda); border-radius: 999px; color: var(--texto); text-decoration: none; font-weight: 700; font-size: 14px;
+        }
+        .indice a:hover { border-color: var(--texto); }
+        .grupo { font: 900 clamp(26px, 5vw, 34px)/1 "Archivo Expandido", sans-serif; letter-spacing: -.02em; margin: 56px 0 4px; scroll-margin-top: 20px; }
+        .grupo + p { color: var(--texto-suave); margin: 0 0 8px; }
+        section { border-top: 1.5px solid var(--borda); padding: 26px 0 6px; }
+        h3 { display: flex; align-items: center; gap: 12px; font: 800 20px/1.2 var(--fonte-texto); margin: 0 0 12px; }
+        h3 i { width: 22px; text-align: center; color: var(--tinta, var(--primary)); }
+        ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.6; max-width: 65ch; }
+        ol li + li { margin-top: 6px; }
+        p.nota { margin: 0 0 14px; color: var(--texto-suave); line-height: 1.55; max-width: 65ch; }
+        b { font-weight: 800; }
+        @media (max-width: 480px) { .topo .btn-topo span { display: none; } .topo .btn-topo { width: 44px; padding: 0; justify-content: center; } }
+    </style>
+</head>
+<body>
+<main class="guia">
+    <header class="topo">
+        <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
+        <div class="acoes">
+            <button class="btn-modo" type="button"></button>
+            <a class="btn-topo" href="portal.html" aria-label="Voltar ao Portal"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Portal</span></a>
+        </div>
+    </header>
+
+    <h1>Guia rápido</h1>
+    <p class="sub">O básico do dia a dia, em poucos passos. Leia só o que precisar.</p>
+    <ul class="indice" aria-label="Assuntos">
+        <li><a href="#todos">Para todos</a></li>
+        <li><a href="#lideranca">Para quem lidera</a></li>
+    </ul>
+
+    <h2 class="grupo" id="todos">Para todos</h2>
+    <p>Quem serve em qualquer ministério.</p>
+
+    <section>
+        <h3><i class="fas fa-bell" aria-hidden="true"></i> Avisos no celular</h3>
+        <ol>
+            <li>No Portal ou no Início, toque em <b>Ativar avisos</b> e permita quando o celular perguntar.</li>
+            <li>No iPhone, antes: abra o site no Safari, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>. Entre pelo ícone novo e ative ali.</li>
+        </ol>
+        <p class="nota">Chega aviso quando você entra numa escala, na véspera de servir e quando um culto ou reunião muda de dia ou é cancelado. Para desligar, vá em Meu perfil.</p>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-circle-check" aria-hidden="true"></i> Confirmar se você vai</h3>
+        <ol>
+            <li>No Início, abra a escala ou a reunião.</li>
+            <li>Toque em <b>Estarei Presente!</b> ou em <b>Não poderei ir</b>.</li>
+        </ol>
+        <p class="nota">Se não puder ir, quem lidera recebe um aviso para achar alguém no seu lugar. Avise o quanto antes.</p>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-user-xmark" aria-hidden="true"></i> Dias em que você não pode</h3>
+        <ol>
+            <li>Em Escalas, toque em <b>Marcar falta</b>.</li>
+            <li>Toque nos dias em que você não pode servir. Para desfazer, toque no dia de novo.</li>
+        </ol>
+        <p class="nota">Ao montar a escala, a liderança vê que você não pode nesse dia.</p>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-calendar-check" aria-hidden="true"></i> Escalas no calendário do celular</h3>
+        <ol>
+            <li>Em Escalas, no aviso <b>Escalas no seu calendário</b>, toque em <b>Adicionar ao calendário</b>.</li>
+            <li>Suas escalas aparecem no calendário do celular e se atualizam sozinhas.</li>
+        </ol>
+        <p class="nota">Se o link for parar com outra pessoa, toque em <b>Gerar um link novo</b>: o antigo para de funcionar e você adiciona de novo.</p>
+    </section>
+
+    <h2 class="grupo" id="lideranca">Para quem lidera</h2>
+    <p>Líderes do ministério e a liderança do Frontline.</p>
+
+    <section>
+        <h3><i class="fas fa-calendar-plus" aria-hidden="true"></i> Montar a escala</h3>
+        <ol>
+            <li>Em Escalas, deixe marcado <b>Montar escala</b> e toque no dia.</li>
+            <li>Escolha quem serve em cada função e salve. Quem marcou que não pode nesse dia aparece separado.</li>
+        </ol>
+        <p class="nota">Quem entra na escala recebe aviso no celular. Mudou o dia ou apagou o culto? Quem estava escalado também é avisado.</p>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-users" aria-hidden="true"></i> Marcar reunião</h3>
+        <ol>
+            <li>Em Escalas, toque em <b>Marcar reunião</b> e escolha o dia, a hora e quem é chamado.</li>
+            <li>Toque em <b>Marcar reunião</b> para salvar. Os chamados recebem aviso e confirmam se vão.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-clipboard-check" aria-hidden="true"></i> Presença depois do culto</h3>
+        <ol>
+            <li>No Início, abra o culto ou a reunião que já aconteceu.</li>
+            <li>Em <b>Presença no culto</b>, marque <b>Presente</b> ou <b>Faltou</b> para cada pessoa e toque em <b>Salvar Alterações</b>.</li>
+        </ol>
+        <p class="nota">A falta fica ligada a esse culto ou reunião. Na reunião da liderança do Frontline, só o pastor marca a presença.</p>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Planilha de presença do mês</h3>
+        <ol>
+            <li>Na Visão geral, vá até o mês no calendário.</li>
+            <li>Toque em <b>Planilha de presença</b>. O arquivo abre no Excel e no Google Planilhas.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h3><i class="fas fa-file-pdf" aria-hidden="true"></i> Escala do mês em PDF</h3>
+        <ol>
+            <li>Em Escalas, toque em <b>Imprimir Escala Mensal</b>.</li>
+            <li>Salve como PDF ou mande para a impressora.</li>
+        </ol>
+    </section>
+</main>
+<script>
+    if (!localStorage.getItem('usuario')) location.href = 'login.html';
+</script>
+</body>
+</html>

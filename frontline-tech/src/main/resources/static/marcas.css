@@ -70,6 +70,9 @@ html.tinta::view-transition-old(root), html.tinta::view-transition-new(root) { a
 
 /* Botão e campo não herdam a fonte sozinhos: sem isto o navegador usa Arial */
 :where(button, input, select, textarea, option, optgroup) { font-family: inherit; }
+/* Alvo de toque de 44px em botões, campos e escolhas (os dias dos calendários ficam de fora: 7 por linha não cabem) */
+:where(.btn, .btn-edit, .search-input, .funcao-checkbox, select, input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], .field-input)) { min-height: 44px; box-sizing: border-box; }
+:where(.btn-edit) { min-width: 44px; }
 
 html[class*="marca-"] body { background-color: var(--fundo); color: var(--texto); }
 html[class*="marca-"] h1, html[class*="marca-"] .main-content h2, html[class*="marca-"] .main-content h3 {

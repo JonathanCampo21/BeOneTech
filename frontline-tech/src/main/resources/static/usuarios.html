@@ -25,6 +25,7 @@
         input, select { padding:12px; background:var(--superficie-2); border:1px solid var(--borda); color: var(--texto); border-radius:6px; outline: none; font-family: var(--fonte-texto); width: 100%;}
         .btn { padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: var(--fonte-texto); transition: 0.2s; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;}
         .btn-primary { background: var(--primary); color: #000; }
+        td button { min-width: 44px; min-height: 44px; } /* editar e excluir: alvo de toque */
         .btn-primary:hover { opacity: 0.9; }
         
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -34,7 +35,7 @@
         .badge { padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; border: 1px solid transparent; }
         .badge-dev { background: color-mix(in srgb, var(--acao) 10%, transparent); color: var(--acao); border-color: var(--acao); }
         .badge-admin { background: color-mix(in srgb, var(--perigo) 10%, transparent); color: var(--perigo); border-color: var(--perigo); }
-        .badge-membro { background: var(--borda); color: var(--texto-suave); border-color: var(--borda); }
+        .badge-membro { background: var(--superficie-2); color: var(--texto); border-color: var(--borda); }
         .badge-convidado { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: #fff; }
         .vinculo-tag { font-size: 12px; color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; }
         
@@ -171,7 +172,7 @@
                 </button>
             </div>
         </div>
-        <p style="font-size: 12px; color: #a3a3a3; margin-top: 10px;">* Ao vincular, o usuário herdará o Nome e WhatsApp do cadastro de Membros.</p>
+        <p style="font-size: 12px; color: var(--texto-suave); margin-top: 10px;">* Ao vincular, o usuário herdará o Nome e WhatsApp do cadastro de Membros.</p>
     </div>
 
     <div class="card">
