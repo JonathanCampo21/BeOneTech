@@ -49,6 +49,7 @@
         .senha-section input { width: 100%; padding: 12px; background: var(--fundo); border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; outline: none; margin-bottom: 15px; font-family: var(--fonte-texto); }
         .senha-section input:focus { border-color: var(--primary); }
 
+        .atalho-dev { display: flex !important; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-sizing: border-box; margin-bottom: 12px; }
         .btn-outline { width: 100%; background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: var(--fonte-texto); display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px;}
         .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
@@ -166,9 +167,10 @@
 
         <div data-avisos="ajuste" hidden></div>
 
-        <!-- Atalhos só do Dev: o guia rápido não aparece para mais ninguém -->
+        <!-- Atalhos só do Dev: o guia rápido não aparece para mais ninguém; a página pública segue aberta a todos -->
         <div id="atalhosDev" hidden>
-            <a class="btn-outline" href="guia.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-sizing: border-box; margin-bottom: 12px;"><i class="fas fa-circle-question" aria-hidden="true"></i> Guia rápido</a>
+            <a class="btn-outline atalho-dev" href="guia.html"><i class="fas fa-circle-question" aria-hidden="true"></i> Guia rápido</a>
+            <a class="btn-outline atalho-dev" href="index.html"><i class="fas fa-globe" aria-hidden="true"></i> Página pública do Frontline</a>
         </div>
         
         <button class="btn-outline" onclick="toggleSenha()">
