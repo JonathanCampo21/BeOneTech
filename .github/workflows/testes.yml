@@ -12,17 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Testes das telas
         run: for f in frontline-tech/src/test/js/*.test.js; do node "$f"; done
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: maven
       - name: Testes do servidor
         # O teste que sobe o sistema inteiro precisa de banco; os outros não
-        run: mvn -B -f frontline-tech/pom.xml test -Dtest='!FrontlineTechApplicationTests'
+        run: mvn -B -f frontline-tech/pom.xml test -Dtest='!FrontlineTechApplicationTests' | tee mvn.log
+      - name: Mostrar o que falhou
+        # Vira aviso no resumo do envio, sem precisar abrir o registro inteiro
+        if: failure()
+        run: grep -E '^\[ERROR\]' mvn.log | grep -v -E 'Help 1|^\[ERROR\] *$|-> \[Help' | head -10 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
