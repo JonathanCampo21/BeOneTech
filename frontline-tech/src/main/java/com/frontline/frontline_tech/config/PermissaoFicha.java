@@ -13,7 +13,7 @@ public final class PermissaoFicha {
 
     private PermissaoFicha() {}
 
-    private static final Set<String> CHEFIA = Set.of("ADMIN", "DEV", "PASTOR");
+    private static final Set<String> CHEFIA = Set.of("ADMIN", "DEV", "PASTOR"), ALTOS = Set.of("ADMIN", "DEV");
 
     /** Cópia da ficha num momento. Tire a de quem pede ANTES de mexer na ficha: pode ser a mesma. */
     public record Retrato(Long id, String nome, String cargo, String whatsapp, String senha, String foto,
@@ -46,10 +46,11 @@ public final class PermissaoFicha {
         if (nova) antes = Retrato.de(new Membro());
         boolean login = !nova && (!antes.nome.equals(depois.nome) || !antes.senha.equals(depois.senha));
 
-        if (quem.cargo.equals("PASTOR")) {
-            boolean mudouCargo = !antes.cargo.equals(depois.cargo);
-            if (mudouCargo && depois.cargo.equals("DEV")) return "Pastor não pode dar o cargo Dev.";
-            if (antes.cargo.equals("DEV") && (mudouCargo || login)) return "Pastor não pode mudar o acesso de um Dev.";
+        // Admin e Dev: só o Dev dá, tira ou mexe no acesso (a própria senha cada um muda)
+        if (!quem.cargo.equals("DEV")) {
+            boolean mudouCargo = !antes.cargo.equals(depois.cargo), propria = !nova && Objects.equals(quem.id, antes.id);
+            if (mudouCargo && ALTOS.contains(depois.cargo)) return "Só o Dev pode dar este cargo.";
+            if (ALTOS.contains(antes.cargo) && (mudouCargo || login && !propria)) return "Só o Dev pode mudar o acesso de um Admin ou Dev.";
         }
         if (quem.chefia()) return null;
         if (quem.cargo.equals("CONVIDADO")) return "Convidado só visualiza.";
@@ -83,7 +84,7 @@ public final class PermissaoFicha {
 
     /** Motivo para recusar a exclusão da ficha, ou null se pode. */
     public static String recusaExcluir(Retrato quem, Retrato alvo) {
-        if (quem.cargo.equals("PASTOR") && alvo.cargo.equals("DEV")) return "Pastor não pode excluir um Dev.";
+        if (!quem.cargo.equals("DEV") && ALTOS.contains(alvo.cargo)) return "Só o Dev pode excluir um Admin ou Dev.";
         if (quem.chefia()) return null;
         Set<String> areas = uniao(alvo.depts, alvo.lidera);
         return !alvo.chefia() && !areas.isEmpty() && areas.stream().allMatch(quem::cuidaDe) ? null

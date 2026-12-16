@@ -43,7 +43,7 @@ public final class RegrasAvisos {
                 resumo(e, dia) + ". Abra para confirmar.", reuniao ? "reuniao|" + e.getData() + "|" + e.getTitulo() : "escala|" + e.getId());
     }
 
-    /** Reunião que mudou de dia ou de hora: avisa quem já estava chamado. Quem entrou na mesma edição recebe o de aoSalvar. */
+    /** Reunião ou escala que mudou de dia ou de hora: avisa quem já estava nela. Quem entrou na mesma edição recebe o de aoSalvar. */
     public static Optional<Aviso> aoRemarcar(Escala e, String tituloAntes, String dataAntes, String equipeAntes, List<Membro> membros, LocalDate hoje) {
         LocalDate dia = diaDe(e);
         if (dia == null || dia.isBefore(hoje) || !remarcada(e, tituloAntes, dataAntes)) return Optional.empty();
@@ -55,21 +55,26 @@ public final class RegrasAvisos {
         String horaAntes = horas(e.getTitulo()).equals(horas(tituloAntes)) ? ""
                 : HORA.matcher(String.valueOf(tituloAntes)).results().map(h -> ", " + h.group().trim()).findFirst().orElse("");
         String era = diaAntes == null ? "" : " Antes: " + DIA.format(diaAntes).replace(".", "") + horaAntes + ".";
+        boolean reuniao = PdfService.ehReuniao(e.getTitulo());
+        String titulo = reuniao ? "Reunião remarcada" : "Sua escala de " + CatalogoUnidades.ministerio(e.getDepartamento())
+                + (Objects.equals(e.getData(), dataAntes) ? " mudou de horário" : " mudou de dia");
         return montar(deLideranca(e) ? ids(membros, m -> chamadoParaReuniao(e, m)) : fichas(continuam, e, membros),
-                "Reunião remarcada", resumo(e, dia) + "." + era + " Abra para confirmar.", "remarcada|" + e.getData() + "|" + e.getTitulo());
+                titulo, resumo(e, dia) + "." + era + " Abra para confirmar.", reuniao ? "remarcada|" + e.getData() + "|" + e.getTitulo() : "remarcada|" + e.getId());
     }
 
-    /** Mudou o dia ou a hora (que é escrita no título). Corrigir só o assunto não conta. */
+    /** Mudou o dia ou a hora (que é escrita no título). Corrigir só o assunto ou a lista não conta. */
     public static boolean remarcada(Escala e, String tituloAntes, String dataAntes) {
-        return PdfService.ehReuniao(e.getTitulo()) && (!Objects.equals(e.getData(), dataAntes) || !horas(e.getTitulo()).equals(horas(tituloAntes)));
+        return !Objects.equals(e.getData(), dataAntes) || !horas(e.getTitulo()).equals(horas(tituloAntes));
     }
 
-    /** Reunião apagada antes de acontecer: avisa todos os chamados. */
+    /** Reunião ou escala apagada antes de acontecer: avisa todos os chamados. */
     public static Optional<Aviso> aoCancelar(Escala e, List<Membro> membros, LocalDate hoje) {
         LocalDate dia = diaDe(e);
-        if (dia == null || dia.isBefore(hoje) || !PdfService.ehReuniao(e.getTitulo())) return Optional.empty();
+        if (dia == null || dia.isBefore(hoje)) return Optional.empty();
+        boolean reuniao = PdfService.ehReuniao(e.getTitulo());
         return montar(deLideranca(e) ? ids(membros, m -> chamadoParaReuniao(e, m)) : fichas(nomes(e.getEquipe()), e, membros),
-                "Reunião cancelada", resumo(e, dia) + ". Não vai mais acontecer.", "cancelada|" + e.getData() + "|" + e.getTitulo());
+                reuniao ? "Reunião cancelada" : "Escala de " + CatalogoUnidades.ministerio(e.getDepartamento()) + " cancelada",
+                resumo(e, dia) + ". Não vai mais acontecer.", reuniao ? "cancelada|" + e.getData() + "|" + e.getTitulo() : "cancelada|" + e.getId());
     }
 
     /** Alguém disse que não vai servir: avisa quem lidera o ministério, na unidade e no Frontline. */

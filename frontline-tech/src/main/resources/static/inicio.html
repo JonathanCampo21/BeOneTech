@@ -728,7 +728,7 @@
             const resFaltas = await fetch('/api/indisponibilidade', { headers: getHeaders });
             if (resFaltas.ok) {
                 const todasFaltas = await resFaltas.json();
-                faltasDoBancoCache = todasFaltas.filter(f => f.data === dataDoEvento);
+                faltasDoBancoCache = todasFaltas.filter(f => f.data === dataDoEvento && (!f.escalaId || f.escalaId === escalaAtualAberta.id));
             }
         } catch(e) {}
 
@@ -782,7 +782,7 @@
                 if (estadoTela === 'FALTA' && !faltaExistente) {
                     res = await fetch('/api/indisponibilidade', {
                         method: 'POST', headers: postHeaders,
-                        body: JSON.stringify({ nomeMembro: nomeMembro, data: dataEvento, motivo: 'Falta no Culto/Evento' })
+                        body: JSON.stringify({ nomeMembro: nomeMembro, data: dataEvento, escalaId: escalaAtualAberta.id })
                     });
                 }
                 else if (estadoTela === 'PRESENTE' && faltaExistente) {

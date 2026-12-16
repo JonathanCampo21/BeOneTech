@@ -524,7 +524,7 @@
 
         for(let d=1; d<=ultimoDia; d++) {
             const dataStr = `${ano}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-            const falta = faltasDB.find(f => f.data === dataStr && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
+            const falta = faltasDB.find(f => f.data === dataStr && !f.escalaId && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
 
             grid.innerHTML += `
                 <div class="day-cell ${falta ? 'minha-falta' : ''}" onclick="clicarNoDia('${dataStr}')">
@@ -537,7 +537,7 @@
         if (cargoUser === 'CONVIDADO') return;
         // Líder de outro ministério, aqui, é membro: o clique marca a falta dele
         if (modo === 'FALTA') {
-            const falta = faltasDB.find(f => f.data === dataStr && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
+            const falta = faltasDB.find(f => f.data === dataStr && !f.escalaId && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
             if(falta) await fetch(`/api/indisponibilidade/${falta.id}`, { method:'DELETE', headers: getHeaders });
             else await fetch('/api/indisponibilidade', { method:'POST', headers: postHeaders, body:JSON.stringify({nomeMembro: user.nome, data: dataStr})});
             await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
@@ -568,7 +568,8 @@
     function dataAlteradaManualmente() { renderizarMembros(); }
 
     const separar = f => String(f || '').split(',').map(x => x.trim()).filter(Boolean);
-    const faltaNoDia = (nome, data) => faltasDB.some(f => f.data === data && nomeIgual(f.nomeMembro, nome));
+    // Só quem avisou que não pode o dia todo; falta marcada num evento não tira a pessoa dos outros
+    const faltaNoDia = (nome, data) => faltasDB.some(f => f.data === data && !f.escalaId && nomeIgual(f.nomeMembro, nome));
 
     // Quem pode ser escalado: pastor, convidado e liderança do Frontline só se tiverem função aqui
     const escalaveis = () => membrosDB.filter(m => separar(m.funcao).length

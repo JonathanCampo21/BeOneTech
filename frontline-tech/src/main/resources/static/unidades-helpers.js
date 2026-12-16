@@ -169,7 +169,8 @@
     const pessoas = {}, SITUACOES = ['Foi', 'Faltou', 'Avisou que não ia'];
     eventos.forEach((ev, i) => chamadosDaReuniao(membros, ev.escalas).forEach(p => {
       if (dev.has(nomeLimpo(p.nome))) return;
-      const faltou = faltas.some(f => f.data === ev.data && nomeIgual(f.nomeMembro, p.nome));
+      const faltou = faltas.some(f => f.data === ev.data && nomeIgual(f.nomeMembro, p.nome)
+        && (!f.escalaId || ev.escalas.some(e => e.id === f.escalaId))); // sem evento: vale o dia todo
       const situacao = p.resposta === 'RECUSADO' ? 'Avisou que não ia'
         : ev.data > hoje ? (p.resposta === 'CONFIRMADO' ? 'Vai' : 'Sem resposta') : faltou ? 'Faltou' : 'Foi';
       (pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, dias: [] }).dias[i] = situacao;

@@ -157,9 +157,24 @@ class PermissaoFichaTest {
     void pastorNaoSeFazDev() { muda(false, PASTOR, PASTOR, null, m -> m.setCargo(" dev ")); }
 
     @Test
-    void adminEDevDaoCargoDev() {
-        muda(true, ADMIN, MEMBRO, null, m -> m.setCargo("DEV"));
-        muda(true, DEV, OUTRO, null, m -> m.setCargo("DEV"));
+    void soODevDaCargoAdminOuDev() {
+        setUp(); muda(true, DEV, MEMBRO, null, m -> m.setCargo("ADMIN"));
+        setUp(); muda(true, DEV, OUTRO, null, m -> m.setCargo("DEV"));
+        setUp(); muda(false, ADMIN, MEMBRO, null, m -> m.setCargo("ADMIN"));
+        setUp(); muda(false, ADMIN, MEMBRO, null, m -> m.setCargo("DEV"));
+        setUp(); muda(false, PASTOR, MEMBRO, null, m -> m.setCargo("ADMIN"));
+    }
+
+    @Test
+    void soODevMexeNoAcessoDeUmAdmin() {
+        setUp(); muda(false, PASTOR, ADMIN, null, m -> m.setCargo("MEMBRO"));
+        setUp(); muda(false, PASTOR, ADMIN, null, m -> m.setSenha("x"));
+        setUp(); muda(false, ADMIN, ADMIN, null, m -> m.setCargo("MEMBRO"));
+        setUp(); muda(true, ADMIN, ADMIN, null, m -> m.setSenha("nova")); // a própria senha, sim
+        setUp(); muda(true, DEV, ADMIN, null, m -> m.setCargo("PASTOR"));
+        setUp(); assertEquals(409, mc.excluirMembro(ADMIN, como(PASTOR)).getStatusCode().value());
+        setUp(); assertEquals(409, mc.excluirMembro(DEV, como(ADMIN)).getStatusCode().value());
+        setUp(); assertEquals(200, mc.excluirMembro(ADMIN, como(DEV)).getStatusCode().value());
     }
 
     @Test

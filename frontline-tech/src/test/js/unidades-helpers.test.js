@@ -195,4 +195,13 @@ assert.strictEqual(JSON.stringify(planilha), JSON.stringify({
   ],
 }));
 
+// Falta ligada a um evento: no mesmo dia, só aquele evento conta como falta (o culto, não a reunião)
+const doDia = [
+  { data: '2026-12-13', titulo: 'Culto', escalas: [{ id: 1, titulo: 'Culto', departamento: 'BEONE:LOUVOR', data: '2026-12-13', equipe: 'Ana (Vocal)' }] },
+  { data: '2026-12-13', titulo: 'Ensaio', escalas: [{ id: 2, titulo: '[EQUIPE] Ensaio', departamento: 'BEONE:LOUVOR', data: '2026-12-13', equipe: 'Ana' }] },
+];
+const linhasDe = faltas => JSON.stringify(h.planilhaDePresenca(doDia, [], faltas, '2026-12-16').linhas);
+assert.strictEqual(linhasDe([{ nomeMembro: 'Ana', data: '2026-12-13', escalaId: 2 }]), JSON.stringify([['Ana', 'Foi', 'Faltou', 1, 1, 0]]));
+assert.strictEqual(linhasDe([{ nomeMembro: 'Ana', data: '2026-12-13' }]), JSON.stringify([['Ana', 'Faltou', 'Faltou', 0, 2, 0]])); // falta antiga, sem evento: vale o dia todo, como antes
+
 console.log('ok');

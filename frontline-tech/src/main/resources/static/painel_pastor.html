@@ -448,9 +448,11 @@
         const dia = passadas[0].data;
         document.getElementById('dataUltimoCulto').textContent = dia.split('-').reverse().join('/');
         const nomes = new Set(membrosGlobais.map(m => m.nome.trim().toLowerCase()));
-        const faltas = faltasGlobais.filter(f => f.data === dia && (!areaFrontline || nomes.has(String(f.nomeMembro).trim().toLowerCase())));
+        const cultos = new Set(passadas.filter(e => e.data === dia).map(e => e.id)); // falta marcada numa reunião do mesmo dia não entra
+        const faltas = faltasGlobais.filter(f => f.data === dia && (!f.escalaId || cultos.has(f.escalaId))
+            && (!areaFrontline || nomes.has(String(f.nomeMembro).trim().toLowerCase())));
         el.innerHTML = faltas.length
-            ? '<ul>' + faltas.map(f => `<li>${esc(f.nomeMembro)}<em>Avisou ausência</em></li>`).join('') + '</ul>'
+            ? '<ul>' + faltas.map(f => `<li>${esc(f.nomeMembro)}<em>${f.escalaId ? 'Faltou' : 'Avisou ausência'}</em></li>`).join('') + '</ul>'
             : '<p class="ok"><i class="fas fa-check-circle" aria-hidden="true"></i> Ninguém avisou ausência.</p>';
     }
 

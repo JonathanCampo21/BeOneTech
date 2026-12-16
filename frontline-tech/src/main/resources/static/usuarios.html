@@ -198,9 +198,9 @@
     const userLogado = JSON.parse(localStorage.getItem('usuario')) || {cargo: 'MEMBRO'};
     const cargoUser = String(userLogado.cargo).toUpperCase().trim();
     let membrosDB = [];
-    // Pastor não dá o cargo Dev nem mexe no acesso de quem é Dev (o servidor também recusa)
-    if (cargoUser === 'PASTOR') document.querySelector('#novoCargo option[value="DEV"]').remove();
-    const podeMexer = m => cargoUser !== 'PASTOR' || String(m.cargo).toUpperCase().trim() !== 'DEV';
+    // Admin e Dev: só o Dev dá esses cargos ou mexe no acesso de quem os tem (o servidor também recusa)
+    if (cargoUser !== 'DEV') document.querySelectorAll('#novoCargo option[value="DEV"], #novoCargo option[value="ADMIN"]').forEach(o => o.remove());
+    const podeMexer = m => cargoUser === 'DEV' || !['ADMIN', 'DEV'].includes(String(m.cargo).toUpperCase().trim());
 
     if(userLogado.cargo !== 'DEV' && userLogado.cargo !== 'ADMIN' && userLogado.cargo !== 'PASTOR' && userLogado.cargo !== 'CONVIDADO') { window.location.href = 'portal.html'; }
       

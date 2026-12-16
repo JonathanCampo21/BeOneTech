@@ -95,9 +95,8 @@ class AvisosTest {
         Aviso hora = RegrasAvisos.aoRemarcar(e, "[LIDERADOS] Alinhamento, 20h", "2026-12-18", "Ana", membros, HOJE).orElseThrow();
         assertTrue(hora.corpo().contains("19h30") && hora.corpo().contains("20h"), hora.corpo());
 
-        // corrigir o assunto ou a lista não é remarcar; culto e reunião que já passou também não avisam
+        // corrigir o assunto ou a lista não é remarcar; reunião que já passou também não avisa
         assertTrue(RegrasAvisos.aoRemarcar(e, "[LIDERADOS] Alinhamnto, 19:30", "2026-12-18", "Ana", membros, HOJE).isEmpty());
-        assertTrue(RegrasAvisos.aoRemarcar(escala("Culto", "2026-12-18", "Ana"), "Culto", "2026-12-15", "Ana", membros, HOJE).isEmpty());
         assertTrue(RegrasAvisos.aoRemarcar(escala("[EQUIPE] R", "2026-12-10", "Ana"), "[EQUIPE] R", "2026-12-09", "Ana", membros, HOJE).isEmpty());
     }
 
@@ -112,10 +111,24 @@ class AvisosTest {
     }
 
     @Test
-    void cancelarAvisaOsChamadosMenosSeJaPassouOuForCulto() {
+    void cancelarAvisaOsChamadosMenosSeJaPassou() {
         assertEquals(Set.of(1L, 2L), RegrasAvisos.aoCancelar(escala("[EQUIPE] R", "2026-12-13", "Ana\nJosé Lima"), membros, HOJE).orElseThrow().para());
         assertTrue(RegrasAvisos.aoCancelar(escala("[EQUIPE] R", "2026-12-12", "Ana"), membros, HOJE).isEmpty());
-        assertTrue(RegrasAvisos.aoCancelar(escala("Culto", "2026-12-19", "Ana"), membros, HOJE).isEmpty());
+        assertTrue(RegrasAvisos.aoCancelar(escala("Culto", "2026-12-12", "Ana"), membros, HOJE).isEmpty());
+    }
+
+    @Test
+    void cultoQueMudaDeDiaOuEApagadoAvisaQuemServe() {
+        Escala e = escala("Culto", "2026-12-20", "Ana (Baixo)\nJosé Lima (Vocal)");
+        Aviso a = RegrasAvisos.aoRemarcar(e, "Culto", "2026-12-19", "Ana (Baixo)", membros, HOJE).orElseThrow();
+        assertEquals(Set.of(2L), a.para()); // José entrou agora: recebe o "Você entrou na escala"
+        assertEquals("Sua escala de Louvor mudou de dia", a.titulo());
+        assertTrue(a.corpo().contains("20/12") && a.corpo().contains("19/12"), a.corpo());
+        assertTrue(RegrasAvisos.aoRemarcar(e, "Culto", "2026-12-20", "Ana (Baixo)", membros, HOJE).isEmpty()); // só a lista mudou
+
+        Aviso c = RegrasAvisos.aoCancelar(e, membros, HOJE).orElseThrow();
+        assertEquals(Set.of(1L, 2L), c.para());
+        assertEquals("Escala de Louvor cancelada", c.titulo());
     }
 
     @Test
