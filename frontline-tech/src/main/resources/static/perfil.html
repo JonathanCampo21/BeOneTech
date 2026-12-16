@@ -239,7 +239,8 @@
         const canvas = cropper.getCroppedCanvas({ width: 400, height: 400 });
         imagemBase64 = canvas.toDataURL('image/jpeg', 0.8);
         document.getElementById('avatarPreview').src = imagemBase64;
-        document.getElementById('sidebarAvatar').src = imagemBase64;
+        const fotoBarra = document.getElementById('sidebarAvatar'); // no Frontline a barra é outra e não tem foto
+        if (fotoBarra) fotoBarra.src = imagemBase64;
 
         document.getElementById('areaSalvar').style.display = 'block';
         fecharCrop();
@@ -264,7 +265,8 @@
 
         const fotoFinal = user.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.nome)}&background=222&color=${(configDe(localStorage.getItem('departamentoAtual') || '').cor || '#f6d77a').slice(1)}`;
         document.getElementById('avatarPreview').src = fotoFinal;
-        document.getElementById('sidebarAvatar').src = fotoFinal;
+        const fotoBarra = document.getElementById('sidebarAvatar'); // no Frontline a barra é outra e não tem foto
+        if (fotoBarra) fotoBarra.src = fotoFinal;
         
         const cargoFormatado = String(user.cargo).toUpperCase().trim();
         let primeiroNome = user.nome.split(' ')[0];
@@ -274,8 +276,9 @@
             document.getElementById('badgePastor').style.display = 'block';
         }
 
-        document.getElementById('sidebarUserName').innerText = primeiroNome;
-        document.getElementById('sidebarUserRole').innerText = user.cargo;
+        const nomeBarra = document.getElementById('sidebarUserName'), cargoBarra = document.getElementById('sidebarUserRole');
+        if (nomeBarra) nomeBarra.innerText = primeiroNome;
+        if (cargoBarra) cargoBarra.innerText = user.cargo;
 
         document.getElementById('atalhosDev').hidden = cargoFormatado !== 'DEV';
         if (cargoFormatado === 'ADMIN' || cargoFormatado === 'DEV') {
