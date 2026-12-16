@@ -70,6 +70,27 @@ class FrontlineUnidadesTest {
     }
 
     @Test
+    void contaDeDevNaoApareceNasListas() {
+        Membro dev = new Membro(), pastor = new Membro();
+        dev.setId(1L); dev.setNome("Developer"); dev.setCargo("DEV"); dev.setDepartamentos(new ArrayList<>(List.of("BEONE:LOUVOR")));
+        pastor.setId(2L); pastor.setNome("Pastor"); pastor.setCargo("PASTOR"); pastor.setDepartamentos(new ArrayList<>(List.of("BEONE:LOUVOR")));
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.findAllByOrderByNomeAsc()).thenReturn(List.of(dev, pastor));
+        when(membros.findById(1L)).thenReturn(Optional.of(dev));
+        when(membros.findById(2L)).thenReturn(Optional.of(pastor));
+        MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", membros);
+        Authentication comoPastor = new UsernamePasswordAuthenticationToken("2", null, List.of());
+        Authentication comoDev = new UsernamePasswordAuthenticationToken("1", null, List.of());
+
+        assertEquals(List.of("Pastor"), mc.listar(null, false, comoPastor).stream().map(Membro::getNome).toList());
+        assertEquals(List.of("Pastor"), mc.listar("BEONE:LOUVOR", false, comoPastor).stream().map(Membro::getNome).toList());
+        assertEquals(List.of("Pastor"), mc.listar(null, false, comoDev).stream().map(Membro::getNome).toList(), "nem para o próprio Dev");
+        assertEquals(List.of("Pastor"), mc.listar(null, true, comoPastor).stream().map(Membro::getNome).toList(), "só o Dev vê contas de Dev");
+        assertEquals(2, mc.listar(null, true, comoDev).size(), "na gestão de acessos, o Dev vê a própria conta");
+    }
+
+    @Test
     void listagemAceitaChaveAntiga() {
         MembroRepository membros = mock(MembroRepository.class);
         Membro m = membroAntigo();

@@ -31,8 +31,19 @@ public class MembroController {
 
     // 1. LISTAR: só quem está vinculado ao ministério, e só com as funções DESTE ministério.
     // Sem ministério (visão geral do pastor / gestão de usuários), traz todos com todas as funções.
+    // O Dev é quem mantém o sistema, não um membro: não entra em lista nenhuma. Só ele, na gestão de acessos, vê contas de Dev.
     @GetMapping
-    public List<Membro> listarMembros(@RequestParam(required = false) String departamento) {
+    public List<Membro> listar(@RequestParam(required = false) String departamento,
+                               @RequestParam(defaultValue = "false") boolean comDev, Authentication quem) {
+        boolean verDev = comDev && Membro.logado(quem, membroRepository::findById).map(m -> "DEV".equals(cargoDe(m))).orElse(false);
+        return listarMembros(departamento).stream().filter(m -> verDev || !"DEV".equals(cargoDe(m))).toList();
+    }
+
+    private static String cargoDe(Membro m) {
+        return String.valueOf(m.getCargo()).trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public List<Membro> listarMembros(String departamento) {
         List<Membro> todosOsMembros = membroRepository.findAllByOrderByNomeAsc();
 
         if (departamento == null || departamento.trim().isEmpty()) {

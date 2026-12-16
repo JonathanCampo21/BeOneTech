@@ -135,7 +135,7 @@ public class EscalaController {
 
         // Guarda com o nome como está na escala: é por ele que as telas procuram a resposta
         boolean chamado = RegrasAvisos.deLideranca(escala)
-                && (RegrasAvisos.chamadoParaReuniao(escala, membro) || List.of("PASTOR", "DEV", "ADMIN").contains(membro.getCargo()));
+                && (RegrasAvisos.chamadoParaReuniao(escala, membro) || List.of("PASTOR", "ADMIN").contains(membro.getCargo()));
         String eu = AuthController.normalizar(membro.getNome());
         Optional<String> naLista = String.valueOf(escala.getEquipe()).lines()
                 .map(l -> l.lastIndexOf('(') > 0 ? l.substring(0, l.lastIndexOf('(')) : l).map(String::trim)

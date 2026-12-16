@@ -215,7 +215,7 @@
 
         try {
             if (!userLogado.id) return;
-            const res = await fetch('/api/membros');
+            const res = await fetch('/api/membros?comDev=true');
             if (res.ok) {
                 const membros = await res.json();
                 const userAtualizado = membros.find(m => m.id === userLogado.id);
@@ -229,7 +229,7 @@
 
     async function carregarDados() {
         try {
-            const res = await fetch('/api/membros');
+            const res = await fetch('/api/membros?comDev=true');
             membrosDB = await res.json();
             const select = document.getElementById('selectMembro');
             select.innerHTML = '<option value="">-- Selecione o Membro --</option><option value="NOVA">+ Pessoa nova, sem ministério</option>' + membrosDB.filter(podeMexer).map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
@@ -369,7 +369,7 @@
         const container = document.getElementById('listaHistorico');
         
         try {
-            const res = await fetch('/api/membros');
+            const res = await fetch('/api/membros?comDev=true');
             let membros = await res.json();
             
             membros = membros.filter(m => m.cargo && m.cargo.toUpperCase() !== 'MEMBRO');

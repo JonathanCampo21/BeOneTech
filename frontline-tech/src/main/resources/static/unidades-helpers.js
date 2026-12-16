@@ -90,6 +90,7 @@
 
   /** O que o evento é para a pessoa: CONFIRMA (pede presença), LIDERA (cuida dele), CIENTE (só sabe) ou '' (não vê). */
   function papelNoEvento(user, escala) {
+    if (String(user.cargo).toUpperCase() === 'DEV') return 'CIENTE'; // quem mantém o sistema não é chamado para nada
     const chave = chaveNormalizada(escala.departamento || 'LOUVOR'), tipo = tipoEvento(escala.titulo);
     const lidera = ehLiderDe(user, chave) || user.cargo === 'CONVIDADO';
     // Chama só quem lidera naquele nível; a reunião da unidade, o líder do Frontline só fica sabendo

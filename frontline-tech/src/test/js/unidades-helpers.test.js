@@ -174,4 +174,9 @@ assert.strictEqual(h.comHora('Alinhamento', '19:30'), 'Alinhamento, 19h30');
 assert.strictEqual(h.comHora('Alinhamento, 19h', '09:00'), 'Alinhamento, 9h'); // digitou no assunto também: vale o campo
 assert.strictEqual(h.comHora('Culto', ''), 'Culto');
 
+// Quem mantém o sistema não é chamado para nada, nem a reunião de liderança
+const devConta = { nome: 'Developer', cargo: 'DEV' };
+assert.strictEqual(h.papelNoEvento(devConta, { titulo: '[LIDERANÇA] Geral, 20h', departamento: 'FRONTLINE:LOUVOR' }), 'CIENTE');
+assert.strictEqual(h.papelNoEvento({ nome: 'Pr', cargo: 'PASTOR' }, { titulo: '[LIDERANÇA] Geral, 20h', departamento: 'FRONTLINE:LOUVOR' }), 'CONFIRMA');
+
 console.log('ok');
