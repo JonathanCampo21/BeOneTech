@@ -100,13 +100,47 @@ class FrontlineUnidadesTest {
         guardada.setConfirmacoes("{\"Ana\":\"CONFIRMADO\"}");
         when(escalas.findById(1L)).thenReturn(Optional.of(guardada));
 
-        assertTrue(ec.atualizarEscala(1L, reuniao("2026-12-15")).getBody().getConfirmacoes().contains("CONFIRMADO"));
-        assertEquals("{}", ec.atualizarEscala(1L, reuniao("2026-12-18")).getBody().getConfirmacoes());
+        Authentication pastor = logado(ec, "PASTOR", "");
+        assertTrue(((Escala) ec.atualizarEscala(1L, reuniao("2026-12-15"), pastor).getBody()).getConfirmacoes().contains("CONFIRMADO"));
+        assertEquals("{}", ((Escala) ec.atualizarEscala(1L, reuniao("2026-12-18"), pastor).getBody()).getConfirmacoes());
         verify(avisos).reuniaoRemarcada(guardada, "[EQUIPE] Geral, 20h", "2026-12-15", "Ana");
 
-        ec.excluirEscala(1L);
+        ec.excluirEscala(1L, pastor);
         verify(escalas).delete(guardada);
         verify(avisos).reuniaoCancelada(guardada);
+    }
+
+    /** Põe no controlador uma pessoa logada com o cargo e a liderança dados. */
+    private static Authentication logado(EscalaController ec, String cargo, String liderDe) {
+        Membro m = new Membro();
+        m.setId(9L); m.setNome("Quem Pede"); m.setCargo(cargo); m.setLiderDe(liderDe);
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.findById(9L)).thenReturn(Optional.of(m));
+        ReflectionTestUtils.setField(ec, "membroRepository", membros);
+        return new UsernamePasswordAuthenticationToken("9", null, List.of());
+    }
+
+    @Test
+    void escalaSoMudaQuemLideraAArea() {
+        EscalaRepository escalas = mock(EscalaRepository.class);
+        EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
+        ReflectionTestUtils.setField(ec, "avisos", avisos);
+        Escala guardada = reuniao("2026-12-15");
+        when(escalas.findById(1L)).thenReturn(Optional.of(guardada));
+
+        Authentication voluntario = logado(ec, "MEMBRO", "");
+        assertEquals(409, ec.criarEscala(reuniao("2026-12-20"), voluntario).getStatusCode().value());
+        assertEquals(409, ec.atualizarEscala(1L, reuniao("2026-12-20"), voluntario).getStatusCode().value());
+        assertEquals(409, ec.excluirEscala(1L, voluntario).getStatusCode().value());
+        Authentication liderBase = logado(ec, "LIDER", "BASE:LOUVOR");
+        assertEquals(409, ec.excluirEscala(1L, liderBase).getStatusCode().value());
+        Escala paraBase = reuniao("2026-12-20");
+        paraBase.setDepartamento("BASE:LOUVOR");
+        assertEquals(409, ec.atualizarEscala(1L, paraBase, liderBase).getStatusCode().value(), "tirar de outra área também conta");
+        verify(escalas, never()).save(any());
+        verify(escalas, never()).delete(any());
+        assertEquals(403, ec.criarEscala(reuniao("2026-12-20"), null).getStatusCode().value());
     }
 
     private static Escala reuniao(String data) {
@@ -124,14 +158,15 @@ class FrontlineUnidadesTest {
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala nova = new Escala();
         nova.setDepartamento("LOUVOR");
-        assertEquals("BEONE:LOUVOR", ec.criarEscala(nova).getDepartamento());
+        Authentication pastor = logado(ec, "PASTOR", "");
+        assertEquals("BEONE:LOUVOR", ((Escala) ec.criarEscala(nova, pastor).getBody()).getDepartamento());
 
         Escala existente = new Escala();
         existente.setDepartamento("BEONE:LOUVOR");
         when(escalas.findById(1L)).thenReturn(Optional.of(existente));
         Escala editada = new Escala();
         editada.setDepartamento("midia");
-        ec.atualizarEscala(1L, editada);
+        ec.atualizarEscala(1L, editada, pastor);
         assertEquals("BEONE:COMUNICAÇÃO", existente.getDepartamento());
     }
 

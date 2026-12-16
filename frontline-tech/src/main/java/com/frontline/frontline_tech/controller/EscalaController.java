@@ -1,6 +1,8 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
+import com.frontline.frontline_tech.config.PermissaoArea;
+import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.config.RegrasAvisos;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -65,11 +67,22 @@ public class EscalaController {
     }
 
     @PostMapping
-    public Escala criarEscala(@RequestBody Escala novaEscala) {
+    public ResponseEntity<?> criarEscala(@RequestBody Escala novaEscala, Authentication quem) {
+        novaEscala.setId(null);
         novaEscala.setDepartamento(chaveDaEscala(novaEscala.getDepartamento()));
+        ResponseEntity<?> recusa = recusa(quem, novaEscala.getDepartamento());
+        if (recusa != null) return recusa;
         Escala salva = escalaRepository.save(novaEscala);
         avisos.escalaSalva(salva, null);
-        return salva;
+        return ResponseEntity.ok(salva);
+    }
+
+    /** Resposta de recusa, ou null se quem pede lidera todas as áreas. 409 e não 403: no site, 403 derruba a sessão. */
+    private ResponseEntity<?> recusa(Authentication quem, String... areas) {
+        Retrato autor = Membro.logado(quem, membroRepository::findById).map(Retrato::de).orElse(null);
+        if (autor == null) return ResponseEntity.status(403).build();
+        String motivo = PermissaoArea.recusaEscala(autor, areas);
+        return motivo == null ? null : ResponseEntity.status(409).body(motivo);
     }
 
     // Aba aberta antes da troca para Frontline ainda manda "LOUVOR": guarda já com a unidade (vazio = Louvor, como na migração)
@@ -79,8 +92,12 @@ public class EscalaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Escala> atualizarEscala(@PathVariable Long id, @RequestBody Escala escalaAtualizada) {
-        return escalaRepository.findById(id)
+    public ResponseEntity<?> atualizarEscala(@PathVariable Long id, @RequestBody Escala escalaAtualizada, Authentication quem) {
+        Escala atual = escalaRepository.findById(id).orElse(null);
+        if (atual == null) return ResponseEntity.notFound().build();
+        ResponseEntity<?> recusa = recusa(quem, atual.getDepartamento(), chaveDaEscala(escalaAtualizada.getDepartamento()));
+        if (recusa != null) return recusa;
+        return Optional.of(atual)
                 .map(escala -> {
                     String equipeAntes = escala.getEquipe() == null ? "" : escala.getEquipe();
                     String tituloAntes = escala.getTitulo(), dataAntes = escala.getData();
@@ -103,7 +120,7 @@ public class EscalaController {
                     if (remarcada) avisos.reuniaoRemarcada(salva, tituloAntes, dataAntes, equipeAntes);
                     return ResponseEntity.ok(salva);
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .get();
     }
 
     // Presença: muda só a resposta de quem está logado. Pelo PUT, duas pessoas respondendo ao mesmo tempo
@@ -142,11 +159,14 @@ public class EscalaController {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @DeleteMapping("/{id}")
-    public void excluirEscala(@PathVariable Long id) {
-        escalaRepository.findById(id).ifPresent(e -> {
-            escalaRepository.delete(e);
-            avisos.reuniaoCancelada(e);
-        });
+    public ResponseEntity<?> excluirEscala(@PathVariable Long id, Authentication quem) {
+        Escala e = escalaRepository.findById(id).orElse(null);
+        if (e == null) return ResponseEntity.ok().build();
+        ResponseEntity<?> recusa = recusa(quem, e.getDepartamento());
+        if (recusa != null) return recusa;
+        escalaRepository.delete(e);
+        avisos.reuniaoCancelada(e);
+        return ResponseEntity.ok().build();
     }
 
     // ATUALIZADO: O PDF agora respeita o departamento (para não imprimir a escala da Mídia junto com o Louvor)

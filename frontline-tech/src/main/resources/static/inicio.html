@@ -771,23 +771,26 @@
         const nomesParaProcessar = Object.keys(estadoChamada);
         const postHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 
+        let recusa = '';
         try {
             for (let i = 0; i < nomesParaProcessar.length; i++) {
                 const nomeMembro = nomesParaProcessar[i];
                 const estadoTela = estadoChamada[nomeMembro];
                 const faltaExistente = faltasDoBancoCache.find(f => f.nomeMembro.trim().toLowerCase() === nomeMembro.trim().toLowerCase());
 
+                let res = null;
                 if (estadoTela === 'FALTA' && !faltaExistente) {
-                    await fetch('/api/indisponibilidade', {
+                    res = await fetch('/api/indisponibilidade', {
                         method: 'POST', headers: postHeaders,
                         body: JSON.stringify({ nomeMembro: nomeMembro, data: dataEvento, motivo: 'Falta no Culto/Evento' })
                     });
                 }
                 else if (estadoTela === 'PRESENTE' && faltaExistente) {
-                    await fetch(`/api/indisponibilidade/${faltaExistente.id}`, { method: 'DELETE', headers: getHeaders });
+                    res = await fetch(`/api/indisponibilidade/${faltaExistente.id}`, { method: 'DELETE', headers: getHeaders });
                 }
+                if (res && !res.ok) recusa = (await res.text()) || 'Não foi possível salvar.';
             }
-            alert('Presença salva. Já aparece na Visão geral.');
+            alert(recusa ? 'Parte da presença não foi salva: ' + recusa : 'Presença salva. Já aparece na Visão geral.');
             fecharEscalaModal(); 
         } catch (e) {
             alert('Erro de conexão ao salvar chamada.');

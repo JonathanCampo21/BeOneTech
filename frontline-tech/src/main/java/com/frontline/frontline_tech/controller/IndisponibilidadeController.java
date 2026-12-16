@@ -1,8 +1,14 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.PermissaoArea;
+import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.model.Indisponibilidade;
+import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.IndisponibilidadeRepository;
+import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,6 +20,9 @@ public class IndisponibilidadeController {
 
     @Autowired
     private IndisponibilidadeRepository repo;
+
+    @Autowired
+    private MembroRepository membroRepository;
 
     // Lista TODAS as faltas do sistema
     @GetMapping
@@ -27,15 +36,35 @@ public class IndisponibilidadeController {
         return repo.findByData(data);
     }
 
-    // Salva a data que o membro informou
+    // A própria pessoa marca o dia em que não pode; quem lidera marca a falta na chamada
     @PostMapping
-    public Indisponibilidade salvar(@RequestBody Indisponibilidade ind) {
-        return repo.save(ind);
+    public ResponseEntity<?> salvar(@RequestBody Indisponibilidade ind, Authentication quem) {
+        ResponseEntity<?> recusa = recusa(quem, ind.getNomeMembro());
+        if (recusa != null) return recusa;
+        ind.setId(null);
+        return ResponseEntity.ok(repo.save(ind));
     }
 
     // Deleta caso o membro mude de ideia e decida ir
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id) {
+    public ResponseEntity<?> deletar(@PathVariable Long id, Authentication quem) {
+        Indisponibilidade ind = repo.findById(id).orElse(null);
+        if (ind == null) return ResponseEntity.ok().build();
+        ResponseEntity<?> recusa = recusa(quem, ind.getNomeMembro());
+        if (recusa != null) return recusa;
         repo.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
+
+    /** Resposta de recusa, ou null se pode. 409 e não 403: no site, 403 derruba a sessão. */
+    private ResponseEntity<?> recusa(Authentication quem, String nome) {
+        Membro autor = Membro.logado(quem, membroRepository::findById).orElse(null);
+        if (autor == null) return ResponseEntity.status(403).build();
+        String alvo = AuthController.normalizar(nome);
+        Retrato dono = membroRepository.findAll().stream()
+                .filter(m -> AuthController.normalizar(m.getNome()).equals(alvo)).findFirst().map(Retrato::de).orElse(null);
+        boolean propria = !alvo.isEmpty() && alvo.equals(AuthController.normalizar(autor.getNome()));
+        String motivo = PermissaoArea.recusaAusencia(Retrato.de(autor), dono, propria);
+        return motivo == null ? null : ResponseEntity.status(409).body(motivo);
     }
 }
