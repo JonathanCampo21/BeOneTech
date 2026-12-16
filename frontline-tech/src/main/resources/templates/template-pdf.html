@@ -23,10 +23,20 @@
         .col { width: 50%; padding-right: 6mm; }
         .pessoas td { padding: 1.6mm 0; border-top: 1px solid; }
         .pessoas .f { text-align: right; padding-left: 3mm; }
-        .guia { page-break-before: always; }
-        .musica { page-break-inside: avoid; border-top: 1px solid; padding: 4mm 0; }
-        .musica h2 { margin-bottom: 1.5mm; font-size: 17px; }
-        .musica a { margin-right: 5mm; }
+        .guia { border-top: 1px solid; padding-top: 6mm; }
+        .guia h2 { margin-bottom: 1mm; }
+        .guia .dica { margin: 0 0 4mm; }
+        .musicas-t tr { page-break-inside: avoid; }
+        .musicas-t th { padding: 0 3mm 1.5mm 0; font-size: 10px; font-weight: normal; text-align: left; text-transform: uppercase; letter-spacing: .6px; }
+        .musicas-t td { padding: 2.2mm 3mm 2.2mm 0; }
+        .musicas-t .n { width: 7mm; }
+        .musicas-t .tom, .musicas-t .bpm { width: 13mm; }
+        .musicas-t .comp { width: 19mm; }
+        .musicas-t .links { width: 62mm; padding-right: 0; text-align: right; }
+        .musicas-t a { margin-left: 3.5mm; }
+        .musicas-t th.f, .musicas-t td.n { text-align: left; padding-left: 0; }
+        .musicas-t th.links { text-align: right; }
+        .faixa + .escala { border-top: 0; padding-top: 0; }
         .fim { margin-top: 6mm; font-size: 10px; }
         .faixa td { padding: 6mm 6mm 5mm; }
         .repertorio { margin-top: 3mm; }
@@ -43,7 +53,9 @@
         .area b { color: #2546e0; }
         .dia { color: #2546e0; }
         h2 { text-transform: uppercase; }
-        .escala, .musica { border-color: #111; }
+        .faixa { background-color: #111; color: #f4f1e8; }
+        .faixa .area b { color: #9fb0ff; }
+        .escala, .guia { border-color: #111; }
         .pessoas td { border-color: #cfc8b6; }
         a { color: #2546e0; font-family: "archivo-800"; }
     </style>
@@ -59,7 +71,7 @@
         .dia, h3 { color: #1546d8; }
         h3 { font-size: 14px; letter-spacing: .4px; }
         h2 { font-size: 25px; }
-        .escala, .musica { border-color: #1546d8; }
+        .escala, .guia { border-color: #1546d8; }
         .pessoas td { border-color: #ddd3bd; }
         a { color: #1546d8; font-family: "archivo-800"; }
     </style>
@@ -75,14 +87,14 @@
         .logo .frente { position: absolute; left: 0; top: 0; }
         .area b, h2 { text-transform: uppercase; }
         .dia, h3 { color: #2a14c9; }
-        .escala, .musica { border-color: #ff6fd0; }
+        .escala, .guia { border-color: #ff6fd0; }
         .pessoas td { border-color: #ddd3f5; }
         a { color: #2a14c9; font-family: "bricolage-800"; }
     </style>
 </head>
 <body>
 
-<table th:class="${marca == 'marca-frontline' ? 'topo' : 'topo faixa'}"><tr>
+<table class="topo faixa"><tr>
     <td>
         <div class="logo" th:if="${marca == 'marca-frontline'}">frontline</div>
         <div class="logo" th:if="${marca == 'marca-beone'}"><span>Be One</span></div>
@@ -90,7 +102,7 @@
     </td>
     <td class="area">
         <b th:text="${ministerio}"></b>
-        <span th:text="${(marca == 'marca-frontline' ? unidade + ' · ' : '') + (periodo != null ? 'Escala de ' + periodo : 'Escala')}"></span>
+        <span th:text="${periodo != null ? 'Escala de ' + periodo : 'Escala do culto'}"></span>
     </td>
 </tr></table>
 
@@ -116,19 +128,20 @@
     </tr></table>
 </div>
 
-<div class="guia" th:if="${isIndividual and not #lists.isEmpty(escalas[0].repertorio)}">
-    <table class="topo"><tr>
-        <td><h2 style="font-size: 30px">Guia de estudo</h2></td>
-        <td class="area" th:text="${escalas[0].titulo}"></td>
-    </tr></table>
-    <div class="musica" th:each="m : ${escalas[0].repertorio}">
-        <h2 th:text="${m.titulo}"></h2>
-        <p style="margin: 0 0 2mm"><th:block th:if="${m.tom != ''}">Tom <b th:text="${m.tom}"></b></th:block><th:block th:if="${m.bpm != '--'}"><span th:if="${m.tom != ''}"> · </span>BPM <b th:text="${m.bpm}"></b></th:block><th:block th:if="${m.compasso != '--'}"><span th:if="${m.tom != '' or m.bpm != '--'}"> · </span>Compasso <b th:text="${m.compasso}"></b></th:block></p>
-        <a th:if="${m.linkYoutube != ''}" th:href="${m.linkYoutube}">YouTube</a>
-        <a th:if="${m.linkCifra != ''}" th:href="${m.linkCifra}">Cifra</a>
-        <a th:if="${m.linkLetra != ''}" th:href="${m.linkLetra}">Letra</a>
-        <a th:if="${m.linkVs != ''}" th:href="${m.linkVs}">Multitrack</a>
-    </div>
+<div class="guia" th:if="${isIndividual and louvor and not #lists.isEmpty(escalas[0].repertorio)}">
+    <h2>Repertório</h2>
+    <p class="dica f">Guia de estudo: toque nos links para ouvir e estudar cada música.</p>
+    <table class="pessoas musicas-t">
+        <tr><th class="n f">#</th><th class="f">Música</th><th class="tom f">Tom</th><th class="bpm f">BPM</th><th class="comp f">Compasso</th><th class="links f">Estudar</th></tr>
+        <tr th:each="m, i : ${escalas[0].repertorio}">
+            <td class="n f" th:text="${i.count}"></td>
+            <td><b th:text="${m.titulo}"></b></td>
+            <td class="tom"><b th:text="${m.tom}"></b></td>
+            <td class="bpm" th:text="${m.bpm == '--' ? '' : m.bpm}"></td>
+            <td class="comp" th:text="${m.compasso == '--' ? '' : m.compasso}"></td>
+            <td class="links"><a th:if="${m.linkYoutube != ''}" th:href="${m.linkYoutube}">YouTube</a><a th:if="${m.linkCifra != ''}" th:href="${m.linkCifra}">Cifra</a><a th:if="${m.linkLetra != ''}" th:href="${m.linkLetra}">Letra</a><a th:if="${m.linkVs != ''}" th:href="${m.linkVs}">Multitrack</a></td>
+        </tr>
+    </table>
 </div>
 
 <p class="fim" th:text="'Gerado pelo Frontline em ' + ${gerado} + '. Confira a versão mais recente no site.'"></p>
