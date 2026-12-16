@@ -500,7 +500,11 @@
         } catch(e) { console.error("Erro na conexão", e); }
     }
 
-    function mudarMes(dir) { dataFoco.setMonth(dataFoco.getMonth() + dir); desenharCalendario(); renderizarEscalas(); }
+    function mudarMes(dir) {
+        dataFoco.setDate(1); // dia 31 + 1 mês pularia fevereiro
+        dataFoco.setMonth(dataFoco.getMonth() + dir); desenharCalendario(); renderizarEscalas();
+        deslizarMes(['mesAnoTitulo', 'diasCalendario', 'containerEscalas'].map(id => document.getElementById(id)), dir);
+    }
 
     function desenharCalendario() {
         const ano = dataFoco.getFullYear(), mes = dataFoco.getMonth();

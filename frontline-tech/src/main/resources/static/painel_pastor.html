@@ -478,6 +478,7 @@
         mesExibicao += delta;
         if (mesExibicao < 0) { mesExibicao = 11; anoExibicao--; } else if (mesExibicao > 11) { mesExibicao = 0; anoExibicao++; }
         gerarCalendario();
+        deslizarMes(['mesAnoTitulo', 'calendarioGrid'].map(id => document.getElementById(id)), delta);
     }
 
     function gerarCalendario() {

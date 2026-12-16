@@ -99,6 +99,16 @@
 
 // Bloco que abre e fecha dentro da página: cresce ao abrir, recolhe mais rápido ao fechar (quem pede menos movimento não vê).
 // Ao fechar, depois() roda no fim; se o bloco foi aberto de novo no meio do caminho, não roda.
+// Troca de mês: o mês novo entra do lado da seta tocada (dir 1 = próximo, -1 = anterior). Toques rápidos recomeçam do zero.
+window.deslizarMes = function (els, dir) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    els.filter(Boolean).forEach(el => {
+        el.getAnimations().forEach(a => a.cancel());
+        el.animate([{ opacity: 0, transform: `translateX(${dir * 18}px)` }, { opacity: 1, transform: 'none' }],
+                   { duration: 240, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+    });
+};
+
 window.revelar = function (el, abrir, depois) {
     el.dataset.revelado = abrir ? 's' : 'n';
     el.getAnimations().forEach(a => a.cancel());
