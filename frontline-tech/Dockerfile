@@ -1,5 +1,5 @@
 # Etapa 1: Construir o projeto (Usando o Java 17)
-FROM maven:3.8.5-openjdk-17 AS build
+FROM maven:3.8-openjdk-18 AS build
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
