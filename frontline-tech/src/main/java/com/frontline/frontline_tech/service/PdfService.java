@@ -171,6 +171,7 @@ public class PdfService {
                 .filter(m -> m.chave().equals(CatalogoUnidades.ministerioDe(chave))).map(CatalogoUnidades.Ministerio::nome)
                 .findFirst().orElse(CatalogoUnidades.ministerioDe(chave)));
         context.setVariable("louvor", CatalogoUnidades.ministerioDe(chave).equals("LOUVOR"));
+        context.setVariable("gerado", LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         context.setVariable("periodo", mes == null ? null : YearMonth.parse(mes).format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", PT)));
 
         String html = templateEngine.process("template-pdf", context);
