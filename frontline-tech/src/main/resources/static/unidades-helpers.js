@@ -159,6 +159,28 @@
     return todas.length > 1 && todas.every(f => dela.includes(f));
   }
 
+  /**
+   * Presença do mês para a planilha: uma linha por pessoa chamada, uma coluna por evento, os totais no fim.
+   * Até hoje: Foi, Faltou (falta marcada no dia) ou Avisou que não ia; depois de hoje: Vai ou Sem resposta.
+   * eventos: [{ data, titulo, escalas }], a mesma reunião em várias áreas num evento só. O Dev não aparece.
+   */
+  function planilhaDePresenca(eventos, membros, faltas, hoje) {
+    const dev = new Set(membros.filter(m => String(m.cargo).toUpperCase() === 'DEV').map(m => nomeLimpo(m.nome)));
+    const pessoas = {}, SITUACOES = ['Foi', 'Faltou', 'Avisou que não ia'];
+    eventos.forEach((ev, i) => chamadosDaReuniao(membros, ev.escalas).forEach(p => {
+      if (dev.has(nomeLimpo(p.nome))) return;
+      const faltou = faltas.some(f => f.data === ev.data && nomeIgual(f.nomeMembro, p.nome));
+      const situacao = p.resposta === 'RECUSADO' ? 'Avisou que não ia'
+        : ev.data > hoje ? (p.resposta === 'CONFIRMADO' ? 'Vai' : 'Sem resposta') : faltou ? 'Faltou' : 'Foi';
+      (pessoas[nomeLimpo(p.nome)] = pessoas[nomeLimpo(p.nome)] || { nome: p.nome, dias: [] }).dias[i] = situacao;
+    }));
+    return {
+      colunas: ['Nome', ...eventos.map(ev => `${ev.data.slice(8, 10)}/${ev.data.slice(5, 7)} ${ev.titulo}`), ...SITUACOES],
+      linhas: Object.values(pessoas).sort((a, b) => a.nome.localeCompare(b.nome))
+        .map(p => [p.nome, ...eventos.map((_, i) => p.dias[i] || ''), ...SITUACOES.map(s => p.dias.filter(d => d === s).length)]),
+    };
+  }
+
   // Barra lateral da liderança do Frontline nas telas da área (Escalas, Visão geral); estilos em marcas.css.
   // Sem área (cfg null): a Visão geral do Frontline inteiro, do pastor
   function montarBarraFrontline(barra, cfg, usuario) {
@@ -194,5 +216,5 @@
   }
 
   Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

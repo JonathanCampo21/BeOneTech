@@ -32,14 +32,29 @@ public class AgendaController {
     @GetMapping("/meu-link")
     public ResponseEntity<?> meuLink(Authentication quem) {
         return Membro.logado(quem, membroRepository::findById)
-                .<ResponseEntity<?>>map(m -> ResponseEntity.ok(Map.of("caminho", "/api/agenda/" + m.getId() + "/" + AgendaPessoal.chave(segredo, m.getId()) + ".ics")))
+                .<ResponseEntity<?>>map(m -> ResponseEntity.ok(Map.of("caminho", caminho(m))))
                 .orElse(ResponseEntity.status(403).build());
+    }
+
+    /** Link novo: o antigo (encaminhado sem querer, por exemplo) para de funcionar. */
+    @PostMapping("/novo-link")
+    public ResponseEntity<?> novoLink(Authentication quem) {
+        return Membro.logado(quem, membroRepository::findById)
+                .<ResponseEntity<?>>map(m -> {
+                    m.setVersaoAgenda((m.getVersaoAgenda() == null ? 0 : m.getVersaoAgenda()) + 1);
+                    return ResponseEntity.ok(Map.of("caminho", caminho(membroRepository.save(m))));
+                })
+                .orElse(ResponseEntity.status(403).build());
+    }
+
+    private String caminho(Membro m) {
+        return "/api/agenda/" + m.getId() + "/" + AgendaPessoal.chave(segredo, m.getId(), m.getVersaoAgenda()) + ".ics";
     }
 
     @GetMapping("/{id}/{chave}.ics")
     public ResponseEntity<String> calendario(@PathVariable Long id, @PathVariable String chave) {
-        if (!AgendaPessoal.chaveValida(segredo, id, chave)) return ResponseEntity.notFound().build();
         return membroRepository.findById(id)
+                .filter(m -> AgendaPessoal.chaveValida(segredo, id, m.getVersaoAgenda(), chave))
                 .map(m -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType("text/calendar; charset=utf-8"))
                         .body(AgendaPessoal.ics(m, escalaRepository.findAll(), LocalDate.now(ZoneId.of("America/Sao_Paulo")))))

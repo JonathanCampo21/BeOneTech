@@ -24,7 +24,7 @@
         :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         ::selection { background: var(--primary); color: #fff; }
         /* Voz da marca: títulos, números e botões em Archivo Expandido; unidades na fonte delas */
-        .display, h1, .caixa > h2, .janela h2, .cal-cab h2 { font-family: "Archivo Expandido", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; text-wrap: balance; }
+        .display, h1, .caixa > h2, .cab-agenda h2, .janela h2, .cal-cab h2 { font-family: "Archivo Expandido", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; text-wrap: balance; }
         .botao { font: 900 13px/1 "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
         .u-BEONE { font-family: "Anton", sans-serif; font-weight: 400; letter-spacing: .03em; }
         .u-BASE { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: 0; }
@@ -42,6 +42,13 @@
             background: var(--texto); color: var(--fundo); font: 900 14px "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em; cursor: pointer;
         }
         .btn-agendar:hover { background: var(--primary); color: #fff; }
+        .cab-agenda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-bottom: 18px; }
+        .cab-agenda h2 { margin: 0; }
+        .btn-planilha {
+            min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--borda); border-radius: 8px;
+            background: transparent; color: var(--texto); cursor: pointer;
+        }
+        .btn-planilha:hover { background: var(--texto); color: var(--fundo); }
 
         #panorama { margin-bottom: 24px; }
 
@@ -49,7 +56,7 @@
         @media (max-width: 950px) { .layout { grid-template-columns: 1fr; } }
         .caixa { background: var(--superficie); border: 2px solid var(--borda); border-radius: 14px; padding: 22px; }
         .caixa + .caixa { margin-top: 24px; }
-        .caixa > h2 { margin: 0 0 18px; font-size: 17px; line-height: 1.1; }
+        .caixa > h2, .cab-agenda h2 { margin: 0 0 18px; font-size: 17px; line-height: 1.1; }
 
         .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid var(--borda); border-bottom: 1.5px solid var(--borda); margin-bottom: 20px; }
         .stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 4px; background: none; border: 0; color: var(--texto); text-align: left; cursor: pointer; }
@@ -223,7 +230,10 @@
                 </div>
             </section>
             <section class="caixa">
-                <h2>Agenda do mês</h2>
+                <div class="cab-agenda">
+                    <h2>Agenda do mês</h2>
+                    <button class="btn-planilha botao" type="button" onclick="baixarPresenca()"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Planilha de presença</button>
+                </div>
                 <div id="areaEventos"><p class="vazio">Carregando agenda…</p></div>
             </section>
         </div>
@@ -513,6 +523,22 @@
         const area = document.getElementById('areaEventos');
         area.innerHTML = html || '<p class="vazio">Nada agendado neste mês.</p>';
         area.querySelectorAll('.evento').forEach(b => b.onclick = () => abrirDetalheEvento(b.dataset.chave));
+    }
+
+    // Planilha do mês aberto no calendário: abre no Excel e no Google Planilhas
+    function baixarPresenca() {
+        const doMes = Object.values(eventosAgrupados).filter(ev => ev.data.startsWith(`${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}`))
+            .sort((a, b) => (a.data + a.titulo).localeCompare(b.data + b.titulo));
+        const { colunas, linhas } = planilhaDePresenca(doMes, membrosGlobais, faltasGlobais, new Date().toLocaleDateString('sv-SE'));
+        if (!linhas.length) { alert('Ninguém foi escalado nem chamado para reunião neste mês.'); return; }
+        // Texto que começa com = + - @ viraria fórmula na planilha
+        const celula = v => typeof v === 'number' ? v : `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+        const csv = '\ufeff' + [colunas, ...linhas].map(l => l.map(celula).join(';')).join('\r\n');
+        const a = Object.assign(document.createElement('a'), {
+            href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })),
+            download: `presenca-${(areaFrontline ? configDe(areaFrontline).nome : 'frontline').toLowerCase()}-${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}.csv`,
+        });
+        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     const respostaDe = (conf, nome) => seloResposta(conf[nome]);

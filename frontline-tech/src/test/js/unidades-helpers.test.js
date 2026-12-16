@@ -179,4 +179,20 @@ const devConta = { nome: 'Developer', cargo: 'DEV' };
 assert.strictEqual(h.papelNoEvento(devConta, { titulo: '[LIDERANÇA] Geral, 20h', departamento: 'FRONTLINE:LOUVOR' }), 'CIENTE');
 assert.strictEqual(h.papelNoEvento({ nome: 'Pr', cargo: 'PASTOR' }, { titulo: '[LIDERANÇA] Geral, 20h', departamento: 'FRONTLINE:LOUVOR' }), 'CONFIRMA');
 
+// planilha de presença: uma linha por pessoa, uma coluna por evento do mês, os totais no fim; o Dev não aparece
+const cultoDia = (data, equipe, confirmacoes) => ({ data, titulo: 'Culto', escalas: [{ titulo: 'Culto', departamento: 'BEONE:LOUVOR', data, equipe, confirmacoes }] });
+const planilha = h.planilhaDePresenca([
+  cultoDia('2026-12-06', 'Ana (Vocal)\nBia (Teclado)', '{"Bia":"RECUSADO"}'),
+  cultoDia('2026-12-13', 'Ana (Vocal)\nCadu (Baixo)\nDev X (Som)', '{"Cadu":"CONFIRMADO"}'),
+  cultoDia('2026-12-27', 'Ana (Vocal)\nCadu (Baixo)', '{"Ana":"CONFIRMADO"}'),
+], [{ nome: 'Dev X', cargo: 'DEV' }], [{ nomeMembro: 'ana', data: '2026-12-13' }], '2026-12-16');
+assert.strictEqual(JSON.stringify(planilha), JSON.stringify({
+  colunas: ['Nome', '06/12 Culto', '13/12 Culto', '27/12 Culto', 'Foi', 'Faltou', 'Avisou que não ia'],
+  linhas: [
+    ['Ana', 'Foi', 'Faltou', 'Vai', 1, 1, 0],
+    ['Bia', 'Avisou que não ia', '', '', 0, 0, 1],
+    ['Cadu', '', 'Foi', 'Sem resposta', 1, 0, 0],
+  ],
+}));
+
 console.log('ok');

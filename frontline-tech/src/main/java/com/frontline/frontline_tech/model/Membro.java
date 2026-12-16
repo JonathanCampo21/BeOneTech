@@ -88,6 +88,13 @@ public class Membro {
     // =====================================
     private LocalDateTime ultimaAtividade;
 
+    // Sobe a cada link novo do calendário pessoal (AgendaPessoal.chave); fica fora da API
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer versaoAgenda;
+
+    public Integer getVersaoAgenda() { return versaoAgenda; }
+    public void setVersaoAgenda(Integer versaoAgenda) { this.versaoAgenda = versaoAgenda; }
+
     // =====================================
     // CAMPO GIGANTE PARA A FOTO BASE64
     // =====================================

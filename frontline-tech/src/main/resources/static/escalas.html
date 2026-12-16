@@ -164,7 +164,10 @@
         .btn-sair-conta:hover { background: var(--perigo-forte); color: white; }
             .agenda-copiado:empty { display: none; }
         .avisos .agenda-copiado { margin-top: 6px; color: var(--texto); font-weight: 700; overflow-wrap: anywhere; }
-        .abrir-agenda { min-height: 44px; margin-left: 12px; padding: 0 4px; background: none; border: 0; color: var(--texto-suave); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        /* Discreto: um texto sublinhado, não mais um botão ao lado dos três */
+        html .avisos button.agenda-trocar, html[class*="marca-"] .avisos button.agenda-trocar { min-height: 44px; margin: 2px 0 -12px; padding: 0; border: 0; background: none; color: var(--texto-suave); font: 600 13px/1.2 var(--fonte-texto); text-transform: none; letter-spacing: 0; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .avisos button.agenda-trocar:hover { color: var(--texto); }
+        .abrir-agenda { min-height: 44px; margin-left: 12px; padding: 0 4px; background: none; border: 0; color: var(--texto-suave); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .abrir-agenda:hover { color: var(--texto); }
         .abrir-agenda:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 </style>
@@ -229,6 +232,7 @@
             <h3>Escalas no seu calendário</h3>
             <p>Elas aparecem sozinhas na agenda do celular, com lembrete na véspera.</p>
             <p class="agenda-copiado" role="status"></p>
+            <button type="button" class="agenda-trocar" id="btnTrocarAgenda">Gerar um link novo</button>
         </div>
         <div class="avisos-botoes">
             <button type="button" id="btnAgenda">Adicionar ao calendário</button>
@@ -1050,7 +1054,9 @@
         let caminho;
         try { const res = await fetch('/api/agenda/meu-link'); if (!res.ok) return; caminho = (await res.json()).caminho; } catch (e) { return; }
         const aviso = document.getElementById('avisoAgenda'), abrir = document.getElementById('abrirAgenda');
-        const link = location.origin + caminho, webcal = 'webcal://' + location.host + caminho;
+        let link, webcal;
+        const usar = c => { link = location.origin + c; webcal = 'webcal://' + location.host + c; };
+        usar(caminho);
         const mostrar = aberto => { aviso.hidden = !aberto; abrir.hidden = aberto; };
         const recolher = () => { localStorage.setItem('agendaRecolhida', '1'); mostrar(false); };
         document.getElementById('btnAgenda').onclick = () => {
@@ -1063,6 +1069,17 @@
             catch (e) { msg.textContent = link; } // sem permissão para copiar: mostra o link
         };
         document.getElementById('btnAgendaDepois').onclick = recolher;
+        // O link foi parar com outra pessoa: um novo, e o antigo para de funcionar
+        document.getElementById('btnTrocarAgenda').onclick = async () => {
+            const msg = aviso.querySelector('.agenda-copiado');
+            if (!confirm('Gerar um link novo? O antigo para de funcionar, e o calendário onde você já adicionou as escalas para de atualizar: adicione de novo depois.')) return;
+            try {
+                const res = await fetch('/api/agenda/novo-link', { method: 'POST' });
+                if (!res.ok) throw new Error();
+                usar((await res.json()).caminho);
+                msg.textContent = 'Link novo pronto. O antigo parou de funcionar: adicione ao calendário de novo.';
+            } catch (e) { msg.textContent = 'Não foi possível gerar o link novo. Tente de novo.'; }
+        };
         abrir.onclick = () => { mostrar(true); document.getElementById('btnAgenda').focus(); };
         mostrar(!localStorage.getItem('agendaRecolhida'));
     })();

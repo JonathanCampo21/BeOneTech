@@ -67,10 +67,20 @@ class AgendaPessoalTest {
 
     @Test
     void chaveDoLinkSoServeParaAPessoa() {
-        String chave = AgendaPessoal.chave("segredo", 1L);
-        assertTrue(AgendaPessoal.chaveValida("segredo", 1L, chave));
-        assertFalse(AgendaPessoal.chaveValida("segredo", 2L, chave));
-        assertFalse(AgendaPessoal.chaveValida("outro", 1L, chave));
-        assertFalse(AgendaPessoal.chaveValida("segredo", 1L, ""));
+        String chave = AgendaPessoal.chave("segredo", 1L, null);
+        assertTrue(AgendaPessoal.chaveValida("segredo", 1L, null, chave));
+        assertFalse(AgendaPessoal.chaveValida("segredo", 2L, null, chave));
+        assertFalse(AgendaPessoal.chaveValida("outro", 1L, null, chave));
+        assertFalse(AgendaPessoal.chaveValida("segredo", 1L, null, ""));
+    }
+
+    @Test
+    void linkNovoInvalidaOAntigo() {
+        String antigo = AgendaPessoal.chave("segredo", 1L, null);
+        assertEquals(antigo, AgendaPessoal.chave("segredo", 1L, 0)); // quem nunca trocou segue com o link de sempre
+        String novo = AgendaPessoal.chave("segredo", 1L, 1);
+        assertNotEquals(antigo, novo);
+        assertTrue(AgendaPessoal.chaveValida("segredo", 1L, 1, novo));
+        assertFalse(AgendaPessoal.chaveValida("segredo", 1L, 1, antigo));
     }
 }

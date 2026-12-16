@@ -132,19 +132,23 @@ public final class AgendaPessoal {
         s.append("\r\n");
     }
 
-    /** A chave do link pessoal: só quem tem o segredo do servidor consegue gerar, e serve só para aquela pessoa. */
-    public static String chave(String segredo, Long id) {
+    /**
+     * A chave do link pessoal: só quem tem o segredo do servidor consegue gerar, e serve só para aquela pessoa.
+     * versao: sobe quando a pessoa pede um link novo, e o antigo para de valer; sem versão é o link de sempre.
+     */
+    public static String chave(String segredo, Long id, Integer versao) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(segredo.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] h = mac.doFinal(("agenda:" + id).getBytes(StandardCharsets.UTF_8));
+            String texto = "agenda:" + id + (versao == null || versao == 0 ? "" : ":" + versao);
+            byte[] h = mac.doFinal(texto.getBytes(StandardCharsets.UTF_8));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(h).substring(0, 24);
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
     }
 
-    public static boolean chaveValida(String segredo, Long id, String chave) {
-        return chave != null && MessageDigest.isEqual(chave(segredo, id).getBytes(StandardCharsets.UTF_8), chave.getBytes(StandardCharsets.UTF_8));
+    public static boolean chaveValida(String segredo, Long id, Integer versao, String chave) {
+        return chave != null && MessageDigest.isEqual(chave(segredo, id, versao).getBytes(StandardCharsets.UTF_8), chave.getBytes(StandardCharsets.UTF_8));
     }
 }
