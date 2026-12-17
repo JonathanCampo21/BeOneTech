@@ -130,11 +130,11 @@ class FuncoesPorMinisterioTest {
     @Test
     void migracaoDistribuiFuncoesPeloCatalogo() throws Exception {
         Membro ana = membro(1, "Ana", "MEMBRO", "LOUVOR", "SALT", "JOIN");
-        ana.setFuncaoLegada("Vocal, Conselheiro, Boas Vindas, Algo Novo");
+        ana.setFuncaoLegada("Vocal, Intercessão, Boas Vindas, Algo Novo");
         assertTrue(migrar(ana));
 
         assertEquals("Vocal, Algo Novo", ana.getFuncoesPorDepartamento().get("LOUVOR"));
-        assertEquals("Conselheiro", ana.getFuncoesPorDepartamento().get("SALT"));
+        assertEquals("Intercessão", ana.getFuncoesPorDepartamento().get("SALT"));
         assertEquals("Boas Vindas", ana.getFuncoesPorDepartamento().get("JOIN"));
         assertNull(ana.getFuncaoLegada());
         assertFalse(migrar(ana), "rodar de novo não muda nada");
