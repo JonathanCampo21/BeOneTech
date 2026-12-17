@@ -103,6 +103,17 @@ document.addEventListener("DOMContentLoaded", () => {
         // No celular, o topo mostra o mesmo logo F da barra
         document.querySelector('.mobile-header .marca-nome')?.replaceWith(Object.assign(document.createElement('span'), {
             className: 'marca-f', innerHTML: '<span class="f-marca" aria-hidden="true">F</span>frontline' }));
+    } else if (barra?.querySelector(':scope > a[href="inicio.html"]')) {
+        // Barra das unidades: Meu perfil escrito na barra (além da foto) e, para o Dev, Visão geral e Gestão em toda tela
+        if (!barra.querySelector(':scope > a[href="perfil.html"]')) {
+            const ultimo = [...barra.querySelectorAll(':scope > a')].filter(a => !a.classList.contains('btn-sair')).pop();
+            const perfil = Object.assign(document.createElement('a'), { href: 'perfil.html', innerHTML: '<i class="fas fa-user"></i> Meu perfil' });
+            if (location.pathname.endsWith('/perfil.html')) perfil.classList.add('active');
+            ultimo.after(perfil);
+        }
+        if (String(userLogado.cargo).toUpperCase().trim() === 'DEV') {
+            barra.querySelectorAll('#linkPastor, #linkAdmin').forEach(el => { el.classList.remove('admin-only'); el.style.display = 'flex'; });
+        }
     }
 
     if (cfg.ministerio !== 'LOUVOR') {
