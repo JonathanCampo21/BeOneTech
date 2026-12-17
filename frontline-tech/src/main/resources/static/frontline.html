@@ -209,8 +209,10 @@
         });
     }
     window.addEventListener('hashchange', () => { mostrarVista(); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); });
-    document.getElementById('selo').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "frontline" tem 9
-    document.getElementById('selo').innerHTML = `${cfg.nome}<br>do<br>Frontline`;
+    // Nome longo ("Direção de culto") quebra em linhas de até 9 letras, como "frontline"; a letra segue a linha mais longa
+    const linhasSelo = cfg.nome.split(' ').reduce((ls, p) => (ls.length && (ls[ls.length - 1] + ' ' + p).length <= 9 ? ls[ls.length - 1] += ' ' + p : ls.push(p), ls), []);
+    document.getElementById('selo').style.setProperty('--n', Math.max(9, ...linhasSelo.map(l => l.length)));
+    document.getElementById('selo').innerHTML = `${linhasSelo.join('<br>')}<br>do<br>Frontline`;
 
     const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
     const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no horário daqui

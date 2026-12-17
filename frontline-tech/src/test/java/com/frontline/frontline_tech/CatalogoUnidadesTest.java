@@ -24,12 +24,19 @@ class CatalogoUnidadesTest {
 
     @Test
     void baseTemOsMinisteriosInformados() {
-        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "TECNICA", "JOIN", "SALT"), ministerios("BASE"));
+        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "TECNICA", "JOIN", "SALT", "DIRECAO"), ministerios("BASE"));
+    }
+
+    @Test
+    void direcaoDeCultoNaBeOneENaBase() {
+        assertTrue(ministerios("BEONE").contains("DIRECAO"));
+        assertEquals(List.of("Coordenador", "Apoio Direção"), CatalogoUnidades.funcoesDaUnidade("BEONE").get("DIRECAO"));
+        assertEquals(List.of("Coordenador", "Apoio Direção"), CatalogoUnidades.funcoesDaUnidade("BASE").get("DIRECAO"));
     }
 
     @Test
     void frontlineEhUniaoSemRepetir() {
-        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "TECNICA", "SALT", "JOIN", "KIDS"), ministerios("FRONTLINE"));
+        assertEquals(List.of("LOUVOR", "COMUNICAÇÃO", "TECNICA", "SALT", "JOIN", "KIDS", "DIRECAO"), ministerios("FRONTLINE"));
         // o líder do Frontline monta escala com as mesmas funções das unidades
         assertEquals(CatalogoUnidades.funcoesDaUnidade("BEONE").get("KIDS"), CatalogoUnidades.funcoesDaUnidade("FRONTLINE").get("KIDS"));
         assertEquals(CatalogoUnidades.funcoesDaUnidade("BASE").get("TECNICA"), CatalogoUnidades.funcoesDaUnidade("FRONTLINE").get("TECNICA"));

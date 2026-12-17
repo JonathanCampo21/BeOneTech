@@ -23,14 +23,16 @@ public final class CatalogoUnidades {
             List.of("Coordenador", "Boas Vindas")); // líder do JOIN é cargo, não função de escala
     private static final Ministerio KIDS = new Ministerio("KIDS", "Kids", "fa-child",
             List.of("Apoio Kids", "Coordenador"));
+    private static final Ministerio DIRECAO = new Ministerio("DIRECAO", "Direção de culto", "fa-microphone",
+            List.of("Coordenador", "Apoio Direção"));
     // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Be One e da Base.
     private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
             List.of("Som", "Projeção", "Iluminação", "Transmissão", "Câmera da transmissão"));
 
     private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone", "#f6d77a",
-            List.of(LOUVOR, COMUNICACAO, TECNICA, SALT, VINTE_SETE, JOIN, KIDS));
+            List.of(LOUVOR, COMUNICACAO, TECNICA, SALT, VINTE_SETE, JOIN, KIDS, DIRECAO));
     private static final Unidade BASE = new Unidade("BASE", "Base", "marca-base", "#ff6fd0",
-            List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT));
+            List.of(LOUVOR, COMUNICACAO, TECNICA, JOIN, SALT, DIRECAO));
 
     /** Ministérios que não têm liderança do Frontline (o 27+ é só da Be One). */
     private static final Set<String> SEM_FRONTLINE = Set.of("27+");
