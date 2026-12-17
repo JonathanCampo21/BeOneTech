@@ -154,4 +154,18 @@ class FuncoesPorMinisterioTest {
         migrar(convidado);
         assertTrue(convidado.getDepartamentos().isEmpty());
     }
+    @Test
+    void funcoesQueSairamDoCatalogoSaemDasFichas() {
+        Membro m = new Membro();
+        m.getFuncoesPorDepartamento().putAll(Map.of(
+                "BEONE:COMUNICAÇÃO", "Fotografia, Transmissão, Camera transmissão",
+                "BEONE:TECNICA", "Transmissão",
+                "BASE:SALT", "Conselheiro, Intercessão, Líder de Célula",
+                "BEONE:JOIN", "Líder",
+                "BASE:KIDS", "Professor(a), Teatrinho, Louvor Kids, Algo Novo"));
+        assertTrue(MigracaoFuncoes.tirarFuncoesRemovidas(m));
+        assertEquals(Map.of("BEONE:COMUNICAÇÃO", "Fotografia", "BEONE:TECNICA", "Transmissão",
+                "BASE:SALT", "Intercessão", "BASE:KIDS", "Algo Novo"), m.getFuncoesPorDepartamento());
+        assertFalse(MigracaoFuncoes.tirarFuncoesRemovidas(m), "rodar de novo não muda nada");
+    }
 }

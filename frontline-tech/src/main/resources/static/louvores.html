@@ -244,7 +244,7 @@
         }
 
         document.getElementById('sidebarUserName').innerText = primeiroNome;
-        document.getElementById('sidebarUserRole').innerText = userLogado.cargo;
+        document.getElementById('sidebarUserRole').innerText = String(userLogado.cargo).toUpperCase() === 'MEMBRO' && ehGestorDe(userLogado, localStorage.getItem('departamentoAtual')) ? 'GESTOR' : userLogado.cargo;
 
         try {
             const res = await fetch('/api/membros');

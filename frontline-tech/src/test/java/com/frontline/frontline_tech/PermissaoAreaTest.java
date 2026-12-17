@@ -12,8 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class PermissaoAreaTest {
 
     static Retrato pessoa(String cargo, String lidera, String... depts) {
-        return new Retrato(1L, "X", cargo, "", "", "", lidera.isEmpty() ? Set.of() : Set.of(lidera.split(",")), Set.of(depts), Map.of());
+        return new Retrato(1L, "X", cargo, "", "", "", lidera.isEmpty() ? Set.of() : Set.of(lidera.split(",")), Set.of(depts), Map.of(), Set.of());
     }
+
+    static final Retrato GESTOR_SALT = new Retrato(9L, "G", "MEMBRO", "", "", "", Set.of(), Set.of("BEONE:SALT"), Map.of(), Set.of("BEONE:SALT"));
 
     static final Retrato PASTOR = pessoa("PASTOR", ""), ADMIN = pessoa("ADMIN", ""), DEV = pessoa("DEV", "");
     static final Retrato LIDER_BEONE = pessoa("LIDER", "BEONE:LOUVOR", "BEONE:LOUVOR");
@@ -55,5 +57,22 @@ class PermissaoAreaTest {
         assertNull(PermissaoArea.recusaAusencia(LIDER_BEONE, pessoa("LIDER", "BEONE:LOUVOR"), false), "quem lidera a mesma área");
         assertNotNull(PermissaoArea.recusaAusencia(LIDER_BEONE, null, false), "nome que não é de ninguém: só a chefia");
         assertNotNull(PermissaoArea.recusaAusencia(CONVIDADO, null, true));
+    }
+    @Test
+    void gestorMontaEMudaEscalaDoMinisterioMasNaoReuniao() {
+        assertNull(PermissaoArea.recusaEscala(GESTOR_SALT, false, "BEONE:SALT"));
+        assertNotNull(PermissaoArea.recusaEscala(GESTOR_SALT, true, "BEONE:SALT"), "reunião é só de quem lidera");
+        assertNotNull(PermissaoArea.recusaEscala(GESTOR_SALT, false, "BASE:SALT"), "outra unidade");
+        assertNotNull(PermissaoArea.recusaEscala(GESTOR_SALT, false, "BEONE:SALT", "BEONE:KIDS"));
+        assertNull(PermissaoArea.recusaEscala(LIDER_BEONE, true, "BEONE:LOUVOR"), "líder marca reunião");
+        assertNull(PermissaoArea.recusaAusencia(GESTOR_SALT, pessoa("MEMBRO", "", "BEONE:SALT"), false));
+        assertNotNull(PermissaoArea.recusaLouvor(GESTOR_SALT));
+    }
+
+    @Test
+    void reuniaoEhOTituloComMarca() {
+        for (String t : new String[]{"[LIDERANÇA] Alinhamento", "[EQUIPE] Ensaio, 19h", "[LIDERADOS] Conversa"}) assertTrue(PermissaoArea.ehReuniao(t), t);
+        assertFalse(PermissaoArea.ehReuniao("Culto de domingo"));
+        assertFalse(PermissaoArea.ehReuniao(null));
     }
 }

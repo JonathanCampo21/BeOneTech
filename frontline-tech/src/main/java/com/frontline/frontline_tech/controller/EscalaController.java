@@ -70,7 +70,7 @@ public class EscalaController {
     public ResponseEntity<?> criarEscala(@RequestBody Escala novaEscala, Authentication quem) {
         novaEscala.setId(null);
         novaEscala.setDepartamento(chaveDaEscala(novaEscala.getDepartamento()));
-        ResponseEntity<?> recusa = recusa(quem, novaEscala.getDepartamento());
+        ResponseEntity<?> recusa = recusa(quem, PermissaoArea.ehReuniao(novaEscala.getTitulo()), novaEscala.getDepartamento());
         if (recusa != null) return recusa;
         Escala salva = escalaRepository.save(novaEscala);
         avisos.escalaSalva(salva, null);
@@ -78,10 +78,10 @@ public class EscalaController {
     }
 
     /** Resposta de recusa, ou null se quem pede lidera todas as áreas. 409 e não 403: no site, 403 derruba a sessão. */
-    private ResponseEntity<?> recusa(Authentication quem, String... areas) {
+    private ResponseEntity<?> recusa(Authentication quem, boolean reuniao, String... areas) {
         Retrato autor = Membro.logado(quem, membroRepository::findById).map(Retrato::de).orElse(null);
         if (autor == null) return ResponseEntity.status(403).build();
-        String motivo = PermissaoArea.recusaEscala(autor, areas);
+        String motivo = PermissaoArea.recusaEscala(autor, reuniao, areas);
         return motivo == null ? null : ResponseEntity.status(409).body(motivo);
     }
 
@@ -95,7 +95,8 @@ public class EscalaController {
     public ResponseEntity<?> atualizarEscala(@PathVariable Long id, @RequestBody Escala escalaAtualizada, Authentication quem) {
         Escala atual = escalaRepository.findById(id).orElse(null);
         if (atual == null) return ResponseEntity.notFound().build();
-        ResponseEntity<?> recusa = recusa(quem, atual.getDepartamento(), chaveDaEscala(escalaAtualizada.getDepartamento()));
+        ResponseEntity<?> recusa = recusa(quem, PermissaoArea.ehReuniao(atual.getTitulo()) || PermissaoArea.ehReuniao(escalaAtualizada.getTitulo()),
+                atual.getDepartamento(), chaveDaEscala(escalaAtualizada.getDepartamento()));
         if (recusa != null) return recusa;
         return Optional.of(atual)
                 .map(escala -> {
@@ -162,7 +163,7 @@ public class EscalaController {
     public ResponseEntity<?> excluirEscala(@PathVariable Long id, Authentication quem) {
         Escala e = escalaRepository.findById(id).orElse(null);
         if (e == null) return ResponseEntity.ok().build();
-        ResponseEntity<?> recusa = recusa(quem, e.getDepartamento());
+        ResponseEntity<?> recusa = recusa(quem, PermissaoArea.ehReuniao(e.getTitulo()), e.getDepartamento());
         if (recusa != null) return recusa;
         escalaRepository.delete(e);
         avisos.reuniaoCancelada(e);

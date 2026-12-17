@@ -373,6 +373,7 @@
 
     const user = JSON.parse(localStorage.getItem('usuario')) || {nome: 'Visitante', cargo: 'MEMBRO'};
     const cargoUser = String(user.cargo).toUpperCase().trim();
+    let soGestor = false;
     const deptAtual = chaveNormalizada(localStorage.getItem('departamentoAtual') || 'BEONE:LOUVOR');
 
     const tokenLocal = localStorage.getItem('token');
@@ -404,6 +405,7 @@
         
         let cargoExibicao = cargoUser;
         if (cargoUser === 'LIDER' && !ehLiderDe(user, deptAtual)) cargoExibicao = 'MEMBRO';
+        if (cargoExibicao === 'MEMBRO' && ehGestorDe(user, deptAtual)) cargoExibicao = 'GESTOR';
         document.getElementById('sidebarUserRole').innerText = cargoExibicao || 'Membro';
     }
 
@@ -454,9 +456,12 @@
             isChefiaLocal = true;
         }
 
-        if (isChefiaLocal) {
+        // Gestor: monta e muda escalas e marca faltas, mas reunião é de quem lidera
+        soGestor = !isChefiaLocal && ehGestorDe(user, deptAtual);
+        if (isChefiaLocal || soGestor) {
             document.querySelectorAll('.boss-only').forEach(el => el.classList.remove('boss-only'));
         }
+        if (soGestor) document.querySelector('#modos [data-modo="REUNIAO"]').style.display = 'none';
 
         if (ministerioDe(deptAtual) !== 'LOUVOR') {
             const boxBuilder = document.getElementById('boxBuilderRepertorio');
@@ -837,7 +842,7 @@
             <div class="escala-card" onclick="abrirGenie(${e.id}, event)">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                     <h4 class="escala-titulo" style="color: var(--texto); margin:0; font-size: 20px;">${reuniao ? '<i class="fas fa-users" style="color: var(--tinta, var(--primary)); font-size: .8em;" title="Reunião"></i> ' : ''}${esc(tituloLimpo(e.titulo))} <small style="color: var(--texto-suave); font-family: var(--fonte-texto); font-size: 15px; font-weight: 600; letter-spacing: 0;">(${e.data ? e.data.split('-').reverse().join('/') : 'Data Indefinida'})</small></h4>
-                    <div style="display:${soCiente ? 'none' : 'flex'}; gap:10px;" class="boss-only">
+                    <div style="display:${soCiente || soGestor && prefixoDe(e.titulo) ? 'none' : 'flex'}; gap:10px;" class="boss-only">
                         <button onclick="prepararEdicao('${e.id}')" class="btn-icon" style="color: var(--acao);" title="Editar"><i class="fas fa-edit"></i></button>
                         ${reuniao ? '' : `<button onclick="baixarPdfIndividual('${e.id}')" class="btn-icon" style="color: var(--perigo);" title="Baixar PDF"><i class="fas fa-file-pdf"></i></button>`}
                         <button onclick="enviarZap('${e.id}')" class="btn-icon" style="color: var(--sucesso);" title="Avisar no WhatsApp"><i class="fab fa-whatsapp"></i></button>
@@ -976,6 +981,7 @@
         let isChefiaLocal = false;
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) isChefiaLocal = true;
         else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) isChefiaLocal = true;
+        else if (soGestor) isChefiaLocal = true;
         
         if (!isChefiaLocal) {
             alert("Acesso Restrito: Apenas a liderança do ministério pode gerar o relatório mensal.");
@@ -1046,7 +1052,7 @@
         }
     }
 
-    trocarModo(!souLiderAqui ? 'FALTA' : new URLSearchParams(location.search).get('modo') === 'REUNIAO' ? 'REUNIAO' : 'ESCALA');
+    trocarModo(!souLiderAqui ? (ehGestorDe(user, deptAtual) ? 'ESCALA' : 'FALTA') : new URLSearchParams(location.search).get('modo') === 'REUNIAO' ? 'REUNIAO' : 'ESCALA');
     carregarPagina();
 
     // Calendário pessoal: aviso acima do calendário; dispensado, vira um link discreto embaixo dele

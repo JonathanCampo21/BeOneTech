@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -26,11 +27,23 @@ public final class PermissaoArea {
     }
 
     /** Motivo para recusar, ou null se pode. Ao mudar a escala de área, vale para todas as áreas envolvidas. */
-    public static String recusaEscala(Retrato quem, String... areas) {
+    public static String recusaEscala(Retrato quem, String... areas) { return recusaEscala(quem, false, areas); }
+
+    /** reuniao: o evento é reunião (antes ou depois da mudança). O Gestor mexe nas escalas do ministério, não nas reuniões. */
+    public static String recusaEscala(Retrato quem, boolean reuniao, String... areas) {
         if (quem.cargo().equals("CONVIDADO")) return "Convidado só visualiza.";
-        for (String a : areas) if (!cuidaDaArea(quem, a)) return "Você só pode mudar a escala do ministério que lidera.";
+        for (String a : areas) {
+            if (cuidaDaArea(quem, a)) continue;
+            if (!quem.gere().contains(CatalogoUnidades.normalizar(a))) return "Você só pode mudar a escala do ministério que lidera.";
+            if (reuniao) return "Reunião só quem lidera o ministério marca ou muda.";
+        }
         return null;
     }
+
+    private static final Pattern REUNIAO = Pattern.compile("\\[(LIDERANÇA|EQUIPE|LIDERADOS)\\]");
+
+    /** Reuniões são escalas com a marca no título (o mesmo padrão das telas e do PDF). */
+    public static boolean ehReuniao(String titulo) { return titulo != null && REUNIAO.matcher(titulo).find(); }
 
     public static String recusaLouvor(Retrato quem) {
         return quem.chefia() || quem.cargo().equals("LIDER") && quem.lidera().stream().anyMatch(a -> a.endsWith(":LOUVOR"))
@@ -44,7 +57,7 @@ public final class PermissaoArea {
         if (dono != null) {
             Set<String> areas = new HashSet<>(dono.depts());
             areas.addAll(dono.lidera());
-            if (areas.stream().anyMatch(a -> cuidaDaArea(quem, a))) return null;
+            if (areas.stream().anyMatch(a -> cuidaDaArea(quem, a) || quem.gere().contains(a))) return null;
         }
         return "Você só pode marcar a falta de quem é do seu ministério.";
     }

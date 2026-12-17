@@ -3,6 +3,7 @@ package com.frontline.frontline_tech.config;
 import com.frontline.frontline_tech.model.Membro;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * Quem pode mudar o quê numa ficha de membro. Compara a ficha antes e depois da mudança:
@@ -17,11 +18,12 @@ public final class PermissaoFicha {
 
     /** Cópia da ficha num momento. Tire a de quem pede ANTES de mexer na ficha: pode ser a mesma. */
     public record Retrato(Long id, String nome, String cargo, String whatsapp, String senha, String foto,
-                          Set<String> lidera, Set<String> depts, Map<String, String> funcoes) {
+                          Set<String> lidera, Set<String> depts, Map<String, String> funcoes, Set<String> gere) {
         public static Retrato de(Membro m) {
             return new Retrato(m.getId(), texto(m.getNome()), cargoDe(m.getCargo()), texto(m.getWhatsapp()), texto(m.getSenha()),
                     texto(m.getFotoPerfil()), Set.copyOf(Membro.separar(m.getLiderDe())),
-                    m.getDepartamentos() == null ? Set.of() : Set.copyOf(m.getDepartamentos()), Map.copyOf(m.getFuncoesPorDepartamento()));
+                    m.getDepartamentos() == null ? Set.of() : Set.copyOf(m.getDepartamentos()), Map.copyOf(m.getFuncoesPorDepartamento()),
+                    Set.copyOf(Membro.separar(m.getGestorDe())));
         }
 
         public boolean chefia() { return CHEFIA.contains(cargo); }
@@ -56,7 +58,7 @@ public final class PermissaoFicha {
         if (quem.cargo.equals("CONVIDADO")) return "Convidado só visualiza.";
 
         boolean minha = !nova && Objects.equals(quem.id, antes.id);
-        if (nova && !quem.cargo.equals("LIDER")) return "Só quem lidera pode cadastrar membros.";
+        if (nova && !quem.cargo.equals("LIDER") && quem.gere.isEmpty()) return "Só quem lidera ou gere o ministério pode cadastrar membros.";
         if (!minha && (login || !nova && !antes.foto.equals(depois.foto))) return "Nome, senha e foto só a própria pessoa ou a chefia podem mudar.";
 
         if (!antes.cargo.equals(depois.cargo)) {
@@ -66,19 +68,26 @@ public final class PermissaoFicha {
         }
 
         Set<String> areas = diferenca(antes.depts, depois.depts);
-        areas.addAll(diferenca(antes.lidera, depois.lidera));
         for (String d : uniao(antes.funcoes.keySet(), depois.funcoes.keySet()))
             if (!Objects.equals(antes.funcoes.get(d), depois.funcoes.get(d))) areas.add(d);
+        Set<String> chefiaDaArea = diferenca(antes.lidera, depois.lidera); // quem lidera ou gere: só quem lidera muda
+        chefiaDaArea.addAll(diferenca(antes.gere, depois.gere));
         // Sobra de um ministério em que a pessoa já não estava: limpar não é mexer na área dos outros
-        for (Iterator<String> i = areas.iterator(); i.hasNext(); ) {
-            String a = i.next();
-            if (!a.startsWith("FRONTLINE:") && !antes.depts.contains(a) && !depois.depts.contains(a)
-                    && !depois.lidera.contains(a) && !depois.funcoes.containsKey(a)) i.remove();
+        Retrato a0 = antes, d = depois;
+        Predicate<String> sobra = a -> !a.startsWith("FRONTLINE:") && !a0.depts.contains(a) && !d.depts.contains(a)
+                && !d.lidera.contains(a) && !d.gere.contains(a) && !d.funcoes.containsKey(a);
+        areas.removeIf(sobra);
+        chefiaDaArea.removeIf(sobra);
+        if (!chefiaDaArea.stream().allMatch(quem::cuidaDe)) return "Você só pode mudar o ministério que lidera.";
+        for (String a : areas) {
+            if (quem.cuidaDe(a)) continue;
+            if (!quem.gere.contains(a)) return "Você só pode mudar o ministério que lidera.";
+            if (antes.depts.contains(a) && !depois.depts.contains(a)) return "O Gestor traz pessoas para o ministério, mas só quem lidera tira.";
         }
-        if (!areas.stream().allMatch(quem::cuidaDe)) return "Você só pode mudar o ministério que lidera.";
 
+        Predicate<String> doMeu = a -> quem.cuidaDe(a) || quem.gere.contains(a);
         if (!minha && !nova && !antes.whatsapp.equals(depois.whatsapp)
-                && uniao(antes.depts, depois.depts).stream().noneMatch(quem::cuidaDe)) return "Esta pessoa não é do seu ministério.";
+                && uniao(antes.depts, depois.depts).stream().noneMatch(doMeu)) return "Esta pessoa não é do seu ministério.";
         return null;
     }
 

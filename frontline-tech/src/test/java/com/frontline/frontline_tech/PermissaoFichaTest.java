@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 
 class PermissaoFichaTest {
 
-    static final long ADMIN = 1, DEV = 2, PASTOR = 3, LIDER_BEONE = 4, LIDER_FRONT = 5, MEMBRO = 6, OUTRO = 7, CONVIDADO = 8;
+    static final long ADMIN = 1, DEV = 2, PASTOR = 3, LIDER_BEONE = 4, LIDER_FRONT = 5, MEMBRO = 6, OUTRO = 7, CONVIDADO = 8, GESTOR = 9;
     private MembroRepository repo;
     private MembroController mc;
     private final Map<Long, Membro> fichas = new HashMap<>();
@@ -35,6 +35,8 @@ class PermissaoFichaTest {
         ficha(MEMBRO, "MEMBRO", "", "BEONE:LOUVOR");
         ficha(OUTRO, "MEMBRO", "", "BEONE:LOUVOR", "BEONE:SALT");
         ficha(CONVIDADO, "CONVIDADO", "");
+        ficha(GESTOR, "MEMBRO", "", "BEONE:SALT", "BEONE:LOUVOR");
+        fichas.get(GESTOR).setGestorDe("BEONE:SALT");
         repo = mock(MembroRepository.class);
         when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
         when(repo.findById(any())).thenAnswer(i -> Optional.ofNullable(fichas.get(i.<Long>getArgument(0))));
@@ -211,5 +213,48 @@ class PermissaoFichaTest {
     void semFichaLogadaNaoMudaNada() {
         assertEquals(403, mc.atualizarMembro(MEMBRO, new Membro(), null, null).getStatusCode().value());
         assertEquals(403, mc.excluirMembro(MEMBRO, como(99)).getStatusCode().value());
+    }
+    @Test
+    void gestorCadastraPessoaNovaNoMinisterio() {
+        Membro nova = new Membro();
+        nova.setNome("Fic Nova");
+        nova.setFuncao("Recepção");
+        assertEquals(200, mc.adicionarMembro(nova, "BEONE:SALT", como(GESTOR)).getStatusCode().value());
+        Membro outra = new Membro();
+        outra.setNome("Fic Outra");
+        assertEquals(409, mc.adicionarMembro(outra, "BEONE:KIDS", como(GESTOR)).getStatusCode().value(), "outro ministério");
+        Membro lider = new Membro();
+        lider.setNome("Fic Lider");
+        lider.setCargo("LIDER");
+        lider.setLiderDe("BEONE:SALT");
+        assertEquals(409, mc.adicionarMembro(lider, "BEONE:SALT", como(GESTOR)).getStatusCode().value(), "não cria líder");
+    }
+
+    @Test
+    void gestorTrazQuemJaTemFichaParaOMinisterio() {
+        muda(true, GESTOR, MEMBRO, "BEONE:SALT", m -> { m.setDepartamentos(List.of("BEONE:LOUVOR", "BEONE:SALT")); m.setFuncao("Intercessão"); });
+        muda(false, GESTOR, MEMBRO, "BEONE:KIDS", m -> { m.setDepartamentos(List.of("BEONE:LOUVOR", "BEONE:KIDS")); m.setFuncao("Apoio Kids"); });
+    }
+
+    @Test
+    void gestorNaoTiraNinguemNemDaCargo() {
+        muda(false, GESTOR, OUTRO, null, m -> m.setDepartamentos(List.of("BEONE:LOUVOR")));
+        muda(false, GESTOR, OUTRO, null, m -> { m.setLiderDe("BEONE:SALT"); m.setCargo("LIDER"); });
+        muda(false, GESTOR, OUTRO, null, m -> m.setGestorDe("BEONE:SALT"));
+    }
+
+    @Test
+    void quemLideraNomeiaOGestor() {
+        muda(true, LIDER_BEONE, MEMBRO, null, m -> m.setGestorDe("BEONE:LOUVOR"));
+        assertEquals("BEONE:LOUVOR", fichas.get(MEMBRO).getGestorDe());
+        muda(true, LIDER_FRONT, MEMBRO, null, m -> m.setGestorDe(""));
+        muda(false, LIDER_BEONE, OUTRO, null, m -> m.setGestorDe("BEONE:SALT"));
+        muda(false, MEMBRO, MEMBRO, null, m -> m.setGestorDe("BEONE:LOUVOR"));
+    }
+
+    @Test
+    void saiuDoMinisterioDeixaDeSerGestorDele() {
+        muda(true, ADMIN, GESTOR, null, m -> m.setDepartamentos(List.of("BEONE:LOUVOR")));
+        assertEquals("", fichas.get(GESTOR).getGestorDe());
     }
 }

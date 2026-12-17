@@ -99,11 +99,13 @@ public class MembroController {
             if (novoMembro.getLiderDe() != null) {
                 membro.setLiderDe(lideranca(novoMembro.getLiderDe()));
             }
+            if (novoMembro.getGestorDe() != null) membro.setGestorDe(lideranca(novoMembro.getGestorDe()));
         } else {
             membro = novoMembro;
             membro.setId(null); // id no corpo sobrescreveria a ficha de outra pessoa
             membro.setNome(nomeFormatado);
             membro.setLiderDe(lideranca(membro.getLiderDe()));
+            membro.setGestorDe(lideranca(membro.getGestorDe()));
             membro.setDepartamentos(new ArrayList<>());
             membro.setFuncoesPorDepartamento(null);
             if (membro.getSenha() == null || membro.getSenha().isEmpty()) {
@@ -174,6 +176,7 @@ public class MembroController {
                     if (membroAtualizado.getWhatsapp() != null) membro.setWhatsapp(membroAtualizado.getWhatsapp());
                     if (membroAtualizado.getFotoPerfil() != null) membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
                     if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(lideranca(membroAtualizado.getLiderDe()));
+                    if (membroAtualizado.getGestorDe() != null) membro.setGestorDe(lideranca(membroAtualizado.getGestorDe()));
                     // Senha recebida já chega com hash (o Jackson usa setSenha): só copia
                     if (membroAtualizado.getSenha() != null) membro.copiarSenhaDe(membroAtualizado);
 
@@ -185,6 +188,8 @@ public class MembroController {
                         membro.getFuncoesPorDepartamento().keySet().retainAll(depts);
                         membro.setLiderDe(Membro.separar(membro.getLiderDe()).stream()
                                 .filter(d -> depts.contains(d) || d.startsWith("FRONTLINE:"))
+                                .collect(Collectors.joining(", ")));
+                        membro.setGestorDe(Membro.separar(membro.getGestorDe()).stream().filter(depts::contains)
                                 .collect(Collectors.joining(", ")));
                     }
 

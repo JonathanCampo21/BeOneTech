@@ -353,6 +353,7 @@
                 if (cargoLocal === 'LIDER' && !ehLiderDe(user, deptAtual)) {
                     cargoLocal = 'MEMBRO';
                 }
+                if (cargoLocal === 'MEMBRO' && ehGestorDe(user, deptAtual)) cargoLocal = 'GESTOR';
                 roleElem.innerText = cargoLocal || 'Membro';
             }
         } catch(e) { console.error("Erro na sidebar", e); }
@@ -404,6 +405,7 @@
             let isChefiaLocal = false;
             if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) isChefiaLocal = true;
             else if (cargoUser === 'LIDER' && ehLiderDe(user, deptAtual)) isChefiaLocal = true;
+            else if (ehGestorDe(user, deptAtual)) isChefiaLocal = true; // o Gestor também acompanha o ministério todo
 
             if (isChefiaLocal) {
                 document.getElementById('subtxtBoasVindas').innerText = "Aqui está o resumo operacional do ministério neste mês.";

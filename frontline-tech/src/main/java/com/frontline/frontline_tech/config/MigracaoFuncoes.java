@@ -43,6 +43,7 @@ public class MigracaoFuncoes implements CommandLineRunner {
             boolean mudouSenha = m.migrarSenhaAntiga();
             boolean mudouUnidade = prefixarUnidade(m);
             boolean mudouLideranca = LiderancaFrontline.sincronizar(m, null);
+            mudouLideranca |= tirarFuncoesRemovidas(m);
             if (mudouFuncoes) migrados++;
             if (mudouSenha) senhas++;
             if (mudouUnidade) unidades++;
@@ -84,6 +85,27 @@ public class MigracaoFuncoes implements CommandLineRunner {
                 m.setLiderDe(novo);
                 mudou = true;
             }
+        }
+        return mudou;
+    }
+
+    // Funções que saíram do catálogo: saem das fichas só no ministério de onde saíram (a Técnica segue com Transmissão)
+    static final Map<String, Set<String>> REMOVIDAS = Map.of(
+            "COMUNICAÇÃO", Set.of("Transmissão", "Camera transmissão"),
+            "SALT", Set.of("Conselheiro", "Líder de Célula"),
+            "JOIN", Set.of("Líder"),
+            "KIDS", Set.of("Professor(a)", "Teatrinho", "Louvor Kids"));
+
+    /** Tira da ficha as funções REMOVIDAS. Devolve true se mudou; rodar de novo não muda nada. */
+    public static boolean tirarFuncoesRemovidas(Membro m) {
+        boolean mudou = false;
+        for (String area : new ArrayList<>(m.getFuncoesPorDepartamento().keySet())) {
+            Set<String> fora = REMOVIDAS.getOrDefault(CatalogoUnidades.ministerioDe(area), Set.of());
+            List<String> antes = Membro.separar(m.getFuncoesPorDepartamento().get(area));
+            List<String> ficam = antes.stream().filter(f -> fora.stream().noneMatch(f::equalsIgnoreCase)).toList();
+            if (ficam.size() == antes.size()) continue;
+            m.definirFuncoes(area, String.join(", ", ficam));
+            mudou = true;
         }
         return mudou;
     }

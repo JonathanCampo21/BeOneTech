@@ -35,10 +35,15 @@
     return lid.includes(c) || (lid.includes('FRONTLINE:' + ministerioDe(c)) && existe(c));
   }
 
+  // Gestor: monta e muda escalas e traz pessoas para o ministério, sem marcar reunião (só nas unidades)
+  const gestao = user => String((user && user.gestorDe) || '').split(',').map(chaveNormalizada).filter(Boolean);
+  const ehGestorDe = (user, chave) => gestao(user).includes(chaveNormalizada(chave));
+
   function cardsDoPortal(user) {
     const todas = (window.UNIDADES || []).flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
     if (user && VEEM_TUDO.includes(user.cargo)) return todas;
     const meus = new Set(((user && user.departamentos) || []).map(chaveNormalizada));
+    gestao(user).forEach(c => meus.add(c));
     lideranca(user).forEach(c => {
       meus.add(c);
       if (unidadeDe(c) === 'FRONTLINE') ['BEONE', 'BASE'].forEach(u => meus.add(u + ':' + ministerioDe(c)));
@@ -218,5 +223,5 @@
   }
 
   Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();
