@@ -13,9 +13,10 @@ public final class CatalogoUnidades {
     private static final Ministerio LOUVOR = new Ministerio("LOUVOR", "Louvor", "fa-music",
             List.of("Vocal", "Violão", "Guitarra", "Baixo", "Bateria", "Teclado", "Ministro", "Diretor Musical"));
     private static final Ministerio COMUNICACAO = new Ministerio("COMUNICAÇÃO", "Comunicação", "fa-camera",
-            List.of("Fotografia", "Storymaker", "Transmissão", "Camera transmissão"));
+            List.of("Fotografia", "Storymaker"));
     private static final Ministerio SALT = new Ministerio("SALT", "SALT", "fa-users",
-            List.of("Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula"));
+            List.of("Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula", "Coordenador de escala",
+                    "Recepção", "Templo - Púlpito", "Templo - Portas e Suporte Operacional"));
     private static final Ministerio VINTE_SETE = new Ministerio("27+", "27+", "fa-plus-circle",
             List.of("Organização", "Apoio", "Conselheiro"));
     private static final Ministerio JOIN = new Ministerio("JOIN", "JOIN", "fa-handshake",
@@ -24,7 +25,7 @@ public final class CatalogoUnidades {
             List.of("Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"));
     // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Be One e da Base.
     private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
-            List.of("Som", "Projeção", "Iluminação", "Transmissão"));
+            List.of("Som", "Projeção", "Iluminação", "Transmissão", "Câmera da transmissão"));
 
     private static final Unidade BEONE = new Unidade("BEONE", "Be One", "marca-beone", "#f6d77a",
             List.of(LOUVOR, COMUNICACAO, TECNICA, SALT, VINTE_SETE, JOIN, KIDS));

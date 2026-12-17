@@ -209,8 +209,8 @@
         });
     }
     window.addEventListener('hashchange', () => { mostrarVista(); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); });
-    document.getElementById('selo').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "juventude" tem 9
-    document.getElementById('selo').innerHTML = `${cfg.nome}<br>da<br>juventude`;
+    document.getElementById('selo').style.setProperty('--n', Math.max(9, cfg.nome.length)); // "frontline" tem 9
+    document.getElementById('selo').innerHTML = `${cfg.nome}<br>do<br>Frontline`;
 
     const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
     const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no horário daqui
