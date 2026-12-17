@@ -15,7 +15,7 @@ public final class CatalogoUnidades {
     private static final Ministerio COMUNICACAO = new Ministerio("COMUNICAÇÃO", "Comunicação", "fa-camera",
             List.of("Fotografia", "Storymaker"));
     private static final Ministerio SALT = new Ministerio("SALT", "SALT", "fa-users",
-            List.of("Intercessão", "Conselheiro", "Apoio Logístico", "Líder de Célula", "Coordenador de escala",
+            List.of("Intercessão", "Apoio Logístico", "Coordenador de escala",
                     "Recepção", "Templo - Púlpito", "Templo - Portas e Suporte Operacional"));
     private static final Ministerio VINTE_SETE = new Ministerio("27+", "27+", "fa-plus-circle",
             List.of("Organização", "Apoio", "Conselheiro"));
