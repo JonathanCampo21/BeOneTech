@@ -44,6 +44,7 @@ public class MigracaoFuncoes implements CommandLineRunner {
             boolean mudouUnidade = prefixarUnidade(m);
             boolean mudouLideranca = LiderancaFrontline.sincronizar(m, null);
             mudouLideranca |= tirarFuncoesRemovidas(m);
+            mudouLideranca |= gestorSoDeUnidade(m);
             if (mudouFuncoes) migrados++;
             if (mudouSenha) senhas++;
             if (mudouUnidade) unidades++;
@@ -108,6 +109,15 @@ public class MigracaoFuncoes implements CommandLineRunner {
             mudou = true;
         }
         return mudou;
+    }
+
+    /** O Gestor passou a ser da unidade inteira: o de um ministério só (BEONE:SALT) sai, sem virar Gestor de tudo. */
+    public static boolean gestorSoDeUnidade(Membro m) {
+        List<String> antes = Membro.separar(m.getGestorDe());
+        List<String> ficam = antes.stream().filter(u -> u.equals("BEONE") || u.equals("BASE")).toList();
+        if (ficam.size() == antes.size()) return false;
+        m.setGestorDe(String.join(", ", ficam));
+        return true;
     }
 
     /** Escala sem ministério era do Louvor (o mesmo padrão que o PDF já usava). */

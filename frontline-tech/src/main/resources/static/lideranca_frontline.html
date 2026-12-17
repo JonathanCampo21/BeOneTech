@@ -46,6 +46,14 @@
         .campo { margin-bottom: 16px; }
         .campo label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
         .campo input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font-size: 16px; }
+        /* Onde a pessoa lidera: pelo Frontline (as duas unidades) ou numa unidade só */
+        .onde { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+        .onde legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
+        .opcoes-onde { display: flex; flex-wrap: wrap; gap: 8px; }
+        .opcoes-onde input { position: absolute; opacity: 0; pointer-events: none; }
+        .opcoes-onde label:has(input:checked) { background: var(--texto); color: var(--fundo); }
+        .opcoes-onde label:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .lideres .onde-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: var(--superficie-2); color: var(--texto); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
         .achou { margin: -4px 0 18px; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--primary) 10%, transparent); font-size: 15px; line-height: 1.45; }
 
         /* Cada unidade com a cara dela */
@@ -107,6 +115,10 @@
                 <label for="whats">WhatsApp</label>
                 <input type="tel" id="whats" inputmode="numeric" autocomplete="off" placeholder="DDD + número">
             </div>
+            <fieldset class="onde">
+                <legend id="tituloOnde">Onde lidera</legend>
+                <div class="opcoes-onde" id="opcoesOnde"></div>
+            </fieldset>
             <div id="unidades"></div>
             <div class="acoes">
                 <button class="botao cheio" id="btnSalvar" type="submit">Salvar líder</button>
@@ -125,7 +137,8 @@
 <script>
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
     const chefia = !!usuario && ['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase());
-    const AREAS = chefia ? cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE') : [];
+    // Be One e Base: Líder e Gestor da unidade inteira; depois, cada ministério do Frontline
+    const AREAS = chefia ? ['BEONE', 'BASE', ...cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE')] : [];
     if (!usuario) window.location.replace('login.html');
     else if (!AREAS.length) window.location.replace('portal.html');
 
@@ -139,26 +152,45 @@
         return r.json();
     };
 
-    const pedida = chaveNormalizada(new URLSearchParams(location.search).get('area'));
-    let area = AREAS.includes(pedida) ? pedida : AREAS[0];
+    const bruta = String(new URLSearchParams(location.search).get('area') || '').toUpperCase();
+    const pedida = ['BEONE', 'BASE'].includes(bruta) ? bruta : chaveNormalizada(bruta);
+    let area = AREAS.includes(pedida) ? pedida : AREAS.find(a => a.includes(':')) || AREAS[0];
     let membros = [], pessoa = null, funcoes = {}; // funcoes: "BASE:LOUVOR" -> lista marcada
+    let onde = area, ondeAntes = []; // onde: a área do Frontline (as duas unidades) ou "BEONE:LOUVOR"/"BASE:LOUVOR"
 
-    const ministerios = () => ministeriosDasUnidades().filter(c => ministerioDe(c) === ministerioDe(area));
+    const ehUnidade = () => !area.includes(':'); // BEONE ou BASE
+    const nomeUnidade = u => (window.UNIDADES.find(x => x.chave === u) || {}).nome || u;
+    const daUnidade = u => (u === 'BASE' ? 'da ' : 'do ') + nomeUnidade(u);
+    const ministerios = () => ehUnidade() ? [] : ministeriosDasUnidades().filter(c => ministerioDe(c) === ministerioDe(area));
+    const escolhas = () => ehUnidade() ? ['LIDER', 'GESTOR'] : [area, ...ministerios()];
+    const papeisNaUnidade = m => [lideraUnidade(m).includes(area) && 'LIDER', gestao(m).includes(area) && 'GESTOR'].filter(Boolean);
+    const nomeDaArea = a => a.includes(':') ? configDe(a).nome : nomeUnidade(a);
+    const naUnidade = c => configDe(c).unidade === 'BASE' ? 'na Base' : 'no Be One';
+    const textoOnde = c => ehUnidade() ? `${c === 'LIDER' ? 'Líder' : 'Gestor'} ${daUnidade(area)}` : c === area ? `Pelo Frontline (${ministerios().map(m => configDe(m).unidadeNome).join(' e ')})` : 'Só ' + naUnidade(c);
+    const seloOnde = c => ehUnidade() ? (c === 'LIDER' ? 'Líder' : 'Gestor') : c === area ? 'Frontline' : configDe(c).unidadeNome;
+
+    function desenharOnde() {
+        $('opcoesOnde').innerHTML = escolhas().map(c => `<label class="botao"><input type="radio" name="onde" value="${esc(c)}" ${c === onde ? 'checked' : ''}> ${esc(textoOnde(c))}</label>`).join('');
+    }
+    $('opcoesOnde').addEventListener('change', e => { onde = e.target.value; desenharUnidades(); });
 
     function abrirArea(nova) {
         area = nova;
         history.replaceState(null, '', '?area=' + encodeURIComponent(area));
-        const nome = configDe(area).nome, onde = ministerios().map(c => configDe(c).unidadeNome);
+        const nome = nomeDaArea(area), onde = ministerios().map(c => configDe(c).unidadeNome);
         $('nomeArea').textContent = nome;
         document.querySelector('h1').style.setProperty('--n', Math.max(9, nome.length)); // "liderança" tem 9
-        $('intro').textContent = `Quem entra aqui lidera ${nome} ${onde.length > 1 ? 'nas duas unidades' : 'na unidade ' + (onde[0] || '')} e já aparece na lista de membros de ${onde.join(' e ')} com o selo do Frontline.`;
-        $('areas').innerHTML = AREAS.length > 1 ? AREAS.map(a => `<button class="botao" type="button" data-area="${esc(a)}" aria-pressed="${a === area}">${esc(configDe(a).nome)}</button>`).join('') : '';
+        $('tituloOnde').textContent = ehUnidade() ? 'Papel' : 'Onde lidera';
+        $('intro').textContent = ehUnidade()
+            ? `O Líder ${daUnidade(area)} cuida de todos os ministérios ${daUnidade(area).split(' ')[0] === 'da' ? 'dela' : 'dele'}, abaixo do Frontline: escalas, reuniões, membros e quem lidera cada ministério. O Gestor monta e muda escalas e cadastra pessoas em todos eles, mas não marca reunião.`
+            : `Escolha quem lidera ${nome}: pelo Frontline, ${onde.length > 1 ? 'nas duas unidades' : 'na unidade ' + (onde[0] || '')} e com o selo do Frontline, ou só ${onde.length > 1 ? 'no Be One ou só na Base' : 'na unidade'}. A pessoa já aparece na lista de membros de onde lidera.`;
+        $('areas').innerHTML = AREAS.length > 1 ? AREAS.map(a => `<button class="botao" type="button" data-area="${esc(a)}" aria-pressed="${a === area}">${esc(nomeDaArea(a))}</button>`).join('') : '';
         limpar();
         listar();
     }
 
     function desenharUnidades() {
-        $('unidades').innerHTML = ministerios().map(c => {
+        $('unidades').innerHTML = (ehUnidade() ? [] : onde === area ? ministerios() : [onde]).map(c => {
             const cfg = configDe(c), dela = funcoes[c] || [];
             return `<fieldset class="unidade ${cfg.unidade}"><legend>${esc(cfg.unidadeNome)}</legend>${cfg.funcoes.length ? `
                 <div class="opcoes">
@@ -193,20 +225,25 @@
         if (m) {
             const com = ministerios().filter(c => funcoes[c].length).map(c => configDe(c).unidadeNome);
             const serve = (m.departamentos || []).map(c => `${configDe(c).nome} · ${configDe(c).unidadeNome}`);
-            $('achou').innerHTML = `<strong>${esc(m.nome)}</strong> já tem cadastro${serve.length ? ` (${esc(serve.join(', '))})` : ''}. ${com.length ? 'As funções de ' + esc(com.join(' e ')) + ' já vieram marcadas.' : 'Ainda não tem função neste ministério.'}`;
+            $('achou').innerHTML = `<strong>${esc(m.nome)}</strong> já tem cadastro${serve.length ? ` (${esc(serve.join(', '))})` : ''}. ${ehUnidade() ? '' : com.length ? 'As funções de ' + esc(com.join(' e ')) + ' já vieram marcadas.' : 'Ainda não tem função neste ministério.'}`;
         }
-        $('tituloFicha').textContent = m && lideranca(m).includes(area) ? 'Editar líder' : 'Adicionar líder';
+        ondeAntes = !m ? [] : ehUnidade() ? papeisNaUnidade(m) : escolhas().filter(c => lideranca(m).includes(c));
+        onde = ondeAntes[0] || escolhas()[0];
+        $('tituloFicha').textContent = ondeAntes.length ? 'Editar líder' : ehUnidade() ? 'Escolher Líder ou Gestor' : 'Adicionar líder';
+        desenharOnde();
         desenharUnidades();
     }
     function limpar() { $('nome').value = ''; $('whats').value = ''; avisar('', ''); carregarPessoa(null); }
     function avisar(texto, tipo) { $('recado').textContent = texto; $('recado').className = 'recado ' + tipo; }
 
     function listar() {
-        const deles = membros.filter(m => lideranca(m).includes(area)).sort((a, b) => a.nome.localeCompare(b.nome));
+        const papeis = m => ehUnidade() ? papeisNaUnidade(m) : escolhas().filter(c => lideranca(m).includes(c));
+        const deles = membros.filter(m => papeis(m).length).sort((a, b) => a.nome.localeCompare(b.nome));
         $('lideres').innerHTML = deles.map(m => `<li><strong>${esc(m.nome)}</strong>
-            ${ministerios().map(c => { const f = (m.funcoesPorDepartamento || {})[c]; return `<p><span class="min-unidade">${esc(configDe(c).unidadeNome)}:</span> ${fazTudo(f, c) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : esc(f || 'só liderança')}</p>`; }).join('')}
+            ${papeis(m).map(c => `<span class="onde-tag">${esc(seloOnde(c))}</span>`).join(' ')}
+            ${ministerios().filter(c => (m.departamentos || []).includes(c)).map(c => { const f = (m.funcoesPorDepartamento || {})[c]; return `<p><span class="min-unidade">${esc(configDe(c).unidadeNome)}:</span> ${fazTudo(f, c) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : esc(f || 'só liderança')}</p>`; }).join('')}
             <div class="acoes"><button class="botao" type="button" data-editar="${m.id}">Editar</button><button class="botao tirar" type="button" data-tirar="${m.id}">Tirar da liderança</button></div></li>`).join('')
-            || '<li class="vazio">Ninguém ainda. Adicione o primeiro líder ao lado.</li>';
+            || `<li class="vazio">Ninguém ainda. Adicione ${ehUnidade() ? 'o Líder ou o Gestor' : 'o primeiro líder'} ao lado.</li>`;
     }
     $('lideres').addEventListener('click', async e => {
         const b = e.target.closest('button'); if (!b) return;
@@ -216,10 +253,12 @@
             $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
         }
-        if (!confirm(`Tirar ${m.nome} da liderança de ${configDe(area).nome} no Frontline? O cadastro e as funções da pessoa continuam.`)) return;
+        if (!confirm(`Tirar ${m.nome} da liderança ${ehUnidade() ? daUnidade(area) : 'de ' + nomeDaArea(area)}? O cadastro e as funções da pessoa continuam.`)) return;
         b.disabled = true;
         try {
-            await api(`/api/membros/${m.id}/lideranca-frontline?area=${encodeURIComponent(area)}`, { method: 'DELETE' });
+            if (ehUnidade()) await api(`/api/membros/${m.id}/lideranca-unidade?unidade=${area}`, { method: 'DELETE' });
+            else for (const c of escolhas().filter(c => lideranca(m).includes(c)))
+                await api(`/api/membros/${m.id}/lideranca-frontline?area=${encodeURIComponent(c)}`, { method: 'DELETE' });
             await buscar(); limpar(); avisar(`${m.nome} saiu da liderança.`, 'ok');
         } catch (erro) { b.disabled = false; avisar(erro.message, 'erro'); }
     });
@@ -230,12 +269,22 @@
         if (!nome) return avisar('Escreva o nome.', 'erro');
         $('btnSalvar').disabled = true;
         try {
-            const enviadas = Object.fromEntries(ministerios().map(c => [c, (funcoes[c] || []).join(', ')]));
-            const novo = !pessoa;
-            const salvo = await api('/api/membros/lideranca-frontline?area=' + encodeURIComponent(area), { method: 'POST',
+            if (ehUnidade()) {
+                const novo = !pessoa, papel = onde;
+                const salvo = await api(`/api/membros/lideranca-unidade?unidade=${area}&papel=${papel}`, { method: 'POST',
+                    body: JSON.stringify({ id: pessoa ? pessoa.id : null, nome, whatsapp: $('whats').value.replace(/\D/g, '') }) });
+                await buscar(); limpar();
+                return avisar(`${salvo.nome} é ${papel === 'LIDER' ? 'Líder' : 'Gestor'} ${daUnidade(area)}.${novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''}`, 'ok');
+            }
+            const unidades = onde === area ? ministerios() : [onde];
+            const enviadas = Object.fromEntries(unidades.map(c => [c, (funcoes[c] || []).join(', ')]));
+            const novo = !pessoa, escolhida = onde, antes = ondeAntes.filter(c => c !== escolhida);
+            const salvo = await api('/api/membros/lideranca-frontline?area=' + encodeURIComponent(escolhida), { method: 'POST',
                 body: JSON.stringify({ id: pessoa ? pessoa.id : null, nome, whatsapp: $('whats').value.replace(/\D/g, ''), funcoes: enviadas }) });
+            // Mudou onde lidera: sai da liderança de antes neste ministério
+            for (const c of antes) await api(`/api/membros/${salvo.id}/lideranca-frontline?area=${encodeURIComponent(c)}`, { method: 'DELETE' });
             await buscar(); limpar();
-            avisar(`${salvo.nome} está na liderança e na lista de ${ministerios().map(c => configDe(c).unidadeNome).join(' e ')}.${novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''}`, 'ok');
+            avisar(`${salvo.nome} lidera ${configDe(area).nome} ${escolhida === area ? 'pelo Frontline' : naUnidade(escolhida)} e está na lista de ${unidades.map(c => configDe(c).unidadeNome).join(' e ')}.${novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''}`, 'ok');
         } catch (erro) { avisar(erro.message, 'erro'); }
         finally { $('btnSalvar').disabled = false; }
     }

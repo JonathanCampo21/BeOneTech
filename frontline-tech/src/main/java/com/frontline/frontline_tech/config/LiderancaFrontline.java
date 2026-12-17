@@ -22,6 +22,14 @@ public final class LiderancaFrontline {
                 .map(u -> u.chave() + ":" + min).toList();
     }
 
+    /** Área que a tela de liderança do Frontline escolhe: a do Frontline ou o mesmo ministério numa unidade. */
+    public static boolean escolhidaNoFrontline(String area) {
+        String min = CatalogoUnidades.ministerioDe(area), doFrontline = "FRONTLINE:" + min;
+        boolean noFrontline = CatalogoUnidades.UNIDADES.stream().anyMatch(u -> u.chave().equals("FRONTLINE")
+                && u.ministerios().stream().anyMatch(m -> m.chave().equals(min))); // o 27+ fica de fora
+        return noFrontline && (area.equals(doFrontline) || ministeriosDe(doFrontline).contains(area));
+    }
+
     /** Onde estão as pessoas da área: a própria, ou o ministério em cada unidade quando ela é do Frontline. */
     public static List<String> comPessoas(String area) {
         return existe(area) ? ministeriosDe(area) : List.of(area);

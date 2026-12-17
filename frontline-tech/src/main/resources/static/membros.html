@@ -120,7 +120,6 @@
                 <select id="cargoMembro" style="margin-top: 5px;">
                     <option value="MEMBRO">Membro Comum</option>
                     <option value="LIDER">Líder (Gerente de Escalas)</option>
-                    <option value="GESTOR">Gestor (escalas e cadastro, sem reuniões)</option>
                     <option value="CONVIDADO">Convidado (Vitrine de Acesso)</option>
                 </select>
             </div>
@@ -187,19 +186,17 @@
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) {
             isChefiaLocal = true;
         } else if (cargoUser === 'LIDER') {
-            if (ehLiderDe({ liderDe: user.liderDe }, deptAtual)) {
+            if (ehLiderDe(user, deptAtual)) { // direto, pelo Frontline ou pela unidade inteira
                 isChefiaLocal = true;
             }
         }
 
-        // Gestor: cadastra e traz pessoas para o ministério e muda as funções delas; cargo e saída, só quem lidera
+        // Gestor da unidade: cadastra e traz pessoas para o ministério e muda as funções delas; cargo e saída, só quem lidera
         soGestor = !isChefiaLocal && ehGestorDe(user, deptAtual);
         if (isChefiaLocal || soGestor) {
             document.querySelectorAll('.boss-only').forEach(el => el.classList.remove('boss-only'));
         }
         if (soGestor) document.getElementById('secaoPrivilegios').style.display = 'none';
-        // No Frontline não há Gestor: ele é de um ministério de uma unidade
-        if (unidadeDe(deptAtual) === 'FRONTLINE') document.querySelector('#cargoMembro option[value="GESTOR"]').remove();
     }
 
     function carregarOpcoesFuncoes() {
@@ -299,11 +296,13 @@
             if (cargoStr === 'LIDER') {
                 if (!ehLiderDe({ liderDe: m.liderDe }, deptAtual)) cargoStr = 'MEMBRO';
             }
-            // No Frontline, de qual unidade a pessoa é Gestor neste ministério
-            const gestorAqui = unidadeDe(deptAtual) === 'FRONTLINE'
-                ? gestao(m).filter(a => ministerioDe(a) === ministerioDe(deptAtual)).map(a => unidadeDe(a) === 'BASE' ? 'gestor da Base' : 'gestor do Be One')
-                : ehGestorDe(m, deptAtual) ? ['gestor'] : [];
-            const rotuloCargo = cargoStr === 'MEMBRO' && gestorAqui.length ? gestorAqui.join(', ') : cargoStr.toLowerCase();
+            // Líder ou Gestor da unidade (no Frontline, de qualquer uma das duas)
+            const daUnidade = (lista, papel) => lista.filter(u => unidadeDe(deptAtual) === 'FRONTLINE' || u === unidadeDe(deptAtual))
+                .map(u => `${papel} ${u === 'BASE' ? 'da Base' : 'do Be One'}`);
+            // No Frontline, quem lidera este ministério numa unidade aparece como líder dela
+            const lideraOMinisterio = unidadeDe(deptAtual) === 'FRONTLINE' ? lideranca(m).filter(a => unidadeDe(a) !== 'FRONTLINE' && ministerioDe(a) === ministerioDe(deptAtual)).map(unidadeDe) : [];
+            const daUnidadeToda = [...daUnidade([...new Set([...lideraUnidade(m), ...lideraOMinisterio])], 'líder'), ...daUnidade(gestao(m), 'gestor')];
+            const rotuloCargo = cargoStr === 'MEMBRO' && daUnidadeToda.length ? daUnidadeToda.join(', ') : cargoStr.toLowerCase();
             
             // O servidor já devolve em m.funcao só as funções deste ministério
             let funcoesDesteDepto = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(Boolean) : [];
@@ -356,7 +355,7 @@
         if (m.cargo === 'LIDER' && ehLiderDe(m, deptAtual)) {
             éLiderAqui = true;
         }
-        document.getElementById('cargoMembro').value = m.cargo === 'CONVIDADO' ? 'CONVIDADO' : éLiderAqui ? 'LIDER' : ehGestorDe(m, deptAtual) ? 'GESTOR' : 'MEMBRO';
+        document.getElementById('cargoMembro').value = m.cargo === 'CONVIDADO' ? 'CONVIDADO' : (éLiderAqui ? 'LIDER' : 'MEMBRO');
 
         const listaFuncoesArea = configDe(deptAtual).funcoes;
         funcoesSelecionadas = m.funcao ? m.funcao.split(',').map(f => f.trim()).filter(f => listaFuncoesArea.includes(f)) : [];
@@ -422,11 +421,6 @@
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
             }
 
-            // Gestor deste ministério: escolhido no mesmo campo do cargo; nos outros ministérios fica como está
-            let mochilaDeGestor = (baseMembro ? gestao(baseMembro) : []).filter(d => d !== deptAtual);
-            if (cargoSelecionado === 'GESTOR') mochilaDeGestor.push(deptAtual);
-            if (cargoSelecionado === 'CONVIDADO') mochilaDeGestor = [];
-
             let cargoFinal = baseMembro ? baseMembro.cargo : 'MEMBRO';
             
             if (cargoSelecionado === 'CONVIDADO') {
@@ -457,11 +451,11 @@
                     funcaoDesteDepto = [...foraDoCatalogo, ...funcoesSelecionadas].join(', ');
                 }
 
-                payload = { whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), gestorDe: mochilaDeGestor.join(', '), funcao: funcaoDesteDepto, departamentos: depts };
+                payload = { whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), funcao: funcaoDesteDepto, departamentos: depts };
             }
             else {
                 payload = {
-                    nome: nome, whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '), gestorDe: mochilaDeGestor.join(', '),
+                    nome: nome, whatsapp: whatsapp, cargo: cargoFinal, liderDe: mochilaDeLider.join(', '),
                     funcao: cargoSelecionado === 'CONVIDADO' ? "" : funcaoNovaDesteDepto,
                     senha: '123', 
                     departamentos: cargoSelecionado === 'CONVIDADO' ? [] : [deptAtual]
@@ -476,7 +470,6 @@
             if(res.ok) { 
                 if (baseMembro && baseMembro.id === user.id) {
                     user.liderDe = payload.liderDe;
-                    user.gestorDe = payload.gestorDe;
                     localStorage.setItem('usuario', JSON.stringify(user));
                 }
                 const area = configDe(deptAtual).nome;

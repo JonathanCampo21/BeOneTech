@@ -32,18 +32,22 @@
     if (!user) return false;
     if (CHEFIA_GERAL.includes(user.cargo)) return true;
     const c = chaveNormalizada(chave), lid = lideranca(user);
-    return lid.includes(c) || (lid.includes('FRONTLINE:' + ministerioDe(c)) && existe(c));
+    return lid.includes(c) || ((lid.includes('FRONTLINE:' + ministerioDe(c)) || ehLiderDaUnidade(user, c)) && existe(c));
   }
 
-  // Gestor: monta e muda escalas e traz pessoas para o ministério, sem marcar reunião (só nas unidades)
-  const gestao = user => String((user && user.gestorDe) || '').split(',').map(chaveNormalizada).filter(Boolean);
-  const ehGestorDe = (user, chave) => gestao(user).includes(chaveNormalizada(chave));
+  // Líder e Gestor do Be One e da Base: a unidade inteira. O Líder cuida de todos os ministérios dela;
+  // o Gestor monta e muda escalas e traz pessoas para eles, sem marcar reunião
+  const unidadesDo = (user, campo) => String((user && user[campo]) || '').split(',').map(x => x.trim().toUpperCase()).filter(u => u === 'BEONE' || u === 'BASE');
+  const gestao = user => unidadesDo(user, 'gestorDe');
+  const lideraUnidade = user => unidadesDo(user, 'liderDaUnidade');
+  const ehGestorDe = (user, chave) => gestao(user).includes(unidadeDe(chave));
+  const ehLiderDaUnidade = (user, chave) => !!user && String(user.cargo).toUpperCase() === 'LIDER' && lideraUnidade(user).includes(unidadeDe(chave));
 
   function cardsDoPortal(user) {
     const todas = (window.UNIDADES || []).flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
     if (user && VEEM_TUDO.includes(user.cargo)) return todas;
     const meus = new Set(((user && user.departamentos) || []).map(chaveNormalizada));
-    gestao(user).forEach(c => meus.add(c));
+    [...gestao(user), ...lideraUnidade(user)].forEach(u => todas.filter(c => unidadeDe(c) === u).forEach(c => meus.add(c)));
     lideranca(user).forEach(c => {
       meus.add(c);
       if (unidadeDe(c) === 'FRONTLINE') ['BEONE', 'BASE'].forEach(u => meus.add(u + ':' + ministerioDe(c)));
@@ -104,6 +108,7 @@
     if (tipo === 'EQUIPE') {
       if (lideranca(user).includes(chave)) return 'LIDERA';
       if (ehLiderFrontline(user, chave)) return 'CIENTE';
+      if (ehLiderDaUnidade(user, chave)) return 'LIDERA';
       if (prefixoDe(escala.titulo) === '[LIDERADOS] ') return '';
     }
     return lidera ? 'LIDERA' : '';
@@ -223,5 +228,5 @@
   }
 
   Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -99,13 +101,15 @@ public class MembroController {
             if (novoMembro.getLiderDe() != null) {
                 membro.setLiderDe(lideranca(novoMembro.getLiderDe()));
             }
-            if (novoMembro.getGestorDe() != null) membro.setGestorDe(lideranca(novoMembro.getGestorDe()));
+            if (novoMembro.getGestorDe() != null) membro.setGestorDe(unidades(novoMembro.getGestorDe()));
+            if (novoMembro.getLiderDaUnidade() != null) membro.setLiderDaUnidade(unidades(novoMembro.getLiderDaUnidade()));
         } else {
             membro = novoMembro;
             membro.setId(null); // id no corpo sobrescreveria a ficha de outra pessoa
             membro.setNome(nomeFormatado);
             membro.setLiderDe(lideranca(membro.getLiderDe()));
-            membro.setGestorDe(lideranca(membro.getGestorDe()));
+            membro.setGestorDe(unidades(membro.getGestorDe()));
+            membro.setLiderDaUnidade(unidades(membro.getLiderDaUnidade()));
             membro.setDepartamentos(new ArrayList<>());
             membro.setFuncoesPorDepartamento(null);
             if (membro.getSenha() == null || membro.getSenha().isEmpty()) {
@@ -176,7 +180,8 @@ public class MembroController {
                     if (membroAtualizado.getWhatsapp() != null) membro.setWhatsapp(membroAtualizado.getWhatsapp());
                     if (membroAtualizado.getFotoPerfil() != null) membro.setFotoPerfil(membroAtualizado.getFotoPerfil());
                     if (membroAtualizado.getLiderDe() != null) membro.setLiderDe(lideranca(membroAtualizado.getLiderDe()));
-                    if (membroAtualizado.getGestorDe() != null) membro.setGestorDe(lideranca(membroAtualizado.getGestorDe()));
+                    if (membroAtualizado.getGestorDe() != null) membro.setGestorDe(unidades(membroAtualizado.getGestorDe()));
+                    if (membroAtualizado.getLiderDaUnidade() != null) membro.setLiderDaUnidade(unidades(membroAtualizado.getLiderDaUnidade()));
                     // Senha recebida já chega com hash (o Jackson usa setSenha): só copia
                     if (membroAtualizado.getSenha() != null) membro.copiarSenhaDe(membroAtualizado);
 
@@ -188,8 +193,6 @@ public class MembroController {
                         membro.getFuncoesPorDepartamento().keySet().retainAll(depts);
                         membro.setLiderDe(Membro.separar(membro.getLiderDe()).stream()
                                 .filter(d -> depts.contains(d) || d.startsWith("FRONTLINE:"))
-                                .collect(Collectors.joining(", ")));
-                        membro.setGestorDe(Membro.separar(membro.getGestorDe()).stream().filter(depts::contains)
                                 .collect(Collectors.joining(", ")));
                     }
 
@@ -208,33 +211,20 @@ public class MembroController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 5. LIDERANÇA DO FRONTLINE: quem a recebe entra sozinho na lista do ministério em cada unidade.
+    // 5. LIDERANÇA ESCOLHIDA NO FRONTLINE: area "FRONTLINE:LOUVOR" lidera nas duas unidades; "BEONE:LOUVOR" ou
+    // "BASE:LOUVOR", só naquela unidade. Quem a recebe entra sozinho na lista do ministério onde lidera.
     // funcoes = o que a pessoa faz em cada unidade (chave "BASE:LOUVOR"); chave não enviada fica como está.
     public record DadosLideranca(Long id, String nome, String whatsapp, Map<String, String> funcoes) {}
 
     @PostMapping("/lideranca-frontline")
     public ResponseEntity<?> salvarLiderancaFrontline(@RequestParam String area, @RequestBody DadosLideranca dados, Authentication quem) {
         String chave = CatalogoUnidades.normalizar(area);
-        if (!LiderancaFrontline.existe(chave)) return ResponseEntity.badRequest().body("Área do Frontline desconhecida.");
+        if (!LiderancaFrontline.escolhidaNoFrontline(chave)) return ResponseEntity.badRequest().body("Área do Frontline desconhecida.");
         if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode mudar a liderança do Frontline.");
 
-        Membro membro;
-        if (dados.id() != null) {
-            membro = membroRepository.findById(dados.id()).orElse(null);
-            if (membro == null) return ResponseEntity.notFound().build();
-        } else {
-            if (dados.nome() == null || dados.nome().isBlank()) return ResponseEntity.badRequest().body("Escreva o nome.");
-            String nome = dados.nome().trim();
-            // Mesmo nome já cadastrado: usa a ficha que existe, como no cadastro de membros
-            membro = membroRepository.findAll().stream()
-                    .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nome)).findFirst().orElse(null);
-            if (membro == null) {
-                membro = new Membro();
-                membro.setNome(nome);
-                membro.setSenha(Membro.SENHA_PADRAO);
-                membro.setWhatsapp(dados.whatsapp());
-            }
-        }
+        ResponseEntity<?> erro = erroNaFicha(dados);
+        if (erro != null) return erro;
+        Membro membro = fichaDe(dados);
 
         String antes = membro.getLiderDe();
         List<String> lidera = new ArrayList<>(Membro.separar(antes));
@@ -243,11 +233,87 @@ public class MembroController {
         String cargo = membro.getCargo();
         if (cargo == null || cargo.isBlank() || cargo.equals("MEMBRO") || cargo.equals("CONVIDADO")) membro.setCargo("LIDER");
         LiderancaFrontline.sincronizar(membro, antes);
+        if (!LiderancaFrontline.existe(chave)) { // líder do ministério numa unidade: entra na lista dela
+            if (membro.getDepartamentos() == null) membro.setDepartamentos(new ArrayList<>());
+            if (!membro.getDepartamentos().contains(chave)) membro.getDepartamentos().add(chave);
+        }
         if (dados.funcoes() != null) {
-            for (String dept : LiderancaFrontline.ministeriosDe(chave))
+            for (String dept : LiderancaFrontline.comPessoas(chave))
                 if (dados.funcoes().get(dept) != null) membro.definirFuncoes(dept, dados.funcoes().get(dept));
         }
         return ResponseEntity.ok(membroRepository.save(membro));
+    }
+
+    /** null se os dados apontam uma ficha que existe ou um nome para criar; senão, a resposta de erro. */
+    private ResponseEntity<?> erroNaFicha(DadosLideranca dados) {
+        if (dados.id() != null) return membroRepository.findById(dados.id()).isPresent() ? null : ResponseEntity.notFound().build();
+        return dados.nome() == null || dados.nome().isBlank() ? ResponseEntity.badRequest().body("Escreva o nome.") : null;
+    }
+
+    /** A ficha escolhida, a de mesmo nome (como no cadastro de membros) ou uma nova, ainda sem acesso. */
+    private Membro fichaDe(DadosLideranca dados) {
+        if (dados.id() != null) return membroRepository.findById(dados.id()).orElseThrow();
+        String nome = dados.nome().trim();
+        return membroRepository.findAll().stream()
+                .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nome)).findFirst()
+                .orElseGet(() -> {
+                    Membro novo = new Membro();
+                    novo.setNome(nome);
+                    novo.setSenha(Membro.SENHA_PADRAO);
+                    novo.setWhatsapp(dados.whatsapp());
+                    return novo;
+                });
+    }
+
+    // 6. LÍDER E GESTOR DO BE ONE E DA BASE: a unidade inteira, escolhidos pela chefia na tela do Frontline.
+    // Na mesma unidade a pessoa é um ou outro; não entra em lista de ministério nenhuma por isso.
+    @PostMapping("/lideranca-unidade")
+    public ResponseEntity<?> salvarLiderancaUnidade(@RequestParam String unidade, @RequestParam String papel,
+                                                    @RequestBody DadosLideranca dados, Authentication quem) {
+        String u = unidades(unidade);
+        if (u.isEmpty() || u.contains(",") || !Set.of("LIDER", "GESTOR").contains(papel)) return ResponseEntity.badRequest().body("Escolha Be One ou Base, e Líder ou Gestor.");
+        if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode escolher o Líder e o Gestor da unidade.");
+        ResponseEntity<?> erro = erroNaFicha(dados);
+        if (erro != null) return erro;
+        Membro membro = fichaDe(dados);
+        boolean lider = papel.equals("LIDER");
+        membro.setLiderDaUnidade(com(membro.getLiderDaUnidade(), u, lider));
+        membro.setGestorDe(com(membro.getGestorDe(), u, !lider));
+        String cargo = membro.getCargo();
+        if (cargo == null || cargo.isBlank() || cargo.equals("CONVIDADO")) membro.setCargo("MEMBRO");
+        if (lider && "MEMBRO".equals(membro.getCargo())) membro.setCargo("LIDER");
+        semLiderancaViraMembro(membro);
+        return ResponseEntity.ok(membroRepository.save(membro));
+    }
+
+    @DeleteMapping("/{id}/lideranca-unidade")
+    public ResponseEntity<?> removerLiderancaUnidade(@PathVariable Long id, @RequestParam String unidade, Authentication quem) {
+        String u = unidades(unidade);
+        if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode escolher o Líder e o Gestor da unidade.");
+        Membro membro = membroRepository.findById(id).orElse(null);
+        if (membro == null) return ResponseEntity.notFound().build();
+        membro.setLiderDaUnidade(com(membro.getLiderDaUnidade(), u, false));
+        membro.setGestorDe(com(membro.getGestorDe(), u, false));
+        semLiderancaViraMembro(membro);
+        return ResponseEntity.ok(membroRepository.save(membro));
+    }
+
+    /** A lista de unidades com (ou sem) esta. */
+    private static String com(String lista, String unidade, boolean incluir) {
+        List<String> us = new ArrayList<>(Membro.separar(lista).stream().filter(x -> !x.equals(unidade)).toList());
+        if (incluir) us.add(unidade);
+        return String.join(", ", us);
+    }
+
+    private static void semLiderancaViraMembro(Membro m) {
+        if ("LIDER".equals(m.getCargo()) && Membro.separar(m.getLiderDe()).isEmpty() && Membro.separar(m.getLiderDaUnidade()).isEmpty())
+            m.setCargo("MEMBRO");
+    }
+
+    /** Só BEONE e BASE, sem repetir: o Frontline não tem Líder nem Gestor de unidade. */
+    private static String unidades(String texto) {
+        return texto == null ? null : Membro.separar(texto).stream().map(x -> x.toUpperCase(Locale.ROOT))
+                .filter(x -> x.equals("BEONE") || x.equals("BASE")).distinct().collect(Collectors.joining(", "));
     }
 
     @DeleteMapping("/{id}/lideranca-frontline")
@@ -258,7 +324,7 @@ public class MembroController {
         if (membro == null) return ResponseEntity.notFound().build();
         String antes = membro.getLiderDe();
         membro.setLiderDe(Membro.separar(antes).stream().filter(d -> !d.equals(chave)).collect(Collectors.joining(", ")));
-        if (membro.getLiderDe().isEmpty() && "LIDER".equals(membro.getCargo())) membro.setCargo("MEMBRO");
+        semLiderancaViraMembro(membro);
         LiderancaFrontline.sincronizar(membro, antes);
         return ResponseEntity.ok(membroRepository.save(membro));
     }

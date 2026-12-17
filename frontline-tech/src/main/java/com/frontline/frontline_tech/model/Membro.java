@@ -74,7 +74,9 @@ public class Membro {
     // Sem valor padrão: num PUT, null significa "não enviado" e preserva o que está salvo
     private String liderDe;
 
-    // Gestor: monta e muda as escalas e traz pessoas para estes ministérios (ex.: "BEONE:SALT"); não marca reunião
+    // Unidades inteiras (BEONE, BASE). Líder da unidade: cuida de todos os ministérios dela, abaixo do Frontline.
+    // Gestor: monta e muda as escalas e traz pessoas para os ministérios dela, sem marcar reunião. Só a chefia escolhe.
+    private String liderDaUnidade;
     private String gestorDe;
 
     // =====================================
@@ -210,6 +212,9 @@ public class Membro {
     // --- Getters e Setters Liderança ---
     public String getLiderDe() { return liderDe; }
     public void setLiderDe(String liderDe) { this.liderDe = liderDe; }
+
+    public String getLiderDaUnidade() { return liderDaUnidade; }
+    public void setLiderDaUnidade(String liderDaUnidade) { this.liderDaUnidade = liderDaUnidade; }
 
     public String getGestorDe() { return gestorDe; }
     public void setGestorDe(String gestorDe) { this.gestorDe = gestorDe; }

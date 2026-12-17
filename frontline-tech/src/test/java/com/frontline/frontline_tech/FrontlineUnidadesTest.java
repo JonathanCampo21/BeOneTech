@@ -339,7 +339,7 @@ class FrontlineUnidadesTest {
 
         var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BASE:LOUVOR", "Vocal", "BEONE:SALT", "Apoio"));
         assertEquals(403, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(2)).getStatusCode().value());
-        assertEquals(400, mc.salvarLiderancaFrontline("BASE:LOUVOR", dados, como(1)).getStatusCode().value());
+        assertEquals(400, mc.salvarLiderancaFrontline("BEONE:27+", dados, como(1)).getStatusCode().value()); // 27+ não é do Frontline
         assertEquals(403, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(3)).getStatusCode().value());
         assertEquals(200, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", dados, como(1)).getStatusCode().value());
         assertEquals("LIDER", alvo.getCargo());
@@ -354,6 +354,81 @@ class FrontlineUnidadesTest {
         assertEquals("BEONE:SALT", alvo.getLiderDe());
         assertEquals("LIDER", alvo.getCargo()); // ainda lidera o SALT
         assertEquals(List.of("BEONE:SALT", "BASE:LOUVOR"), alvo.getDepartamentos());
+    }
+
+    @Test
+    void liderDeUmaUnidadeEscolhidoNaTelaDoFrontline() {
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
+        Membro alvo = pessoa(5L, "Nova Líder", "MEMBRO", "");
+        alvo.setDepartamentos(new ArrayList<>(List.of("BEONE:SALT", "BEONE:LOUVOR")));
+        when(membros.findById(5L)).thenReturn(Optional.of(alvo));
+        when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
+        when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
+        MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", membros);
+
+        var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BEONE:LOUVOR", "Vocal", "BASE:LOUVOR", "Baixo"));
+        assertEquals(403, mc.salvarLiderancaFrontline("BEONE:LOUVOR", dados, como(3)).getStatusCode().value());
+        assertEquals(200, mc.salvarLiderancaFrontline("BEONE:LOUVOR", dados, como(1)).getStatusCode().value());
+        assertEquals("LIDER", alvo.getCargo());
+        assertEquals("BEONE:LOUVOR", alvo.getLiderDe());
+        assertEquals(List.of("BEONE:SALT", "BEONE:LOUVOR"), alvo.getDepartamentos(), "só a unidade escolhida");
+        assertEquals(Map.of("BEONE:LOUVOR", "Vocal"), alvo.getFuncoesPorDepartamento());
+
+        Membro novo = (Membro) mc.salvarLiderancaFrontline("BASE:LOUVOR",
+                new MembroController.DadosLideranca(null, "Fic Base", "11", null), como(1)).getBody();
+        assertEquals("BASE:LOUVOR", novo.getLiderDe());
+        assertEquals(List.of("BASE:LOUVOR"), novo.getDepartamentos());
+
+        assertEquals(200, mc.removerLiderancaFrontline(5L, "BEONE:LOUVOR", como(1)).getStatusCode().value());
+        assertEquals("", alvo.getLiderDe());
+        assertEquals("MEMBRO", alvo.getCargo());
+        assertEquals(List.of("BEONE:SALT", "BEONE:LOUVOR"), alvo.getDepartamentos(), "continua servindo lá");
+    }
+
+    @Test
+    void liderEGestorDaUnidadeEscolhidosNaTelaDoFrontline() {
+        MembroRepository membros = mock(MembroRepository.class);
+        when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
+        Membro alvo = pessoa(5L, "Nova Líder", "MEMBRO", "");
+        alvo.setDepartamentos(new ArrayList<>(List.of("BEONE:SALT")));
+        when(membros.findById(5L)).thenReturn(Optional.of(alvo));
+        when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
+        when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
+        MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "membroRepository", membros);
+        var dados = new MembroController.DadosLideranca(5L, null, null, null);
+
+        assertEquals(403, mc.salvarLiderancaUnidade("BEONE", "GESTOR", dados, como(3)).getStatusCode().value());
+        assertEquals(400, mc.salvarLiderancaUnidade("FRONTLINE", "GESTOR", dados, como(1)).getStatusCode().value());
+        assertEquals(400, mc.salvarLiderancaUnidade("BEONE", "PASTOR", dados, como(1)).getStatusCode().value());
+        assertEquals(200, mc.salvarLiderancaUnidade("BEONE", "GESTOR", dados, como(1)).getStatusCode().value());
+        assertEquals("BEONE", alvo.getGestorDe());
+        assertEquals("MEMBRO", alvo.getCargo());
+        assertEquals(List.of("BEONE:SALT"), alvo.getDepartamentos(), "não entra em nenhuma lista");
+
+        assertEquals(200, mc.salvarLiderancaUnidade("BEONE", "LIDER", dados, como(1)).getStatusCode().value());
+        assertEquals("BEONE", alvo.getLiderDaUnidade());
+        assertEquals("", alvo.getGestorDe(), "na mesma unidade é um ou outro");
+        assertEquals("LIDER", alvo.getCargo());
+
+        assertEquals(200, mc.removerLiderancaUnidade(5L, "BEONE", como(1)).getStatusCode().value());
+        assertEquals("", alvo.getLiderDaUnidade());
+        assertEquals("MEMBRO", alvo.getCargo());
+
+        Membro novo = (Membro) mc.salvarLiderancaUnidade("BASE", "LIDER", new MembroController.DadosLideranca(null, "Fic Base", "11", null), como(1)).getBody();
+        assertEquals("BASE", novo.getLiderDaUnidade());
+        assertEquals("LIDER", novo.getCargo());
+    }
+
+    @Test
+    void gestorPorMinisterioDeAntesSaiDaFicha() {
+        Membro m = pessoa(1L, "Fic", "MEMBRO", "");
+        m.setGestorDe("BEONE:SALT, BASE");
+        assertTrue(MigracaoFuncoes.gestorSoDeUnidade(m));
+        assertEquals("BASE", m.getGestorDe());
+        assertFalse(MigracaoFuncoes.gestorSoDeUnidade(m));
     }
 
     @Test

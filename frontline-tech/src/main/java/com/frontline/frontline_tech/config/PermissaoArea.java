@@ -23,18 +23,19 @@ public final class PermissaoArea {
         if (quem.chefia()) return true;
         String a = CatalogoUnidades.normalizar(area);
         return quem.cargo().equals("LIDER")
-                && (quem.lidera().contains(a) || quem.lidera().contains("FRONTLINE:" + CatalogoUnidades.ministerioDe(a)));
+                && (quem.lidera().contains(a) || quem.lidera().contains("FRONTLINE:" + CatalogoUnidades.ministerioDe(a)))
+                || quem.lideraAUnidadeDe(a);
     }
 
     /** Motivo para recusar, ou null se pode. Ao mudar a escala de área, vale para todas as áreas envolvidas. */
     public static String recusaEscala(Retrato quem, String... areas) { return recusaEscala(quem, false, areas); }
 
-    /** reuniao: o evento é reunião (antes ou depois da mudança). O Gestor mexe nas escalas do ministério, não nas reuniões. */
+    /** reuniao: o evento é reunião (antes ou depois da mudança). O Gestor mexe nas escalas da unidade, não nas reuniões. */
     public static String recusaEscala(Retrato quem, boolean reuniao, String... areas) {
         if (quem.cargo().equals("CONVIDADO")) return "Convidado só visualiza.";
         for (String a : areas) {
             if (cuidaDaArea(quem, a)) continue;
-            if (!quem.gere().contains(CatalogoUnidades.normalizar(a))) return "Você só pode mudar a escala do ministério que lidera.";
+            if (!quem.gereAUnidadeDe(a)) return "Você só pode mudar a escala do ministério que lidera.";
             if (reuniao) return "Reunião só quem lidera o ministério marca ou muda.";
         }
         return null;
@@ -46,7 +47,8 @@ public final class PermissaoArea {
     public static boolean ehReuniao(String titulo) { return titulo != null && REUNIAO.matcher(titulo).find(); }
 
     public static String recusaLouvor(Retrato quem) {
-        return quem.chefia() || quem.cargo().equals("LIDER") && quem.lidera().stream().anyMatch(a -> a.endsWith(":LOUVOR"))
+        // As duas unidades têm Louvor: o Líder de uma delas também cuida do repertório
+        return quem.chefia() || quem.cargo().equals("LIDER") && (quem.lidera().stream().anyMatch(a -> a.endsWith(":LOUVOR")) || !quem.lideraUnidade().isEmpty())
                 ? null : "Só quem lidera o Louvor pode mudar o repertório.";
     }
 
@@ -57,7 +59,7 @@ public final class PermissaoArea {
         if (dono != null) {
             Set<String> areas = new HashSet<>(dono.depts());
             areas.addAll(dono.lidera());
-            if (areas.stream().anyMatch(a -> cuidaDaArea(quem, a) || quem.gere().contains(a))) return null;
+            if (areas.stream().anyMatch(a -> cuidaDaArea(quem, a) || quem.gereAUnidadeDe(a))) return null;
         }
         return "Você só pode marcar a falta de quem é do seu ministério.";
     }
