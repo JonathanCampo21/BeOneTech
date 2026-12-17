@@ -22,7 +22,7 @@ public final class CatalogoUnidades {
     private static final Ministerio JOIN = new Ministerio("JOIN", "JOIN", "fa-handshake",
             List.of("Coordenador", "Boas Vindas")); // líder do JOIN é cargo, não função de escala
     private static final Ministerio KIDS = new Ministerio("KIDS", "Kids", "fa-child",
-            List.of("Professor(a)", "Teatrinho", "Apoio Kids", "Louvor Kids"));
+            List.of("Apoio Kids", "Coordenador"));
     // shortcut: funções da Técnica propostas por nós, confirmar com a liderança da Be One e da Base.
     private static final Ministerio TECNICA = new Ministerio("TECNICA", "Técnica", "fa-sliders",
             List.of("Som", "Projeção", "Iluminação", "Transmissão", "Câmera da transmissão"));
