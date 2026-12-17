@@ -238,7 +238,8 @@
 
     function listar() {
         const papeis = m => ehUnidade() ? papeisNaUnidade(m) : escolhas().filter(c => lideranca(m).includes(c));
-        const deles = membros.filter(m => papeis(m).length).sort((a, b) => a.nome.localeCompare(b.nome));
+        // Num ministério, só quem o lidera pelo Frontline (quem lidera só no Be One ou só na Base fica de fora)
+        const deles = membros.filter(m => ehUnidade() ? papeis(m).length : lideranca(m).includes(area)).sort((a, b) => a.nome.localeCompare(b.nome));
         $('lideres').innerHTML = deles.map(m => `<li><strong>${esc(m.nome)}</strong>
             ${papeis(m).map(c => `<span class="onde-tag">${esc(seloOnde(c))}</span>`).join(' ')}
             ${ministerios().filter(c => (m.departamentos || []).includes(c)).map(c => { const f = (m.funcoesPorDepartamento || {})[c]; return `<p><span class="min-unidade">${esc(configDe(c).unidadeNome)}:</span> ${fazTudo(f, c) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : esc(f || 'só liderança')}</p>`; }).join('')}
