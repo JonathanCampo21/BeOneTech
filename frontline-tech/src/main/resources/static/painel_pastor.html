@@ -172,6 +172,10 @@
         .min-BASE { font: 800 14px/1.3 "Bricolage Grotesque", sans-serif; text-transform: uppercase; letter-spacing: -.01em; color: var(--letra-base); }
         /* Frontline: a etiqueta de tinta do cartaz (como o bloco do título), na letra larga da marca */
         .min-FRONTLINE { display: inline-block; padding: 3px 7px 2px; border-radius: 3px; background: var(--texto); color: var(--fundo); font: 900 11px/1.2 "Archivo Expandido", sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; vertical-align: 1px; }
+        /* Um ministério por linha: o nome e, ao lado, as unidades onde a pessoa está nele */
+        .linha-area { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 4px; }
+        .linha-area .nome-area { font-weight: 700; font-size: 14px; color: var(--texto); }
+        .rotulo-lider { display: block; margin-top: 2px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
         .pessoas img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--borda); }
         .pessoas .quem { display: flex; align-items: center; gap: 12px; }
         /* Visão geral do líder do Frontline: barra lateral igual à das outras telas da área */
@@ -421,12 +425,16 @@
         document.getElementById('kpiLideres').textContent = membrosGlobais.filter(ehLider).length;
     }
 
-    function descricaoDe(m) {
+    function descricaoDe(m, comRotulo) {
         const lidera = lideranca(m).filter(c => AREAS.includes(c) || (unidadeDe(c) === 'FRONTLINE' && (!areaFrontline || c === areaFrontline)))
             .sort((a, b) => (unidadeDe(b) === 'FRONTLINE') - (unidadeDe(a) === 'FRONTLINE'));
         const serve = (m.departamentos || []).map(chaveNormalizada).filter(c => AREAS.includes(c));
-        const nomes = c => `<span class="min-${unidadeDe(c)}">${esc(configDe(c).unidadeNome)} · ${esc(configDe(c).nome)}</span>`;
-        return lidera.length ? 'Líder: ' + lidera.map(nomes).join(', ') : serve.map(nomes).join(', ');
+        // Um ministério por linha, com as unidades dele ao lado (Frontline primeiro)
+        const porMinisterio = new Map();
+        (lidera.length ? lidera : serve).forEach(c => porMinisterio.set(configDe(c).nome, [...(porMinisterio.get(configDe(c).nome) || []), c]));
+        const linhas = [...porMinisterio].map(([nome, chaves]) => `<span class="linha-area"><span class="nome-area">${esc(nome)}</span>`
+            + chaves.map(c => `<span class="min-${unidadeDe(c)}">${esc(configDe(c).unidadeNome)}</span>`).join('') + '</span>').join('');
+        return (comRotulo && lidera.length ? '<span class="rotulo-lider">Líder</span>' : '') + linhas;
     }
 
     function abrirPessoas(qual) {
@@ -435,7 +443,7 @@
         document.getElementById('subPessoas').textContent = `${lista.length} ${lista.length === 1 ? 'pessoa' : 'pessoas'}`;
         document.getElementById('listaPessoas').innerHTML = lista.map(m => {
             const foto = m.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.nome)}&background=ebe6d8&color=111111`;
-            return `<li><span class="quem"><img src="${esc(foto)}" alt=""><span><b>${esc(m.nome)}</b><small>${descricaoDe(m)}</small></span></span></li>`;
+            return `<li><span class="quem"><img src="${esc(foto)}" alt=""><span><b>${esc(m.nome)}</b><small>${descricaoDe(m, qual !== 'lideres')}</small></span></span></li>`;
         }).join('') || '<li>Ninguém por aqui.</li>';
         abrirJanela('janelaPessoas');
     }
