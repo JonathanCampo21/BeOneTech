@@ -147,10 +147,10 @@ html.marca-base :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .b
     .btn-votar, .crop-btn, .btn-rsvp, .role-btn, .btn-toggle-stack, .btn-print, .btn-submit, .btn-upload-avatar, .btn-excluir, .btn-edit-card) { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: .02em; border-radius: 999px; }
 html.marca-frontline :is(.btn, .btn-primary, .btn-outline, .btn-salvar, .btn-save, .btn-submit, .btn-upload-avatar) { font-family: "Archivo Expandido", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0; }
 /* Aviso do celular e abas das Escalas na mesma letra dos botões e títulos da marca */
-html[class*="marca-"] :is(.avisos h3, .avisos button, .modos button) { font-family: var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); }
-html.marca-beone :is(.avisos h3, .avisos button, .modos button) { font-weight: 400; letter-spacing: .03em; }
-html.marca-base :is(.avisos h3, .avisos button, .modos button) { font-weight: 800; }
-html.marca-frontline :is(.avisos button, .modos button) { font-weight: 900; font-size: 12px; letter-spacing: 0; }
+html[class*="marca-"] :is(.avisos h3, .avisos :is(button, a), .modos button) { font-family: var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); }
+html.marca-beone :is(.avisos h3, .avisos :is(button, a), .modos button) { font-weight: 400; letter-spacing: .03em; }
+html.marca-base :is(.avisos h3, .avisos :is(button, a), .modos button) { font-weight: 800; }
+html.marca-frontline :is(.avisos :is(button, a), .modos button) { font-weight: 900; font-size: 12px; letter-spacing: 0; }
 html.marca-frontline .avisos h3 { font-weight: 900; font-size: 15px; }
 
 html.marca-beone :is(.badge, .status-badge, .cargo-badge, .tag-funcao, .vinculo-tag, .tag-outros-depts) { border-radius: 2px; letter-spacing: .06em; }
@@ -173,10 +173,10 @@ html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-
 .avisos .avisos-erro { margin-top: 6px; color: var(--perigo); font-weight: 700; }
 .avisos-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .avisos-botoes:empty { display: none; }
-.avisos button { min-height: 44px; padding: 0 16px; border: 2px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--no-primary); font: 800 15px var(--fonte-texto); cursor: pointer; }
+.avisos :is(button, a) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; min-height: 44px; padding: 0 16px; border: 2px solid var(--primary); border-radius: 8px; background: var(--primary); color: var(--no-primary); font: 800 15px var(--fonte-texto); cursor: pointer; }
 .avisos button.leve { background: transparent; border-color: transparent; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
-.avisos button:hover { filter: brightness(1.1); }
-.avisos button:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+.avisos :is(button, a):hover { filter: brightness(1.1); }
+.avisos :is(button, a):focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
 .avisos button:disabled { opacity: .7; cursor: default; }
 @media (max-width: 700px) { .avisos { grid-template-columns: auto 1fr; align-items: start; } .avisos-botoes { grid-column: 1 / -1; } .avisos-botoes .avisos-ligar { flex: 1; } }
 .profile-card .avisos { grid-template-columns: auto 1fr; align-items: start; background: var(--superficie-2); border-width: 1px; }
@@ -216,3 +216,8 @@ html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-
 .linha-area .nome-area { font-weight: 700; font-size: 14px; color: var(--texto); }
 /* No celular, os selos ocupam a linha inteira e a resposta da pessoa desce */
 @media (max-width: 480px) { .linha-area { column-gap: 6px; } .chamados li > :has(.min-FRONTLINE), .quem-vai .pessoa > :has(.min-FRONTLINE) { flex-basis: 100% !important; } }
+/* Novidades do sistema (novidades.js): enquanto a faixa está aberta, o convite dos avisos espera a vez */
+.avisos.novidades { margin-bottom: 28px; }
+.avisos.novidades p { color: var(--texto); }
+body:has(.novidades:not([hidden])) [data-avisos="convite"] { display: none; }
+@media (max-width: 700px) { .avisos.novidades { align-items: center; } }
