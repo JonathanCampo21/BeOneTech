@@ -664,7 +664,7 @@
             const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
             const registros = mesmaReuniao(todasEscalas, escalaAtualAberta), chamados = chamadosDaReuniao(membrosGlobais, registros);
             htmlEquipe = chamados.map(p =>
-                `<li><span><b>${esc(p.nome)}</b><small>${esc(p.papel).replace(/Be One/g, 'Be&nbsp;One')}</small></span>${seloResposta(p.resposta)}</li>`).join('');
+                `<li><span><b>${esc(p.nome)}</b><small>${p.areas?.length ? linhasDeAreas(p.areas) : esc(p.papel)}</small></span>${seloResposta(p.resposta)}</li>`).join('');
             htmlEquipe = htmlEquipe ? `<p class="nivel">${esc(resumoDaReuniao(registros, chamados))}</p><ul class="chamados">${htmlEquipe}</ul>` : '<p style="font-size:12px; color: var(--texto-suave);">Ninguém foi chamado ainda.</p>';
             // Na reunião da liderança do Frontline, só o pastor faz a chamada, e de todos os chamados dela
             soPastor = tipo === 'LIDERANCA' && nivelDaReuniao(registros) === 'Liderança Frontline';

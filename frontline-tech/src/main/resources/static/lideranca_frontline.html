@@ -285,7 +285,9 @@
             // Mudou onde lidera: sai da liderança de antes neste ministério
             for (const c of antes) await api(`/api/membros/${salvo.id}/lideranca-frontline?area=${encodeURIComponent(c)}`, { method: 'DELETE' });
             await buscar(); limpar();
-            avisar(`${salvo.nome} lidera ${configDe(area).nome} ${escolhida === area ? 'pelo Frontline' : naUnidade(escolhida)} e está na lista de ${unidades.map(c => configDe(c).unidadeNome).join(' e ')}.${novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''}`, 'ok');
+            avisar((escolhida === area ? `${salvo.nome} lidera ${configDe(area).nome} pelo Frontline e está na lista de membros de ${unidades.map(c => configDe(c).unidadeNome).join(' e ')}.`
+                // Não entra em "Quem lidera hoje": o recado explica, para não parecer que não salvou
+                : `Salvo: ${salvo.nome} lidera ${configDe(area).nome} só ${naUnidade(escolhida)}. Por isso não aparece em “Quem lidera hoje”. Para mudar, digite o nome de novo.`) + (novo ? ' Para entrar no site, falta liberar o acesso em Gestão de Usuários.' : ''), 'ok');
         } catch (erro) { avisar(erro.message, 'erro'); }
         finally { $('btnSalvar').disabled = false; }
     }

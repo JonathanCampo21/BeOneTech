@@ -145,7 +145,17 @@
     return `${nivelDaReuniao(registros)} · ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}${partes.length ? ': ' + partes.join(', ') : pessoas.length ? ', ninguém respondeu ainda' : ''}`;
   }
 
-  /** Todos os chamados da reunião e a resposta. Na de liderança, com o que cada um lidera nela (ou o cargo, para quem é da chefia). */
+  /** Um ministério por linha, com as unidades dele ao lado, cada uma na letra dela (Frontline primeiro). Estilos em marcas.css. */
+  function linhasDeAreas(chaves) {
+    const porMinisterio = new Map();
+    [...chaves].sort((a, b) => (unidadeDe(b) === 'FRONTLINE') - (unidadeDe(a) === 'FRONTLINE'))
+      .forEach(c => porMinisterio.set(configDe(c).nome, [...(porMinisterio.get(configDe(c).nome) || []), c]));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    return [...porMinisterio].map(([nome, dele]) => `<span class="linha-area"><span class="nome-area">${esc(nome)}</span>`
+      + dele.map(c => `<span class="min-${esc(unidadeDe(c))}">${esc(configDe(c).unidadeNome)}</span>`).join('') + '</span>').join('');
+  }
+
+  /** Todos os chamados da reunião e a resposta. Na de liderança, com as áreas que cada um lidera nela (ou o cargo, para quem é da chefia). */
   function chamadosDaReuniao(membros, registros) {
     if (tipoEvento(registros[0].titulo) !== 'LIDERANCA') {
       const pessoas = {};
@@ -157,8 +167,8 @@
     }
     const cargos = { PASTOR: 'Pastor', ADMIN: 'Administrador', DEV: 'Dev' }, areas = registros.map(e => chaveNormalizada(e.departamento));
     return membros.filter(m => registros.some(e => chamadosLideranca([m], e).length)).map(m => {
-      const dele = areas.filter(a => lideranca(m).includes(a)).map(configDe).map(c => `${c.unidadeNome} · ${c.nome}`);
-      return { nome: m.nome, papel: dele.length ? 'Líder: ' + dele.join(', ') : cargos[String(m.cargo).toUpperCase()] || '',
+      const dele = areas.filter(a => lideranca(m).includes(a));
+      return { nome: m.nome, areas: dele, papel: dele.length ? '' : cargos[String(m.cargo).toUpperCase()] || '',
                resposta: registros.map(e => respostaNaEscala(e, m.nome)).find(r => r !== 'PENDENTE') || 'PENDENTE' };
     });
   }
@@ -227,6 +237,6 @@
       if (atual) { atual.classList.add('active'); atual.setAttribute('aria-current', 'page'); }
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
+  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

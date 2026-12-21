@@ -130,8 +130,13 @@ const tudo = [...regs, { ...lidF, data: '2026-12-25' }, culto];
 assert.strictEqual(h.mesmaReuniao(tudo, regs[0]).length, 2);
 assert.strictEqual(h.mesmaReuniao([reserv, { ...reserv }], reserv).length, 1); // a dos liderados é de cada líder
 const gente = [{ nome: 'F', cargo: 'LIDER', liderDe: 'BEONE:LOUVOR, FRONTLINE:LOUVOR' }, { nome: 'K', cargo: 'LIDER', liderDe: 'FRONTLINE:KIDS' }, liderBase, { nome: 'antigo', cargo: 'DEV' }];
-assert.deepStrictEqual(Array.from(h.chamadosDaReuniao(gente, regs), p => [p.nome, p.papel, p.resposta].join('|')),
-  ['F|Líder: Frontline · LOUVOR|PENDENTE', 'K|Líder: Frontline · KIDS|RECUSADO', 'antigo|Dev|CONFIRMADO']);
+assert.deepStrictEqual(Array.from(h.chamadosDaReuniao(gente, regs), p => [p.nome, p.papel || p.areas, p.resposta].join('|')),
+  ['F|FRONTLINE:LOUVOR|PENDENTE', 'K|FRONTLINE:KIDS|RECUSADO', 'antigo|Dev|CONFIRMADO']);
+// um ministério por linha, com as unidades ao lado (Frontline primeiro)
+const linhas = h.linhasDeAreas(['BEONE:LOUVOR', 'FRONTLINE:KIDS', 'FRONTLINE:LOUVOR']);
+assert.strictEqual(linhas.split('class="linha-area"').length - 1, 2);
+assert.ok(linhas.indexOf('min-FRONTLINE', linhas.indexOf('LOUVOR')) < linhas.indexOf('min-BEONE'));
+assert.ok(!h.linhasDeAreas(['BEONE:<IMG>']).includes('<IMG>')); // nome estranho não vira HTML
 // o nível chamado, em palavras, e a contagem das respostas
 const em = (titulo, ...areas) => areas.map(departamento => ({ titulo, departamento, data: '2026-12-25', equipe: 'Ana (Vocal)\nBia' }));
 const todasDasUnidades = Array.from(h.ministeriosDasUnidades());
