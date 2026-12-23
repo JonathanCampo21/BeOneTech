@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -113,5 +116,28 @@ class SenhaELoginTest {
         when(repo.findAll()).thenReturn(List.of(membro(1, "Lucas", "um"), membro(2, "Lucas", "dois")));
         ResponseEntity<?> r = auth.login(Map.of("nome", "lucas", "senha", "dois"));
         assertEquals(2L, ((Map<?, ?>) r.getBody()).get("id"));
+    }
+
+    private int entrar(String nome, String senha) {
+        return auth.login(Map.of("nome", nome, "senha", senha)).getStatusCode().value();
+    }
+
+    @Test
+    void cincoSenhasErradasPedemUmaPausa() {
+        when(repo.findAll()).thenReturn(List.of(membro(1, "José", "certa"), membro(2, "Bia", "dela")));
+        Instant agora = Instant.parse("2026-12-23T12:00:00Z");
+        ReflectionTestUtils.setField(auth, "relogio", Clock.fixed(agora, ZoneOffset.UTC));
+        for (int i = 0; i < 4; i++) assertEquals(401, entrar("José", "x"));
+        assertEquals(200, entrar("José", "certa")); // acertar zera a conta
+        for (int i = 0; i < 5; i++) assertEquals(401, entrar(i % 2 == 0 ? "José" : " jose ", "x"));
+        assertEquals(429, entrar("José", "x"));
+        assertEquals(429, entrar("José", "certa"));
+        assertEquals(200, entrar("Bia", "dela")); // só a pessoa que errou espera
+
+        // tentar durante a pausa não a estica
+        ReflectionTestUtils.setField(auth, "relogio", Clock.fixed(agora.plusSeconds(299), ZoneOffset.UTC));
+        assertEquals(429, entrar("José", "certa"));
+        ReflectionTestUtils.setField(auth, "relogio", Clock.fixed(agora.plusSeconds(300), ZoneOffset.UTC));
+        assertEquals(200, entrar("José", "certa"));
     }
 }

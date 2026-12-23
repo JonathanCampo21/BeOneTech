@@ -8,10 +8,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.Normalizer;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -22,6 +26,16 @@ public class AuthController {
 
     @Autowired
     private TokenService tokenService;
+
+    private static final int MAX_ERROS = 5;
+    private static final Duration PAUSA = Duration.ofMinutes(5);
+
+    /** Tentativas seguidas sem acertar e a hora da última que contou. Só entram nomes cadastrados. */
+    private record Tentativas(int quantas, Instant ultima) {}
+
+    // shortcut: fica na memória e zera quando o servidor reinicia; levar ao banco se houver mais de um servidor
+    private final Map<String, Tentativas> tentativas = new ConcurrentHashMap<>();
+    private Clock relogio = Clock.systemUTC();
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody Map<String, String> dadosLogin) {
@@ -34,10 +48,18 @@ public class AuthController {
         if (nome.isEmpty() || candidatos.isEmpty()) {
             return ResponseEntity.status(401).body("Usuário não encontrado!");
         }
+        // Conta antes de conferir a senha, para várias tentativas ao mesmo tempo não passarem do limite
+        Instant agora = relogio.instant();
+        Tentativas t = tentativas.compute(nome, (n, v) -> v == null || !agora.isBefore(v.ultima().plus(PAUSA))
+                ? new Tentativas(1, agora) : new Tentativas(v.quantas() + 1, v.quantas() < MAX_ERROS ? agora : v.ultima()));
+        if (t.quantas() > MAX_ERROS) {
+            return ResponseEntity.status(429).body("Muitas tentativas com a senha errada. Espere 5 minutos e tente de novo.");
+        }
         Optional<Membro> membroOpt = candidatos.stream().filter(m -> m.confereSenha(senha)).findFirst();
         if (membroOpt.isEmpty()) {
             return ResponseEntity.status(401).body("Senha incorreta!");
         }
+        tentativas.remove(nome);
         Membro membro = membroOpt.get();
 
         // 3. Se tudo deu certo, gera o crachá (Token)
