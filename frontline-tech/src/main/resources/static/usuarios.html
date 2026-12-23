@@ -285,18 +285,18 @@
         const idMembro = document.getElementById('selectMembro').value;
         const cargo = document.getElementById('novoCargo').value;
         const senha = document.getElementById('novaSenha').value;
-        if(!idMembro) return alert("Selecione um membro!");
+        if(!idMembro) return notificar('Escolha a pessoa na lista.', { erro: true, campo: 'selectMembro' });
 
         const nova = idMembro === 'NOVA', nome = document.getElementById('novoNome').value.trim();
-        if (nova && !nome) return alert("Escreva o nome da pessoa.");
+        if (nova && !nome) return notificar('Escreva o nome da pessoa.', { erro: true, campo: 'novoNome' });
         // O login é pelo nome: repetido, um entraria com os dados do outro
-        if (nova && membrosDB.some(m => nomeIgual(m.nome, nome))) return alert("Já existe alguém com este nome. Escolha a pessoa na lista ou use outro nome.");
+        if (nova && membrosDB.some(m => nomeIgual(m.nome, nome))) return notificar('Já existe alguém com este nome. Escolha a pessoa na lista ou use outro nome.', { erro: true, campo: 'novoNome' });
         const membro = nova ? { nome } : membrosDB.find(m => m.id == idMembro);
         // Quem já tem acesso pode só mudar o cargo; senha em branco mantém a atual
-        if(!senha && !membro.temAcesso) return alert("Defina uma senha para este membro!");
+        if(!senha && !membro.temAcesso) return notificar('Crie uma senha para esta pessoa.', { erro: true, campo: 'novaSenha' });
         // Membro ou convidado não lidera: tirar o cargo tira também a liderança, senão a pessoa seguiria listada como líder
         const deixaDeLiderar = ['MEMBRO', 'CONVIDADO'].includes(cargo) && (lideranca(membro).length || lideraUnidade(membro).length);
-        if (deixaDeLiderar && !confirm(`${membro.nome} lidera hoje. Com este cargo, deixa de liderar. Continuar?`)) return;
+        if (deixaDeLiderar && !await perguntar({ titulo: `Tirar a liderança de ${membro.nome}?`, texto: 'Com este cargo, a pessoa deixa de liderar.', sim: 'Tirar liderança', nao: 'Manter' })) return;
         membro.cargo = cargo; 
         if (senha) membro.senha = senha;
         // Liderança do Frontline vem dos checkboxes; a das unidades se marca na tela de membros de cada uma
@@ -318,7 +318,7 @@
         });
         
         if(res.ok) { 
-            alert("Acesso configurado com sucesso!"); 
+            notificar(`O acesso de ${membro.nome} está pronto.`);
             document.getElementById('selectMembro').value = '';
             document.getElementById('novaSenha').value = '';
             document.getElementById('novoNome').value = '';
@@ -326,7 +326,7 @@
             document.getElementById('tituloForm').innerHTML = '<i class="fas fa-user-plus highlight"></i> Criar Novo Acesso';
             carregarDados(); 
         } else {
-            alert(await res.text());
+            notificar(await res.text(), { erro: true });
             carregarDados();
         }
     }
@@ -358,9 +358,10 @@
     }
 
     async function excluir(id) {
-        if(confirm("Isso removerá o acesso e o cadastro do membro. Confirma?")) {
+        const nome = membrosDB.find(m => m.id == id)?.nome || 'esta pessoa';
+        if (await perguntar({ titulo: `Apagar o cadastro de ${nome}?`, texto: 'A pessoa perde o acesso e sai de todos os ministérios. Não dá para desfazer.', sim: 'Apagar cadastro', nao: 'Manter cadastro' })) {
             const res = await fetch(`/api/membros/${id}`, { method: 'DELETE' });
-            if (!res.ok) alert(await res.text());
+            notificar(res.ok ? `O cadastro de ${nome} foi apagado.` : await res.text(), { erro: !res.ok });
             carregarDados();
         }
     }

@@ -315,8 +315,8 @@
         const senha = document.getElementById('senhaPerfil').value;
         const confirma = document.getElementById('confirmarSenhaPerfil').value;
 
-        if (!nome) return alert("O nome não pode ficar vazio.");
-        if (senha && senha !== confirma) return alert("As senhas digitadas não são iguais!");
+        if (!nome) return notificar('Escreva o seu nome.', { erro: true, campo: 'nomePerfil' });
+        if (senha && senha !== confirma) return notificar('As duas senhas estão diferentes. Digite de novo.', { erro: true, campo: 'confirmarSenhaPerfil' });
 
         // Só os dados pessoais: cargo, liderança, ministérios e funções ficam como estão no servidor
         const dadosAtualizados = {
@@ -332,7 +332,7 @@
 
         try {
             if (!user.id) {
-                alert("Sessão expirada. Saia do sistema e faça login novamente.");
+                notificar('O seu login venceu. Saia e entre de novo.', { erro: true });
                 btn.innerHTML = '<i class="fas fa-check-circle"></i> Salvar Alterações'; btn.disabled = false;
                 return;
             }
@@ -344,14 +344,14 @@
             if (res.ok) {
                 const salvo = await res.json();
                 localStorage.setItem('usuario', JSON.stringify(salvo));
-                alert("Dados atualizados com sucesso!");
+                notificar('Seus dados foram salvos.', { naProxima: true });
                 location.reload();
             } else {
                 const erro = await res.text();
-                alert("O servidor recusou a atualização: " + erro);
+                notificar(erro || 'Não foi possível salvar. Tente de novo.', { erro: true });
             }
         } catch (e) {
-            alert("Erro de conexão com o servidor.");
+            notificar('Não foi possível falar com o servidor. Confira a internet e tente de novo.', { erro: true });
         } finally {
             btn.innerHTML = '<i class="fas fa-check-circle"></i> Salvar Alterações'; btn.disabled = false;
         }

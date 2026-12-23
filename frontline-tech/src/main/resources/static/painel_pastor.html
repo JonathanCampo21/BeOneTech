@@ -234,7 +234,7 @@
                     <h2>Agenda do mês</h2>
                     <button class="btn-planilha botao" type="button" onclick="baixarPresenca()"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Planilha de presença</button>
                 </div>
-                <div id="areaEventos"><p class="vazio">Carregando agenda…</p></div>
+                <div id="areaEventos"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 84px"><i></i><i></i><i></i></div></div>
             </section>
         </div>
 
@@ -532,7 +532,7 @@
             .sort((a, b) => (a.data + a.titulo).localeCompare(b.data + b.titulo));
         const hoje = new Date();
         const { linhas } = planilhaDePresenca(doMes, membrosGlobais, faltasGlobais, hoje.toLocaleDateString('sv-SE'));
-        if (!linhas.length) { alert('Ninguém foi escalado nem chamado para reunião neste mês.'); return; }
+        if (!linhas.length) { notificar('Ninguém foi escalado nem chamado para reunião neste mês.'); return; }
         const area = areaFrontline ? configDe(areaFrontline).nome : '';
         const bytes = planilhaXlsx({
             titulo: area ? `Presença · ${area} do Frontline` : 'Presença · Frontline',
@@ -585,14 +585,17 @@
 
     async function excluirEventoAtual() {
         const ev = eventosAgrupados[eventoAbertoChave];
-        if (!ev || !confirm(`Apagar "${ev.titulo}" de ${ev.data.split('-').reverse().join('/')}? Some de todas as áreas deste evento e não dá para desfazer.${tipoEvento(ev.escalas[0].titulo) !== 'CULTO' ? ' Quem foi chamado será avisado do cancelamento.' : ''}`)) return;
+        if (!ev || !await perguntar({ titulo: `Apagar “${ev.titulo}” de ${ev.data.split('-').reverse().join('/')}?`,
+            texto: `Some de todas as áreas deste evento e não dá para desfazer.${tipoEvento(ev.escalas[0].titulo) !== 'CULTO' ? ' Quem foi chamado será avisado do cancelamento.' : ''}`,
+            sim: 'Apagar evento', nao: 'Manter evento' })) return;
         const btn = document.getElementById('btnApagar');
         btn.disabled = true;
         try {
             const r = await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'DELETE', headers: getHeaders })));
             if (!r.every(x => x.ok)) throw new Error('recusado');
             fecharJanela('janelaEvento'); inicializarDashboard();
-        } catch (e) { alert('Não foi possível apagar. Tente de novo.'); }
+            notificar(`“${ev.titulo}” foi apagado.`);
+        } catch (e) { notificar('Não foi possível apagar. Tente de novo.', { erro: true }); }
         finally { btn.disabled = false; }
     }
 
@@ -629,7 +632,8 @@
             const r = await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'PUT', headers: postHeaders, body: JSON.stringify({ ...e, titulo: prefixoDe(e.titulo) + titulo, data, confirmacoes: null }) })));
             if (!r.every(x => x.ok)) throw new Error('recusado');
             fecharJanela('janelaEditar'); inicializarDashboard();
-        } catch (e) { alert('Não foi possível salvar. Tente de novo.'); }
+            notificar(`“${titulo}” foi salvo.`);
+        } catch (e) { notificar('Não foi possível salvar. Tente de novo.', { erro: true }); }
         finally { btn.disabled = false; }
     }
 
@@ -737,7 +741,8 @@
             document.getElementById('evTitulo').value = ''; document.getElementById('evData').value = ''; document.getElementById('evHora').value = '';
             document.querySelectorAll('[name="evNivel"]').forEach(r => { r.checked = false; }); ministerios.clear(); trocarEscolha();
             inicializarDashboard();
-        } catch (e) { alert('Não foi possível agendar. Tente de novo.'); }
+            notificar(`“${titulo}” foi agendado.`);
+        } catch (e) { notificar('Não foi possível agendar. Tente de novo.', { erro: true }); }
         finally { btn.disabled = false; }
     }
 
@@ -764,7 +769,7 @@
         if (focoAntes && document.contains(focoAntes)) focoAntes.focus();
     }
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') document.querySelectorAll('.janela-fundo').forEach(j => { if (j.style.display === 'flex') fecharJanela(j.id); });
+        if (e.key === 'Escape' && !document.querySelector('dialog[open], .recados > *')) document.querySelectorAll('.janela-fundo').forEach(j => { if (j.style.display === 'flex') fecharJanela(j.id); });
     });
 
     function toggleMenu() {

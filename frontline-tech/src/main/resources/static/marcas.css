@@ -221,3 +221,56 @@ html.marca-base .selo-tudo { background: var(--amarelo); color: #14082e; border-
 .avisos.novidades p { color: var(--texto); }
 body:has(.novidades:not([hidden])) [data-avisos="convite"] { display: none; }
 @media (max-width: 700px) { .avisos.novidades { align-items: center; } }
+
+/* ---------- Passagem de uma tela para outra: o menu fica parado e só o conteúdo troca ---------- */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* Na troca de claro/escuro e ao abrir uma janela quem anima é a tela inteira, menu junto */
+html:not(.trocando-modo, .abrindo) #sidebar { view-transition-name: menu; }
+html:not(.trocando-modo, .abrindo) .mobile-header { view-transition-name: topo; }
+html:not(.trocando-modo, .abrindo)::view-transition-group(*), html:not(.trocando-modo, .abrindo)::view-transition-old(*), html:not(.trocando-modo, .abrindo)::view-transition-new(*) { animation-duration: .22s; }
+::view-transition { pointer-events: none; } /* dá para tocar sem esperar o fim */
+@supports selector(:active-view-transition) { .main-content { animation: none; } } /* a passagem já é a entrada */
+
+/* O cartão tocado cresce e vira a janela (mostrarJanela, em ui.js) */
+html.abrindo .genie-modal { transition: none !important; }
+html.abrindo::view-transition-group(janela) { animation-duration: .3s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+html.abrindo::view-transition-old(janela), html.abrindo::view-transition-new(janela) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* ---------- Recados e perguntas (notificar e perguntar, em ui.js) ---------- */
+.recados { position: fixed; z-index: 4000; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.recado-tela { pointer-events: auto; display: flex; align-items: center; gap: 12px; box-sizing: border-box; max-width: min(100%, 560px); padding: 6px 6px 6px 18px; border: 2px solid var(--texto); border-radius: 12px; background: var(--texto); color: var(--fundo); animation: recadoEntra .26s cubic-bezier(.16,1,.3,1); }
+.recado-tela p { margin: 0; padding: 8px 0; font: 600 15px/1.4 var(--fonte-texto); overflow-wrap: anywhere; min-width: 0; }
+.recado-tela.erro { background: var(--superficie); color: var(--texto); border-color: var(--perigo); }
+.recado-tela.erro > i { color: var(--perigo); }
+.recado-tela button { flex: none; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 15px; cursor: pointer; }
+.recado-tela .desfazer { padding: 0 10px; font-family: var(--fonte-titulo); font-weight: 800; text-transform: var(--caixa-titulo); text-decoration: underline; text-underline-offset: 3px; }
+.recado-tela button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.recado-tela button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+@keyframes recadoEntra { from { opacity: 0; transform: translateY(12px); } }
+
+.pergunta { margin: auto; box-sizing: border-box; width: min(480px, calc(100vw - 32px)); max-height: 88dvh; padding: 26px; border: 2px solid var(--borda); border-radius: 14px; background: var(--superficie); color: var(--texto); overscroll-behavior: contain; }
+.pergunta[open] { animation: recadoEntra .26s cubic-bezier(.16,1,.3,1); }
+.pergunta::backdrop { background: rgba(17,17,17,.6); }
+.pergunta h2 { margin: 0 0 10px; font: 800 22px/1.2 var(--fonte-titulo); text-transform: var(--caixa-titulo); letter-spacing: var(--track-titulo); text-wrap: balance; overflow-wrap: anywhere; color: var(--texto); }
+.pergunta p { margin: 0; font: 400 16px/1.5 var(--fonte-texto); color: var(--texto-suave); text-wrap: pretty; }
+.pergunta form > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+html[class*="marca-"] .pergunta button { min-height: 48px; padding: 0 18px; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font: 800 15px/1.2 var(--fonte-titulo); text-transform: uppercase; cursor: pointer; }
+html[class*="marca-"] .pergunta button[value=sim] { border-color: var(--primary); background: var(--primary); color: var(--no-primary); }
+html[class*="marca-"] .pergunta button.perigo[value=sim] { border-color: var(--perigo); background: var(--perigo); color: var(--fundo); }
+html[class*="marca-"] .pergunta button:hover { filter: brightness(1.1); }
+.pergunta button:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+html.marca-beone .pergunta h2 { font-weight: 400; font-size: 26px; }
+html.marca-beone .pergunta button, html.marca-beone .recado-tela .desfazer { font-weight: 400; letter-spacing: .05em; }
+html.marca-beone .pergunta button { border-radius: 4px; }
+html.marca-base .pergunta button { border-radius: 999px; }
+html.marca-frontline .pergunta h2 { font-weight: 900; font-size: 19px; }
+html.marca-frontline .pergunta button, html.marca-frontline .recado-tela .desfazer { font-weight: 900; font-size: 12px; }
+@media (max-width: 480px) { .pergunta form > div { flex-direction: column-reverse; } }
+
+/* ---------- Enquanto carrega: o lugar dos cartões já aparece, e nada pula ---------- */
+.esqueleto { display: grid; gap: 14px; }
+.esqueleto i { display: block; height: var(--alto, 96px); box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--borda) 40%, transparent); border-radius: 12px; background: var(--superficie-2); animation: respira 1.4s ease-in-out infinite alternate; }
+.repertorio-grid .esqueleto, .duas .esqueleto { display: contents; }
+@keyframes respira { from { opacity: .75; } to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .recado-tela, .pergunta[open], .esqueleto i { animation: none; } }

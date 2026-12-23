@@ -135,7 +135,7 @@
     </div>
 
     <div class="repertorio-grid" id="gridLouvores">
-        <p style="color: var(--texto-suave);">Carregando repertório...</p>
+        <div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 280px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
 </main>
 
@@ -316,7 +316,7 @@
             const res = await fetch('/api/louvores', { cache: 'no-store' });
             louvoresDB = await res.json();
             renderizarGrid();
-        } catch (e) { console.error("Erro", e); }
+        } catch (e) { console.error("Erro", e); document.getElementById('gridLouvores').innerHTML = '<p style="color: var(--texto-suave);">Não foi possível carregar o repertório. Confira a internet e abra a tela de novo.</p>'; }
     }
 
     function renderizarGrid() {
@@ -381,13 +381,7 @@
         configurarLink('btnVs', louvor.linkVs);
         configurarLink('btnYoutube', louvor.linkYoutube);
 
-        const modal = document.getElementById('genieModal');
-        modal.style.transformOrigin = `${event.clientX}px ${event.clientY}px`;
-        modal.style.left = '50%'; modal.style.top = '50%';
-        modal.style.transform = 'translate(-50%, -50%) scale(0)';
-        document.getElementById('genieOverlay').classList.add('active');
-
-        setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
+        mostrarJanela(document.getElementById('genieModal'), document.getElementById('genieOverlay'), event);
     }
 
     function fecharGenie() {
@@ -480,28 +474,34 @@
             linkYoutube: document.getElementById('linkYoutube').value
         };
 
-        if(!dados.titulo) return alert('O título é obrigatório!');
+        if(!dados.titulo) return notificar('Escreva o título do louvor.', { erro: true, campo: 'titulo' });
 
         const url = idEditando ? `/api/louvores/${idEditando}` : '/api/louvores';
         const metodo = idEditando ? 'PUT' : 'POST';
 
-        const res = await fetch(url, { method: metodo, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(dados) });
+        const res = await fetch(url, { method: metodo, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(dados) }).catch(() => null);
 
-        if(res.ok) {
+        if(res?.ok) {
             fecharFormulario();
             carregarLouvores();
+            notificar(`“${dados.titulo}” foi salvo no repertório.`);
         } else {
-            alert(res.status === 409 ? await res.text() : 'Não foi possível salvar. Tente de novo.');
+            notificar(res?.status === 409 ? await res.text() : 'Não foi possível salvar. Tente de novo.', { erro: true });
         }
     }
 
     async function excluirLouvor() {
         if(!idEditando) return;
-        if(confirm('Tem certeza que deseja apagar este louvor?')) {
-            const res = await fetch(`/api/louvores/${idEditando}`, { method: 'DELETE' });
-            if(res.ok) { fecharFormulario(); carregarLouvores(); }
-            else alert(res.status === 409 ? await res.text() : 'Não foi possível apagar. Tente de novo.');
-        }
+        const louvor = louvoresDB.find(l => l.id == idEditando);
+        const res = await fetch(`/api/louvores/${idEditando}`, { method: 'DELETE' }).catch(() => null);
+        if (!res?.ok) return notificar(res?.status === 409 ? await res.text() : 'Não foi possível apagar. Tente de novo.', { erro: true });
+        fecharFormulario(); carregarLouvores();
+        // As escalas guardam a música pelo título: cadastrar de novo devolve tudo ao lugar
+        notificar(`“${louvor.titulo}” saiu do repertório.`, { desfazer: async () => {
+            const volta = await fetch('/api/louvores', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(louvor) }).catch(() => null);
+            if (volta?.ok) { carregarLouvores(); notificar(`“${louvor.titulo}” voltou ao repertório.`); }
+            else notificar(`Não foi possível trazer “${louvor.titulo}” de volta. Cadastre de novo.`, { erro: true });
+        } });
     }
 
     carregarSidebar();

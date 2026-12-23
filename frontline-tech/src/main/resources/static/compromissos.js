@@ -31,7 +31,7 @@
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resposta }) })));
       if (!r.every(x => x.ok)) throw new Error(await r.find(x => !x.ok).text());
       return true;
-    } catch (e) { console.error(e); alert('Não foi possível guardar a sua resposta. Tente de novo.'); return false; }
+    } catch (e) { console.error(e); notificar('Não foi possível guardar a sua resposta. Tente de novo.', { erro: true }); return false; }
   }
 
   function areaDeResposta(g, user, mudando) {

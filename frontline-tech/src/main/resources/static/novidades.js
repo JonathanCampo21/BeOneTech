@@ -8,10 +8,13 @@
         ['Trocar o nome não desfaz mais as escalas', 'Ao mudar o nome em Meu perfil, as suas escalas, respostas e ausências vão junto.'],
         ['Todas as suas funções na escala', 'Quem serve em duas funções no mesmo dia vê as duas nos detalhes, no Início.'],
         ['Links do repertório abrem mesmo sem https://', 'Cifra, letra, YouTube e multitrack funcionam do jeito que foram colados.'],
+        ['Avisos com a cara do site', 'Os recados aparecem no pé da tela, na letra e na cor de cada área. Se algo der errado, o aviso fica até você fechar.'],
+        ['Trocar de tela ficou mais suave', 'O menu fica parado e só o conteúdo muda. O cartão tocado cresce e vira a janela de detalhes.'],
       ],
       lideranca: [
         ['Cargo preservado ao dar uma senha', 'Escolher a pessoa em Usuários já mostra o cargo dela. Tirar a liderança de alguém pede confirmação.'],
         ['Avisos quando algo não salva', 'Escalas, repertório e Visão geral dizem o motivo e deixam tentar de novo.'],
+        ['Desfazer', 'Apagou um louvor ou tirou alguém do ministério sem querer? O recado traz o botão Desfazer por alguns segundos.'],
       ] },
     { data: '2026-12-21',
       todos: [

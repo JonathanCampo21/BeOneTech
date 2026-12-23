@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (this.getAttribute('href') === '#' || this.classList.contains('btn-sair') || this.classList.contains('active')) {
                 return;
             }
+            if ('onpagereveal' in window) return; // o navegador faz a passagem (marcas.css)
 
             e.preventDefault();
             const destino = this.href;
@@ -174,14 +175,14 @@ document.addEventListener("DOMContentLoaded", () => {
         document.head.appendChild(style);
 
         window.enviarZap = function() { 
-            alert("Modo Demonstração: O envio de mensagens está desabilitado."); 
+            notificar('Modo demonstração: o envio de mensagens está desligado.');
             return false; 
         };
         
         const originalOpen = window.open;
         window.open = function(url, target, features) {
             if (url && (url.includes('whatsapp.com') || url.includes('wa.me'))) {
-                alert('Modo Demonstração: O envio de mensagens está desabilitado.');
+                notificar('Modo demonstração: o envio de mensagens está desligado.');
                 return null;
             }
             return originalOpen(url, target, features);

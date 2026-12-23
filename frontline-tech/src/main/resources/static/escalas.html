@@ -480,7 +480,7 @@
         ajustarAcessos();
         
         desenharCalendario();
-        document.getElementById('containerEscalas').innerHTML = '<p style="color: var(--texto-suave); font-style: italic; text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Sincronizando agenda com a nuvem...</p>';
+        document.getElementById('containerEscalas').innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 190px"><i></i><i></i><i></i></div>';
         
         await carregarDadosDoServidor();
         desenharCalendario();
@@ -704,7 +704,7 @@
         nome.value = nome.value.trim();
         if (![nome, dia, hora].every(c => c.reportValidity())) return; // o navegador aponta o campo que falta
         const titulo = comHora(nome.value, hora.value), data = dia.value;
-        if (!convidados.size) return alert('Chame pelo menos uma pessoa.');
+        if (!convidados.size) return notificar('Chame pelo menos uma pessoa.', { erro: true });
         const antiga = idReuniaoEditada && escalasDB.find(e => e.id === idReuniaoEditada);
         // Marcada pela chefia geral é reunião de equipe comum; pelo líder, fica entre ele, a equipe e o Frontline
         const reservada = ehLiderFrontline(user, deptAtual) || lideranca(user).includes(deptAtual);
@@ -721,8 +721,8 @@
             fecharReuniao();
             dataFoco = new Date(Number(data.slice(0, 4)), Number(data.slice(5, 7)) - 1, 1);
             await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
-            if (!antiga) alert(`Reunião marcada. Já aparece no Início de ${n === 1 ? '1 pessoa' : n + ' pessoas'}, pedindo confirmação.`);
-        } catch (e) { console.error(e); alert('Não foi possível salvar a reunião. Tente de novo.'); }
+            if (!antiga) notificar(`Reunião marcada. Já aparece no Início de ${n === 1 ? '1 pessoa' : n + ' pessoas'}, pedindo confirmação.`);
+        } catch (e) { console.error(e); notificar('Não foi possível salvar a reunião. Tente de novo.', { erro: true }); }
         finally { btn.disabled = false; }
     }
 
@@ -781,7 +781,7 @@
 
     async function salvarEscala() {
         const t = document.getElementById('tituloEscala').value; const d = document.getElementById('dataEscala').value;
-        if(!t || !d) return alert("Preencha o Título e a Data!");
+        if(!t || !d) return notificar('Preencha o título e a data.', { erro: true, campo: t ? 'dataEscala' : 'tituloEscala' });
 
         // Sem as confirmações: o servidor guarda as respostas que já chegaram
         const dados = JSON.stringify({ 
@@ -801,7 +801,8 @@
             fecharPrancheta();
             const [ano, mes] = d.split('-'); dataFoco = new Date(parseInt(ano), parseInt(mes) - 1, 1);
             await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
-        } else alert(res?.status === 409 ? await res.text() : 'Não foi possível salvar a escala. Confira a internet e tente de novo.');
+            notificar('Escala publicada.');
+        } else notificar(res?.status === 409 ? await res.text() : 'Não foi possível salvar a escala. Confira a internet e tente de novo.', { erro: true });
         
         btn.innerHTML = '<i class="fas fa-save"></i> Publicar Escala';
         btn.disabled = false;
@@ -923,13 +924,7 @@
             if(elRepertorio) elRepertorio.innerHTML = htmlRepertorio;
         }
 
-        const modal = document.getElementById('escalaModal');
-        if(event) modal.style.transformOrigin = `${event.clientX}px ${event.clientY}px`;
-        modal.style.left = '50%'; modal.style.top = '50%';
-        modal.style.transform = 'translate(-50%, -50%) scale(0)';
-        document.getElementById('escalaOverlay').classList.add('active');
-
-        setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
+        mostrarJanela(document.getElementById('escalaModal'), document.getElementById('escalaOverlay'), event);
     }
 
     function fecharGenie() {
@@ -955,13 +950,7 @@
         configurarLink('btnVs', louvor.linkVs);
         configurarLink('btnYoutube', louvor.linkYoutube);
 
-        const modal = document.getElementById('louvorModal');
-        modal.style.transformOrigin = `${event.clientX}px ${event.clientY}px`;
-        modal.style.left = '50%'; modal.style.top = '50%';
-        modal.style.transform = 'translate(-50%, -50%) scale(0)';
-        document.getElementById('louvorOverlay').classList.add('active');
-
-        setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
+        mostrarJanela(document.getElementById('louvorModal'), document.getElementById('louvorOverlay'), event);
     }
 
     function fecharLouvorGenie() {
@@ -985,7 +974,7 @@
         else if (soGestor) isChefiaLocal = true;
         
         if (!isChefiaLocal) {
-            alert("Acesso Restrito: Apenas a liderança do ministério pode gerar o relatório mensal.");
+            notificar('Só a liderança do ministério baixa o relatório do mês.', { erro: true });
             return; 
         }
 
@@ -1002,8 +991,8 @@
                 const a = document.createElement('a');
                 a.href = url; a.download = `escala-${deptAtual.replace(':', '-')}-mensal-${mesFormatado}.pdf`;
                 document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
-            } else { alert("Nenhuma escala encontrada para este mês ou erro no servidor."); }
-        } catch (e) { alert("Erro de conexão ao gerar o PDF mensal."); }
+            } else { notificar('Não há escala neste mês, ou o servidor não respondeu. Tente de novo.', { erro: true }); }
+        } catch (e) { notificar('Não foi possível falar com o servidor. Confira a internet e tente de novo.', { erro: true }); }
     }
 
     async function baixarPdfIndividual(id) {
@@ -1016,8 +1005,8 @@
                 const a = document.createElement('a');
                 a.href = url; a.download = `escala-${deptAtual.replace(':', '-')}-culto-${id}.pdf`; 
                 document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
-            } else { alert("O servidor recusou a emissão do PDF."); }
-        } catch (e) { alert("Erro de conexão ao tentar gerar o PDF."); }
+            } else { notificar('Não foi possível gerar o PDF. Tente de novo.', { erro: true }); }
+        } catch (e) { notificar('Não foi possível falar com o servidor. Confira a internet e tente de novo.', { erro: true }); }
     }
 
     function enviarZap(id) {
@@ -1035,9 +1024,11 @@
     }
 
     async function excluirEscala(id) {
-        const reuniao = tipoEvento(escalasDB.find(e => e.id == id)?.titulo) === 'EQUIPE';
-        if (!confirm(reuniao ? 'Cancelar esta reunião? Ela some do Início de todos, e quem foi chamado será avisado do cancelamento.'
-            : 'Atenção: Tem certeza que deseja deletar esta escala permanentemente?')) return;
+        const escala = escalasDB.find(e => e.id == id), reuniao = tipoEvento(escala?.titulo) === 'EQUIPE';
+        const nome = `“${tituloLimpo(escala?.titulo || '')}”`;
+        if (!await perguntar(reuniao
+            ? { titulo: `Cancelar ${nome}?`, texto: 'A reunião some do Início de todos, e quem foi chamado será avisado.', sim: 'Cancelar reunião', nao: 'Manter reunião' }
+            : { titulo: `Apagar ${nome}?`, texto: 'A equipe, o repertório e as respostas vão junto. Não dá para desfazer.', sim: 'Apagar escala', nao: 'Manter escala' })) return;
         
         try {
             const res = await fetch(`/api/escalas/${id}`, { method: 'DELETE', headers: getHeaders });
@@ -1045,11 +1036,12 @@
                 await carregarDadosDoServidor();
                 desenharCalendario();
                 renderizarEscalas();
+                notificar(reuniao ? 'Reunião cancelada.' : 'Escala apagada.');
             } else {
-                alert("Erro ao tentar excluir a escala.");
+                notificar(res.status === 409 ? await res.text() : 'Não foi possível apagar. Tente de novo.', { erro: true });
             }
         } catch (e) {
-            alert("Erro de conexão com o servidor.");
+            notificar('Não foi possível falar com o servidor. Confira a internet e tente de novo.', { erro: true });
         }
     }
 
@@ -1080,7 +1072,7 @@
         // O link foi parar com outra pessoa: um novo, e o antigo para de funcionar
         document.getElementById('btnTrocarAgenda').onclick = async () => {
             const msg = aviso.querySelector('.agenda-copiado');
-            if (!confirm('Gerar um link novo? O antigo para de funcionar, e o calendário onde você já adicionou as escalas para de atualizar: adicione de novo depois.')) return;
+            if (!await perguntar({ titulo: 'Gerar um link novo?', texto: 'O antigo para de funcionar, e o calendário onde você já adicionou as escalas para de atualizar. Depois, adicione de novo.', sim: 'Gerar link novo', nao: 'Manter o atual', perigo: false })) return;
             try {
                 const res = await fetch('/api/agenda/novo-link', { method: 'POST' });
                 if (!res.ok) throw new Error();

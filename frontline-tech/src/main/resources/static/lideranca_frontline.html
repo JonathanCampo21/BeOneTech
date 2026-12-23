@@ -129,7 +129,7 @@
 
         <section class="caixa" aria-labelledby="tLista">
             <h2 id="tLista">Quem lidera hoje</h2>
-            <ul class="lideres" id="lideres"><li class="vazio">Carregando…</li></ul>
+            <ul class="lideres" id="lideres"><li><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i><i></i></div></li></ul>
         </section>
     </div>
 </div>
@@ -254,7 +254,7 @@
             $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
         }
-        if (!confirm(`Tirar ${m.nome} da liderança ${ehUnidade() ? daUnidade(area) : 'de ' + nomeDaArea(area)}? O cadastro e as funções da pessoa continuam.`)) return;
+        if (!await perguntar({ titulo: `Tirar ${m.nome} da liderança ${ehUnidade() ? daUnidade(area) : 'de ' + nomeDaArea(area)}?`, texto: 'O cadastro e as funções da pessoa continuam.', sim: 'Tirar da liderança', nao: 'Manter' })) return;
         b.disabled = true;
         try {
             if (ehUnidade()) await api(`/api/membros/${m.id}/lideranca-unidade?unidade=${area}`, { method: 'DELETE' });

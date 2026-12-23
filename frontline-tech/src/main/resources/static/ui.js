@@ -22,6 +22,7 @@
 
     document.addEventListener('keydown', e => {
         const alvo = e.target;
+        if (document.querySelector('dialog[open]')) return; // a pergunta aberta cuida do próprio teclado
         if ((e.key === 'Enter' || e.key === ' ') && alvo.getAttribute?.('role') === 'button' && alvo.tagName !== 'BUTTON') {
             e.preventDefault();
             alvo.click();
@@ -36,6 +37,8 @@
             return;
         }
         if (e.key !== 'Escape') return;
+        const recado = document.querySelector('.recados > :last-child');
+        if (recado) { recado.remove(); return; }
         const sidebar = document.getElementById('sidebar');
         if (sidebar?.classList.contains('active') && typeof window.toggleMenu === 'function') {
             window.toggleMenu();
@@ -93,6 +96,7 @@
             document.querySelectorAll('.sidebar a.active').forEach(x => { if (x !== a) { x.classList.remove('active'); x.removeAttribute('aria-current'); } });
             a.classList.add('active');
             if (e.defaultPrevented) return; // o auth.js já faz a saída nas telas antigas
+            if ('onpagereveal' in window) return; // aqui o navegador passa de uma tela à outra com o menu parado (marcas.css)
             e.preventDefault();
             const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
             document.querySelector('.main-content, .pagina')?.classList.add('saindo');
@@ -145,6 +149,84 @@ window.revelar = function (el, abrir, depois) {
         abrir ? { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' } : { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' });
     a.finished.then(fim, () => {}).finally(() => { el.style.overflow = ''; });
 };
+
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Recado no pé da tela, com a letra e a cor da marca. O de erro fica até a pessoa fechar; os outros somem sozinhos.
+// { erro: true, campo: 'id do campo a corrigir', desfazer: função, naProxima: true (aparece na tela que abrir a seguir) }
+window.notificar = function (texto, { erro, campo, desfazer, naProxima } = {}) {
+    if (naProxima) return sessionStorage.setItem('recado', texto);
+    let caixa = document.querySelector('.recados');
+    if (!caixa) document.body.append(caixa = Object.assign(document.createElement('div'), { className: 'recados' }));
+    caixa.querySelectorAll('.erro').forEach(r => r.remove()); // o recado novo já conta como ficou
+    const recado = Object.assign(document.createElement('div'), { className: 'recado-tela' + (erro ? ' erro' : '') });
+    recado.setAttribute('role', erro ? 'alert' : 'status');
+    recado.innerHTML = `<i class="fas ${erro ? 'fa-circle-exclamation' : 'fa-check'}" aria-hidden="true"></i><p></p>${desfazer ? '<button type="button" class="desfazer">Desfazer</button>' : ''}<button type="button" class="fechar-recado" aria-label="Fechar aviso"><i class="fas fa-times" aria-hidden="true"></i></button>`;
+    caixa.append(recado);
+    recado.querySelector('p').textContent = texto; // depois de entrar na tela, para o leitor de tela anunciar
+    recado.querySelector('.fechar-recado').onclick = () => recado.remove();
+    if (desfazer) recado.querySelector('.desfazer').onclick = () => { recado.remove(); desfazer(); };
+    if (campo) document.getElementById(campo)?.focus();
+    if (erro) return;
+    let relogio;
+    const contar = () => { clearTimeout(relogio); relogio = setTimeout(() => recado.remove(), desfazer ? 8000 : 5000); };
+    // Com o mouse ou o teclado no recado, ele espera
+    ['pointerenter', 'focusin'].forEach(q => recado.addEventListener(q, () => clearTimeout(relogio)));
+    ['pointerleave', 'focusout'].forEach(q => recado.addEventListener(q, contar));
+    contar();
+};
+document.addEventListener('DOMContentLoaded', () => {
+    const texto = sessionStorage.getItem('recado');
+    if (texto) { sessionStorage.removeItem('recado'); notificar(texto); }
+});
+
+// Pergunta antes do que não tem volta: if (!await perguntar({ titulo, texto, sim: 'Apagar louvor', nao: 'Manter' })) return;
+// O foco começa na resposta que não muda nada; Esc é o mesmo que ela.
+window.perguntar = ({ titulo, texto = '', sim, nao = 'Cancelar', perigo = true }) => new Promise(responder => {
+    const d = Object.assign(document.createElement('dialog'), { className: 'pergunta' });
+    d.innerHTML = '<form method="dialog"><h2 id="perguntaTitulo"></h2><p></p><div><button value="nao" autofocus></button><button value="sim"></button></div></form>';
+    d.setAttribute('aria-labelledby', 'perguntaTitulo');
+    d.querySelector('h2').textContent = titulo;
+    d.querySelector('p').textContent = texto;
+    d.querySelector('p').hidden = !texto;
+    d.querySelector('[value=nao]').textContent = nao;
+    d.querySelector('[value=sim]').textContent = sim;
+    d.querySelector('[value=sim]').classList.toggle('perigo', perigo);
+    d.addEventListener('close', () => { d.remove(); responder(d.returnValue === 'sim'); });
+    document.body.append(d);
+    d.showModal();
+});
+
+// Janela de detalhes (escala, louvor): o cartão tocado cresce e vira a janela. Sem suporte, ela cresce do meio.
+window.mostrarJanela = function (janela, fundo, clique) {
+    const cartao = clique?.target?.closest?.('.escala-musica-item, .louvor-card, .escala-card, .escala-mini-card, .compromisso');
+    const abrir = () => {
+        Object.assign(janela.style, { transform: 'translate(-50%, -50%) scale(1)', opacity: '1' });
+        fundo.classList.add('active');
+    };
+    Object.assign(janela.style, { left: '50%', top: '50%', transformOrigin: 'center', transform: 'translate(-50%, -50%) scale(0)' });
+    if (!cartao || !document.startViewTransition || semMovimento()) return setTimeout(abrir, 10);
+    const raiz = document.documentElement;
+    raiz.classList.add('abrindo');
+    cartao.style.viewTransitionName = 'janela';
+    const vez = mostrarJanela.vez = document.startViewTransition(() => {
+        cartao.style.viewTransitionName = '';
+        janela.style.viewTransitionName = 'janela';
+        abrir();
+    });
+    vez.ready.catch(() => {}); // outro toque no meio interrompe só o movimento
+    vez.finished.finally(() => {
+        janela.style.viewTransitionName = '';
+        if (mostrarJanela.vez === vez) raiz.classList.remove('abrindo');
+    });
+};
+
+// Encostou no link, o navegador já busca a próxima página (só a página, sem rodar nada dela). Quem não conhece, ignora.
+if (HTMLScriptElement.supports?.('speculationrules')) {
+    document.head.append(Object.assign(document.createElement('script'), { type: 'speculationrules', textContent: JSON.stringify({
+        prefetch: [{ where: { and: [{ href_matches: '/*.html' }, { not: { href_matches: '/login.html' } }] }, eagerness: 'moderate' }],
+    }) }));
+}
 
 // App instalável (PWA): registra o service worker
 if ('serviceWorker' in navigator) {

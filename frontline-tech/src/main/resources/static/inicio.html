@@ -208,7 +208,7 @@
         <div data-avisos="convite" style="margin-bottom: 24px;" hidden></div>
         <div id="listaCompromissos"></div>
         <div id="listaMinhasEscalas">
-            <p style="color: var(--texto-suave); font-style: italic;">Buscando escalas na rede...</p>
+            <div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i><i></i></div>
         </div>
     </div>
 
@@ -705,14 +705,9 @@
         }
 
         const modal = document.getElementById('escalaModal');
-        modal.style.transformOrigin = `${event.clientX}px ${event.clientY}px`;
-        modal.style.left = '50%'; modal.style.top = '50%';
-        modal.style.transform = 'translate(-50%, -50%) scale(0)';
-        document.getElementById('escalaOverlay').classList.add('active');
+        mostrarJanela(modal, document.getElementById('escalaOverlay'), event);
         voltarFoco = document.activeElement; // ao fechar, o teclado volta para o botão que abriu
         modal.querySelector('.btn-close-genie').focus({ preventScroll: true });
-
-        setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
     }
 
     async function responderEscala(resposta) {
@@ -792,10 +787,10 @@
                 }
                 if (res && !res.ok) recusa = (await res.text()) || 'Não foi possível salvar.';
             }
-            alert(recusa ? 'Parte da presença não foi salva: ' + recusa : 'Presença salva. Já aparece na Visão geral.');
+            notificar(recusa ? 'Parte da presença não foi salva: ' + recusa : 'Presença salva. Já aparece na Visão geral.', { erro: !!recusa });
             fecharEscalaModal(); 
         } catch (e) {
-            alert('Erro de conexão ao salvar chamada.');
+            notificar('Não foi possível salvar a presença. Confira a internet e tente de novo.', { erro: true });
         } finally {
             btn.innerHTML = '<i class="fas fa-save"></i> Salvar Alterações'; btn.disabled = false;
         }
@@ -818,13 +813,7 @@
         configurarLink('btnVs', louvor.linkVs);
         configurarLink('btnYoutube', louvor.linkYoutube);
 
-        const modal = document.getElementById('louvorModal');
-        modal.style.transformOrigin = `${event.clientX}px ${event.clientY}px`;
-        modal.style.left = '50%'; modal.style.top = '50%';
-        modal.style.transform = 'translate(-50%, -50%) scale(0)';
-        document.getElementById('louvorOverlay').classList.add('active');
-
-        setTimeout(() => { modal.style.transform = 'translate(-50%, -50%) scale(1)'; modal.style.opacity = '1'; }, 10);
+        mostrarJanela(document.getElementById('louvorModal'), document.getElementById('louvorOverlay'), event);
     }
 
     function fecharLouvorGenie() {

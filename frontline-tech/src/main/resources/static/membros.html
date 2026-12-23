@@ -141,7 +141,7 @@
         <input type="text" id="buscaMembro" class="search-input" placeholder="Pesquisar nesta extensão..." onkeyup="renderizarListaMembros()">
     </div>
 
-    <div id="containerMembros">
+    <div id="containerMembros"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 92px"><i></i><i></i><i></i><i></i></div>
         <p style="text-align: center; color: var(--text-dim);">Buscando equipe no servidor...</p>
     </div>
 </main>
@@ -393,14 +393,14 @@
             const funcaoNovaDesteDepto = funcoesSelecionadas.join(', ');
 
             if(!nome) {
-                alert("Por favor, preencha o nome do membro.");
+                notificar('Escreva o nome da pessoa.', { erro: true, campo: 'nomeMembro' });
                 return;
             }
             
             const baseAtual = idMembroSendoEditado ? membrosDB.find(item => item.id == idMembroSendoEditado) : membroEncontradoNoScanner;
             const doFrontline = !!baseAtual && ehLiderFrontline(baseAtual, deptAtual);
             if(cargoSelecionado !== 'CONVIDADO' && !doFrontline && funcoesSelecionadas.length === 0) {
-                alert("Selecione ao menos uma função para ele neste ministério.");
+                notificar('Escolha pelo menos uma função neste ministério.', { erro: true });
                 return;
             }
 
@@ -480,14 +480,14 @@
                     : "Membro criado com sucesso! Entre em contato com o Jonathan Campos para ele cadastrar o membro no sistema.";
                 resetarFormulario(); 
                 carregarMembros(); 
-                alert(aviso);
+                notificar(aviso);
             } else {
                 const txt = await res.text();
-                alert("O servidor recusou salvar. Erro: " + txt);
+                notificar(txt || 'Não foi possível salvar. Tente de novo.', { erro: true });
             }
         } catch (e) {
             console.error("Erro interno no botão: ", e);
-            alert("Deu erro interno. Verifique o F12 do navegador.");
+            notificar('Não foi possível falar com o servidor. Confira a internet e tente de novo.', { erro: true });
         } finally {
             btn.innerHTML = textoOriginal;
             btn.disabled = false;
@@ -505,8 +505,9 @@
         const temOutroPapel = !['MEMBRO', 'LIDER'].includes(String(membro.cargo || 'MEMBRO').toUpperCase())
             || lideraUnidade(membro).length || gestao(membro).length || lideranca(membro).some(d => d !== deptAtual);
         if (deptsRestantes.length > 0 || temOutroPapel) {
-            if (confirm(`${nomeMembro} ${deptsRestantes.length ? 'atua em outros ministérios' : 'tem outra função no sistema'}. Deseja apenas REMOVER o acesso ao ${configDe(deptAtual).nome}?`)) {
-                
+            const area = configDe(deptAtual).nome, lideraAqui = lideranca(membro).includes(deptAtual);
+            // Sai na hora, com "Desfazer". Quem lidera aqui perde a liderança: aí pergunta antes
+            if (!lideraAqui || await perguntar({ titulo: `Tirar ${nomeMembro} de ${area}?`, texto: 'A pessoa também deixa de liderar aqui. O cadastro continua.', sim: 'Tirar do ministério', nao: 'Manter' })) {
                 let mochilaDeLider = lideranca(membro);
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
                 let cargoFinal = membro.cargo;
@@ -520,12 +521,20 @@
                 };
 
                 const res = await fetch(`/api/membros/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payloadAtualizado) });
-                if(res.ok) carregarMembros(); else alert(await res.text());
+                if (!res.ok) return notificar(await res.text(), { erro: true });
+                carregarMembros();
+                notificar(`${nomeMembro} saiu de ${area}.`, { desfazer: async () => {
+                    const volta = await fetch(`/api/membros/${id}?departamento=${encodeURIComponent(deptAtual)}`, { method: 'PUT', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ departamentos: membro.departamentos, liderDe: membro.liderDe, cargo: membro.cargo, funcao: membro.funcao }) }).catch(() => null);
+                    if (volta?.ok) { carregarMembros(); notificar(`${nomeMembro} voltou para ${area}.`); }
+                    else notificar(volta ? await volta.text() : `Não foi possível desfazer. Cadastre ${nomeMembro} de novo em ${area}.`, { erro: true });
+                } });
             }
         } else {
-            if (confirm(`Deseja EXCLUIR permanentemente o cadastro de ${nomeMembro} do sistema?`)) {
+            if (await perguntar({ titulo: `Apagar o cadastro de ${nomeMembro}?`, texto: 'A pessoa só está neste ministério e perde o acesso ao sistema. Não dá para desfazer.', sim: 'Apagar cadastro', nao: 'Manter cadastro' })) {
                 const res = await fetch(`/api/membros/${id}`, { method: 'DELETE' });
-                if (res.ok) carregarMembros(); else alert(await res.text());
+                if (!res.ok) return notificar(await res.text(), { erro: true });
+                carregarMembros(); notificar(`O cadastro de ${nomeMembro} foi apagado.`);
             }
         }
     }
