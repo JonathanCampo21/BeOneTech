@@ -589,7 +589,8 @@
         const btn = document.getElementById('btnApagar');
         btn.disabled = true;
         try {
-            await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'DELETE', headers: getHeaders })));
+            const r = await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'DELETE', headers: getHeaders })));
+            if (!r.every(x => x.ok)) throw new Error('recusado');
             fecharJanela('janelaEvento'); inicializarDashboard();
         } catch (e) { alert('Não foi possível apagar. Tente de novo.'); }
         finally { btn.disabled = false; }
@@ -625,7 +626,8 @@
         const btn = document.getElementById('btnSalvarEdicao');
         btn.disabled = true;
         try {
-            await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'PUT', headers: postHeaders, body: JSON.stringify({ ...e, titulo: prefixoDe(e.titulo) + titulo, data, confirmacoes: null }) })));
+            const r = await Promise.all(ev.escalas.map(e => fetch(`/api/escalas/${e.id}`, { method: 'PUT', headers: postHeaders, body: JSON.stringify({ ...e, titulo: prefixoDe(e.titulo) + titulo, data, confirmacoes: null }) })));
+            if (!r.every(x => x.ok)) throw new Error('recusado');
             fecharJanela('janelaEditar'); inicializarDashboard();
         } catch (e) { alert('Não foi possível salvar. Tente de novo.'); }
         finally { btn.disabled = false; }

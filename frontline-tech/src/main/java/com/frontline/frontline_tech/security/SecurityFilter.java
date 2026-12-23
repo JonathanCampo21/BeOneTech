@@ -1,6 +1,5 @@
 package com.frontline.frontline_tech.security;
 
-import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,7 +14,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.Optional;
 
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
@@ -33,20 +31,12 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (token != null) {
             var subject = tokenService.validarToken(token);
 
-            if (!subject.isEmpty()) {
+            // Carimba a hora do acesso (o radar); sem ficha com esse id, não há login
+            // (alguns bancos devolvem 0 quando a hora gravada já era a mesma: aí confere se a ficha existe)
+            if (subject.matches("\\d+") && (membroRepository.registrarAcesso(Long.parseLong(subject), LocalDateTime.now()) > 0
+                    || membroRepository.existsById(Long.parseLong(subject)))) {
                 var authentication = new UsernamePasswordAuthenticationToken(subject, null, Collections.emptyList());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                // ---> MÁGICA DO RADAR <---
-                // Busca o Membro pelo id (subject do token); tokens antigos, com nome, não acham ninguém
-                Optional<Membro> membroOpt = subject.matches("\\d+")
-                        ? membroRepository.findById(Long.parseLong(subject)) : Optional.empty();
-                
-                if (membroOpt.isPresent()) {
-                    Membro membroLogado = membroOpt.get();
-                    membroLogado.setUltimaAtividade(LocalDateTime.now()); // Carimba a hora
-                    membroRepository.save(membroLogado); // Salva no banco!
-                }
             }
         }
 

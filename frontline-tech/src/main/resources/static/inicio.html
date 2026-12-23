@@ -369,12 +369,12 @@
         lines.forEach(linha => {
             let nome = linha; let funcao = '';
             if (linha.includes('(') && linha.includes(')')) {
-                const openIdx = linha.lastIndexOf('('); const closeIdx = inline = linha.lastIndexOf(')');
+                const openIdx = linha.lastIndexOf('('); const closeIdx = linha.lastIndexOf(')');
                 nome = linha.substring(0, openIdx).trim(); funcao = linha.substring(openIdx + 1, closeIdx).trim();
             }
-            if(!nomesParaModal.find(n => n.nome === nome)) {
-                nomesParaModal.push({nome, funcao});
-            }
+            const jaEsta = nomesParaModal.find(n => n.nome === nome);
+            if (!jaEsta) nomesParaModal.push({nome, funcao});
+            else if (funcao) jaEsta.funcao = [jaEsta.funcao, funcao].filter(Boolean).join(', ');
         });
         return nomesParaModal;
     }
@@ -393,7 +393,7 @@
             const primeiroNome = user.nome.split(' ')[0];
             let saudacaoNome = cargoUser === 'PASTOR' ? "Pr. " + primeiroNome : primeiroNome;
 
-            document.getElementById('txtBoasVindas').innerHTML = `Bem-vindo(a), <span class="highlight">${saudacaoNome}</span>`;
+            document.getElementById('txtBoasVindas').innerHTML = `Bem-vindo(a), <span class="highlight">${esc(saudacaoNome)}</span>`;
 
             const cfg = configDe(deptAtual);
             const badge = document.getElementById('nomeDeptBadge');
@@ -460,7 +460,7 @@
                 fetch('/api/indisponibilidade', { headers: getHeaders })
             ]);
             
-            const dataAtual = new Date(); const mesAtual = dataAtual.getMonth(); const anoAtual = dataAtual.getFullYear();
+            const mesAtual = new Date().toLocaleDateString('sv-SE').slice(0, 7); // AAAA-MM no horário daqui
             let membrosDaExtensao = [];
 
             if (resMembros.ok) { 
@@ -471,8 +471,7 @@
             if (resEscalas.ok) {
                 const escalas = await resEscalas.json();
                 const escalasDoMes = escalas.filter(e => {
-                    if(!e.data) return false;
-                    const d = new Date(e.data); return d.getMonth() === mesAtual && d.getFullYear() === anoAtual;
+                    return String(e.data || '').startsWith(mesAtual);
                 });
                 animarNumero('countEscalas', escalasDoMes.length);
             }
@@ -484,7 +483,7 @@
                 faltasDoMesGlobais = faltas.filter(f => {
                     if(!f.data) return false;
                     if(!nomesDestaExtensao.includes(f.nomeMembro.trim().toLowerCase())) return false;
-                    const d = new Date(f.data); return d.getMonth() === mesAtual && d.getFullYear() === anoAtual;
+                    return f.data.startsWith(mesAtual);
                 });
                 animarNumero('countFaltas', faltasDoMesGlobais.length);
             }
@@ -534,7 +533,7 @@
             <div class="escala-mini-card" style="--stack-color: ${cor};" onclick="abrirEscalaModal(${e.id}, event)">
                 <div class="escala-date"><div class="day">${dia}</div><div class="month">${mes}</div></div>
                 <div class="escala-info">
-                    <h4>${iconeSecreto} ${tituloLimpo}</h4>
+                    <h4>${iconeSecreto} ${esc(tituloLimpo)}</h4>
                     <p>${tipoEvento(e.titulo) === 'CULTO' ? 'Clique para ver detalhes e equipe' : 'Clique para ver quem foi chamado'}</p>
                 </div>
             </div>`;
@@ -579,8 +578,8 @@
                 html += `
                 <div style="background: var(--superficie-2); border: 1px solid var(--borda); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <strong style="color: var(--texto); font-size: 14px;">${f.nomeMembro}</strong>
-                        <div style="color: var(--aviso); font-size: 12px; margin-top: 4px; font-weight: bold; text-transform: uppercase;">${f.motivo || 'Indisponível'}</div>
+                        <strong style="color: var(--texto); font-size: 14px;">${esc(f.nomeMembro)}</strong>
+                        <div style="color: var(--aviso); font-size: 12px; margin-top: 4px; font-weight: bold; text-transform: uppercase;">${esc(f.motivo || 'Indisponível')}</div>
                     </div>
                     <div style="background: var(--superficie-2); color: var(--texto); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid var(--borda);">
                         <i class="fas fa-calendar-day"></i> ${d}
@@ -610,7 +609,7 @@
         if(!escalaAtualAberta) return;
 
         const tipo = tipoEvento(escalaAtualAberta.titulo), isReuniao = tipo !== 'CULTO';
-        let tituloLimpo = window.tituloLimpo(escalaAtualAberta.titulo);
+        let tituloLimpo = esc(window.tituloLimpo(escalaAtualAberta.titulo));
         if(isReuniao) tituloLimpo = `<i class="fas ${tipo === 'LIDERANCA' ? 'fa-user-tie' : 'fa-users'}" style="color:var(--aviso);"></i> ${tituloLimpo}`;
 
         document.getElementById('modalEscalaTitulo').innerHTML = tituloLimpo;
@@ -635,7 +634,7 @@
                     if (linha.includes('(') && linha.includes(')')) {
                         const openIdx = linha.lastIndexOf('(');
                         tituloPuro = linha.substring(0, openIdx).trim();
-                        tomInfo = inline = linha.substring(openIdx);
+                        tomInfo = linha.substring(openIdx);
                     }
 
                     const louvorOficial = louvoresGlobais.find(l => l.titulo.toLowerCase().trim() === tituloPuro.toLowerCase().trim());
@@ -645,10 +644,10 @@
 
                     htmlRepertorio += `
                         <div ${isClickable}>
-                            <img src="${img}" class="escala-musica-img">
+                            <img src="${esc(img)}" class="escala-musica-img" alt="">
                             <div class="escala-musica-info">
-                                <h6>${tituloPuro} <span style="color: var(--primary); font-size: 12px;">${tomInfo}</span></h6>
-                                <p>${artista}</p>
+                                <h6>${esc(tituloPuro)} <span style="color: var(--primary); font-size: 12px;">${esc(tomInfo)}</span></h6>
+                                <p>${esc(artista)}</p>
                             </div>
                         </div>`;
                 });
@@ -663,7 +662,6 @@
 
         if (isReuniao) {
             // Todos os chamados, de todas as áreas da reunião; a chamada (mais abaixo) continua só com os desta área
-            const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
             const registros = mesmaReuniao(todasEscalas, escalaAtualAberta), chamados = chamadosDaReuniao(membrosGlobais, registros);
             htmlEquipe = chamados.map(p =>
                 `<li><span><b>${esc(p.nome)}</b><small>${p.areas?.length ? linhasDeAreas(p.areas) : esc(p.papel)}</small></span>${seloResposta(p.resposta)}</li>`).join('');
@@ -677,8 +675,8 @@
             if (equipeFormatada.length > 0) {
                 equipeFormatada.forEach(obj => {
                     htmlEquipe += `<div style="margin-bottom:5px; border-bottom:1px dashed var(--borda); padding-bottom:5px;">
-                        <span style="color: var(--texto); font-weight:bold;">${obj.nome}</span>
-                        ${obj.funcao ? `<span style="color:var(--text-dim);font-size: 11px; text-transform:uppercase; float:right;">${obj.funcao}</span>` : ''}
+                        <span style="color: var(--texto); font-weight:bold;">${esc(obj.nome)}</span>
+                        ${obj.funcao ? `<span style="color:var(--text-dim);font-size: 11px; text-transform:uppercase; float:right;">${esc(obj.funcao)}</span>` : ''}
                     </div>`;
                     nomesParaChamada.push(obj.nome);
                 });
@@ -745,11 +743,11 @@
             const classeBtnFalta = estadoChamada[nome] === 'FALTA' ? 'btn-tog active-falta' : 'btn-tog';
 
             html += `
-                <div class="chamada-row">
-                    <span class="chamada-nome">${nome}</span>
+                <div class="chamada-row" data-nome="${esc(nome)}">
+                    <span class="chamada-nome">${esc(nome)}</span>
                     <div class="chamada-toggles">
-                        <button class="${classeBtnPres}" onclick="alternarPresenca('${nome}', 'PRESENTE', this)">Presente</button>
-                        <button class="${classeBtnFalta}" onclick="alternarPresenca('${nome}', 'FALTA', this)">Faltou</button>
+                        <button class="${classeBtnPres}" onclick="alternarPresenca('PRESENTE', this)">Presente</button>
+                        <button class="${classeBtnFalta}" onclick="alternarPresenca('FALTA', this)">Faltou</button>
                     </div>
                 </div>
             `;
@@ -757,8 +755,8 @@
         containerNomes.innerHTML = html;
     }
 
-    function alternarPresenca(nome, novoEstado, elementoClicado) {
-        estadoChamada[nome] = novoEstado;
+    function alternarPresenca(novoEstado, elementoClicado) {
+        estadoChamada[elementoClicado.closest('.chamada-row').dataset.nome] = novoEstado;
         const divPai = elementoClicado.parentElement;
         divPai.querySelectorAll('.btn-tog').forEach(b => b.classList.remove('active-pres', 'active-falta'));
         
@@ -838,7 +836,8 @@
 
     function configurarLink(btnId, url) {
         const btn = document.getElementById(btnId);
-        if(url && url.trim() !== "") { btn.href = url; btn.classList.remove('disabled'); }
+        const destino = linkExterno(url);
+        if(destino) { btn.href = destino; btn.classList.remove('disabled'); }
         else { btn.removeAttribute('href'); btn.classList.add('disabled'); }
     }
 

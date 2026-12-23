@@ -3,6 +3,8 @@ package com.frontline.frontline_tech;
 import com.frontline.frontline_tech.config.MigracaoFuncoes;
 import com.frontline.frontline_tech.controller.MembroController;
 import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.IndisponibilidadeRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,8 @@ class FuncoesPorMinisterioTest {
         when(repo.findById(99L)).thenReturn(Optional.of(membro(99, "Admin", "ADMIN")));
         controller = new MembroController();
         ReflectionTestUtils.setField(controller, "membroRepository", repo);
+        ReflectionTestUtils.setField(controller, "escalaRepository", mock(EscalaRepository.class));
+        ReflectionTestUtils.setField(controller, "indisponibilidadeRepository", mock(IndisponibilidadeRepository.class));
     }
 
     private static Membro membro(long id, String nome, String cargo, String... depts) {

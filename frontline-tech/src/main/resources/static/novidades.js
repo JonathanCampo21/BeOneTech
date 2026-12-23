@@ -3,6 +3,16 @@
 // O arquivo abre sem login: aqui só vai o que pode ser público.
 (function () {
   const NOVIDADES = [
+    { data: '2026-12-23',
+      todos: [
+        ['Trocar o nome não desfaz mais as escalas', 'Ao mudar o nome em Meu perfil, as suas escalas, respostas e ausências vão junto.'],
+        ['Todas as suas funções na escala', 'Quem serve em duas funções no mesmo dia vê as duas nos detalhes, no Início.'],
+        ['Links do repertório abrem mesmo sem https://', 'Cifra, letra, YouTube e multitrack funcionam do jeito que foram colados.'],
+      ],
+      lideranca: [
+        ['Cargo preservado ao dar uma senha', 'Escolher a pessoa em Usuários já mostra o cargo dela. Tirar a liderança de alguém pede confirmação.'],
+        ['Avisos quando algo não salva', 'Escalas, repertório e Visão geral dizem o motivo e deixam tentar de novo.'],
+      ] },
     { data: '2026-12-21',
       todos: [
         ['Novidades num lugar só', 'Quando o sistema mudar, um aviso aparece ao abrir. Esta página guarda tudo e também fica em Meu perfil.'],

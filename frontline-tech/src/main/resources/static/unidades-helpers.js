@@ -87,6 +87,13 @@
   };
 
   // "José  Lima" = "jose lima": nome digitado e nome da ficha nem sempre batem letra por letra
+  /** Texto de ficha, escala ou louvor dentro de HTML: "D'Ávila", aspas e < aparecem como foram escritos. */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  /** Link colado num cadastro. Sem o https:// o navegador procuraria a página dentro do nosso site; o que não é endereço da web vira ''. */
+  const linkExterno = url => {
+    const u = String(url || '').trim();
+    return /^https?:\/\//i.test(u) ? u : !u || /^[a-z][a-z\d+.-]*:(?!\d)/i.test(u) ? '' : 'https://' + u.replace(/^\/+/, '');
+  };
   const nomeLimpo = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
   const nomeIgual = (a, b) => !!nomeLimpo(a) && nomeLimpo(a) === nomeLimpo(b);
   /** Linhas "Nome (Função)" da equipe. */
@@ -150,7 +157,6 @@
     const porMinisterio = new Map();
     [...chaves].sort((a, b) => (unidadeDe(b) === 'FRONTLINE') - (unidadeDe(a) === 'FRONTLINE'))
       .forEach(c => porMinisterio.set(configDe(c).nome, [...(porMinisterio.get(configDe(c).nome) || []), c]));
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     return [...porMinisterio].map(([nome, dele]) => `<span class="linha-area"><span class="nome-area">${esc(nome)}</span>`
       + dele.map(c => `<span class="min-${esc(unidadeDe(c))}">${esc(configDe(c).unidadeNome)}</span>`).join('') + '</span>').join('');
   }
@@ -237,6 +243,6 @@
       if (atual) { atual.classList.add('active'); atual.setAttribute('aria-current', 'page'); }
   }
 
-  Object.assign(window, { tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
+  Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

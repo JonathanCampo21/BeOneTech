@@ -6,6 +6,8 @@ import com.frontline.frontline_tech.config.PermissaoFicha;
 import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.AparelhoRepository;
+import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.IndisponibilidadeRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +32,10 @@ public class MembroController {
 
     @Autowired
     private AparelhoRepository aparelhoRepository;
+    @Autowired
+    private EscalaRepository escalaRepository;
+    @Autowired
+    private IndisponibilidadeRepository indisponibilidadeRepository;
 
     // 1. LISTAR: só quem está vinculado ao ministério, e só com as funções DESTE ministério.
     // Sem ministério (visão geral do pastor / gestão de usuários), traz todos com todas as funções.
@@ -67,13 +73,15 @@ public class MembroController {
             return ResponseEntity.badRequest().build();
         }
 
-        String nomeFormatado = nome.trim();
-        Optional<Membro> membroExistenteOpt = membroRepository.findAll().stream()
-                .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nomeFormatado))
-                .findFirst();
-
-        return membroExistenteOpt.map(ResponseEntity::ok)
+        return porNome(nome).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** A ficha com esse nome. O login não diferencia acentos nem maiúsculas, então aqui também não; havendo duas, vale a idêntica. */
+    private Optional<Membro> porNome(String nome) {
+        String limpo = AuthController.normalizar(nome);
+        List<Membro> iguais = membroRepository.findAll().stream().filter(m -> AuthController.normalizar(m.getNome()).equals(limpo)).toList();
+        return iguais.stream().filter(m -> m.getNome().trim().equalsIgnoreCase(nome.trim())).findFirst().or(() -> iguais.stream().findFirst());
     }
 
     // 3. POST: cria a ficha ou vincula uma ficha existente ao ministério atual.
@@ -89,9 +97,7 @@ public class MembroController {
         String nomeFormatado = novoMembro.getNome().trim();
         String dept = CatalogoUnidades.normalizar(departamentoAtual);
 
-        Optional<Membro> membroExistenteOpt = membroRepository.findAll().stream()
-                .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nomeFormatado))
-                .findFirst();
+        Optional<Membro> membroExistenteOpt = porNome(nomeFormatado);
 
         Membro membro;
         String liderAntes = membroExistenteOpt.map(Membro::getLiderDe).orElse(null);
@@ -173,6 +179,14 @@ public class MembroController {
                 .<ResponseEntity<?>>map(membro -> {
                     Retrato antes = Retrato.de(membro);
                     String liderAntes = membro.getLiderDe();
+                    boolean trocaNome = membroAtualizado.getNome() != null && !membroAtualizado.getNome().isBlank()
+                            && !membroAtualizado.getNome().trim().equals(membro.getNome());
+                    // Só ao trocar o nome: a lista de fichas é lida uma vez, com os nomes de antes
+                    List<String> outros = !trocaNome ? List.of() : membroRepository.findAll().stream()
+                            .filter(m -> !id.equals(m.getId())).map(m -> AuthController.normalizar(m.getNome())).toList();
+                    String nomeNovo = AuthController.normalizar(membroAtualizado.getNome());
+                    if (trocaNome && !nomeNovo.equals(AuthController.normalizar(antes.nome())) && outros.contains(nomeNovo))
+                        return recusar("Já existe alguém com este nome. Use também o sobrenome.");
                     if (membroAtualizado.getNome() != null && !membroAtualizado.getNome().trim().isEmpty()) {
                         membro.setNome(membroAtualizado.getNome().trim());
                     }
@@ -205,6 +219,14 @@ public class MembroController {
                     String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
                     if (recusa != null) return recusar(recusa);
                     Membro salvo = membroRepository.save(membro);
+                    // Escalas e faltas guardam o nome. Com outra ficha de mesmo nome não dá para saber de quem são: ficam como estão
+                    if (trocaNome && !outros.contains(AuthController.normalizar(antes.nome()))) {
+                        escalaRepository.saveAll(escalaRepository.findAll().stream()
+                                .filter(e -> TrocaDeNome.naEscala(e, antes.nome(), salvo.getNome())).toList());
+                        indisponibilidadeRepository.saveAll(indisponibilidadeRepository.findAll().stream()
+                                .filter(f -> AuthController.normalizar(f.getNomeMembro()).equals(AuthController.normalizar(antes.nome())))
+                                .peek(f -> f.setNomeMembro(salvo.getNome())).toList());
+                    }
                     if (!dept.isEmpty()) salvo.escoparFuncaoAo(List.of(dept));
                     return ResponseEntity.ok(salvo);
                 })
@@ -254,9 +276,7 @@ public class MembroController {
     private Membro fichaDe(DadosLideranca dados) {
         if (dados.id() != null) return membroRepository.findById(dados.id()).orElseThrow();
         String nome = dados.nome().trim();
-        return membroRepository.findAll().stream()
-                .filter(m -> m.getNome() != null && m.getNome().trim().equalsIgnoreCase(nome)).findFirst()
-                .orElseGet(() -> {
+        return porNome(nome).orElseGet(() -> {
                     Membro novo = new Membro();
                     novo.setNome(nome);
                     novo.setSenha(Membro.SENHA_PADRAO);

@@ -209,4 +209,11 @@ const linhasDe = faltas => JSON.stringify(h.planilhaDePresenca(doDia, [], faltas
 assert.strictEqual(linhasDe([{ nomeMembro: 'Ana', data: '2026-12-13', escalaId: 2 }]), JSON.stringify([['Ana', 'Foi', 'Faltou', 1, 1, 0]]));
 assert.strictEqual(linhasDe([{ nomeMembro: 'Ana', data: '2026-12-13' }]), JSON.stringify([['Ana', 'Faltou', 'Faltou', 0, 2, 0]])); // falta antiga, sem evento: vale o dia todo, como antes
 
+// link colado num cadastro: sem https:// ainda abre; o que não é endereço da web não vira link
+assert.strictEqual(h.linkExterno(' youtu.be/abc '), 'https://youtu.be/abc');
+assert.strictEqual(h.linkExterno('http://cifra.com/x'), 'http://cifra.com/x');
+assert.strictEqual(h.linkExterno('site.com:8080/x'), 'https://site.com:8080/x');
+for (const ruim of ['', null, 'javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x']) assert.strictEqual(h.linkExterno(ruim), '');
+assert.strictEqual(h.esc(`<b>"D'Ávila"</b>`), '&#60;b&#62;&#34;D&#39;Ávila&#34;&#60;/b&#62;');
+
 console.log('ok');

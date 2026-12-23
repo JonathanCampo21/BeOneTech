@@ -343,18 +343,18 @@
 
         grid.innerHTML = filtrados.map(l => {
             const img = l.imagemUrl || DEFAULT_IMG;
-            const bpmBadge = l.bpm ? `<div class="tag"><i class="fas fa-heartbeat"></i> ${l.bpm}</div>` : '';
-            const tomBadge = l.tom ? `<div class="tag"><i class="fas fa-music"></i> ${l.tom}</div>` : '';
-            const compassoBadge = l.compasso ? `<div class="tag"><i class="fas fa-wave-square"></i> ${l.compasso}</div>` : '';
+            const bpmBadge = l.bpm ? `<div class="tag"><i class="fas fa-heartbeat"></i> ${esc(l.bpm)}</div>` : '';
+            const tomBadge = l.tom ? `<div class="tag"><i class="fas fa-music"></i> ${esc(l.tom)}</div>` : '';
+            const compassoBadge = l.compasso ? `<div class="tag"><i class="fas fa-wave-square"></i> ${esc(l.compasso)}</div>` : '';
             const artista = l.artista || 'Ministro não informado';
             const btnEdit = isChefia ? `<button class="btn-edit-card" onclick="prepararEdicao(${l.id}, event)"><i class="fas fa-pen"></i></button>` : '';
 
             return `
             <div class="louvor-card" onclick="abrirGenie(${l.id}, event)">
-                <img src="${img}" class="louvor-capa">
+                <img src="${esc(img)}" class="louvor-capa" alt="">
                 ${btnEdit}
-                <div class="louvor-titulo">${l.titulo}</div>
-                <div class="louvor-artista">${artista}</div>
+                <div class="louvor-titulo">${esc(l.titulo)}</div>
+                <div class="louvor-artista">${esc(artista)}</div>
                 <div class="louvor-tags">
                     ${tomBadge}
                     ${bpmBadge}
@@ -399,8 +399,9 @@
 
     function configurarLink(btnId, url) {
         const btn = document.getElementById(btnId);
-        if(url && url.trim() !== "") {
-            btn.href = url;
+        const destino = linkExterno(url);
+        if(destino) {
+            btn.href = destino;
             btn.classList.remove('disabled');
         } else {
             btn.removeAttribute('href');
@@ -490,7 +491,7 @@
             fecharFormulario();
             carregarLouvores();
         } else {
-            alert('Erro ao salvar no banco de dados.');
+            alert(res.status === 409 ? await res.text() : 'Não foi possível salvar. Tente de novo.');
         }
     }
 
@@ -499,6 +500,7 @@
         if(confirm('Tem certeza que deseja apagar este louvor?')) {
             const res = await fetch(`/api/louvores/${idEditando}`, { method: 'DELETE' });
             if(res.ok) { fecharFormulario(); carregarLouvores(); }
+            else alert(res.status === 409 ? await res.text() : 'Não foi possível apagar. Tente de novo.');
         }
     }
 

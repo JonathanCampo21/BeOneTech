@@ -246,8 +246,10 @@
 
         try {
             const res = await fetch(`/api/membros/buscar-por-nome?nome=${encodeURIComponent(nomeDigitado.trim())}`);
-            if (res.ok) {
-                membroEncontradoNoScanner = await res.json();
+            const achado = res.ok ? await res.json() : null;
+            if (document.getElementById('nomeMembro').value !== nomeDigitado || idMembroSendoEditado) return; // resposta de um nome que já mudou
+            if (achado) {
+                membroEncontradoNoScanner = achado;
                 alerta.style.display = 'flex';
                 funcoesSelecionadas = String((membroEncontradoNoScanner.funcoesPorDepartamento || {})[deptAtual] || '').split(',').map(f => f.trim())
                     .filter(f => configDe(deptAtual).funcoes.includes(f));
@@ -309,7 +311,7 @@
 
             const doFrontline = ehLiderFrontline(m, deptAtual);
             let tagsHtml = fazTudo(m.funcao, deptAtual) ? '<span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>'
-                : funcoesDesteDepto.map(f => `<span class="tag-funcao">${f}</span>`).join('');
+                : funcoesDesteDepto.map(f => `<span class="tag-funcao">${esc(f)}</span>`).join('');
             if (tagsHtml === '' && !doFrontline) tagsHtml = '<span class="tag-funcao" style="color: var(--texto-suave); border-color:var(--borda);">Voluntário Geral</span>';
 
             let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual) : [];
@@ -319,9 +321,9 @@
 
             return `
             <div class="membro-card">
-                <img src="${fotoMembro}" class="membro-avatar" alt="Foto">
+                <img src="${esc(fotoMembro)}" class="membro-avatar" alt="Foto">
                 <div class="membro-info-text">
-                    <strong style="font-size:18px;">${m.nome}</strong>
+                    <strong style="font-size:18px;">${esc(m.nome)}</strong>
                     ${doFrontline ? `<span class="selo-frontline" style="margin-left: 8px; vertical-align: middle;"><span class="f-marca" aria-hidden="true">F</span> Líder ${configDe(deptAtual).nome} Frontline</span>${lideranca(m).includes(deptAtual) ? `<small style="color:var(--text-dim); margin-left: 5px;">(líder também ${naUnidade})</small>` : ''}`
                         : `<small style="color:var(--text-dim); margin-left: 5px;">(${rotuloCargo})</small>`}
                     <div>${tagsHtml} ${tagOutros}</div>
@@ -329,8 +331,8 @@
                 <div style="display: flex; align-items: center; gap: 10px;">
                     ${m.whatsapp ? `<a href="https://wa.me/55${m.whatsapp.replace(/\D/g,'')}" target="_blank" style="color:#25d366; font-size:20px; padding: 10px;"><i class="fab fa-whatsapp"></i></a>` : ''}
                     ${isChefiaLocal || soGestor ? `
-                        <button onclick="prepararEdicaoMembro(${m.id})" style="background:none; border:1px solid var(--acao); color:var(--acao); padding:8px; border-radius:6px; cursor:pointer;" aria-label="Editar ${m.nome}"><i class="fas fa-edit"></i></button>
-                        ${doFrontline || soGestor ? '' : `<button onclick="excluirMembroDepto(${m.id}, '${m.nome}')" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:8px; border-radius:6px; cursor:pointer;" title="Remover desta extensão"><i class="fas fa-user-minus"></i></button>`}
+                        <button onclick="prepararEdicaoMembro(${m.id})" style="background:none; border:1px solid var(--acao); color:var(--acao); padding:8px; border-radius:6px; cursor:pointer;" aria-label="Editar ${esc(m.nome)}"><i class="fas fa-edit"></i></button>
+                        ${doFrontline || soGestor ? '' : `<button onclick="excluirMembroDepto(${m.id})" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:8px; border-radius:6px; cursor:pointer;" title="Remover desta extensão" aria-label="Remover ${esc(m.nome)} deste ministério"><i class="fas fa-user-minus"></i></button>`}
                     ` : ''}
                 </div>
             </div>`;
@@ -352,7 +354,7 @@
         inputWhats.disabled = false;
         
         let éLiderAqui = false;
-        if (m.cargo === 'LIDER' && ehLiderDe(m, deptAtual)) {
+        if (m.cargo === 'LIDER' && lideranca(m).includes(deptAtual)) { // só este ministério: liderar a unidade inteira não se muda aqui
             éLiderAqui = true;
         }
         document.getElementById('cargoMembro').value = m.cargo === 'CONVIDADO' ? 'CONVIDADO' : (éLiderAqui ? 'LIDER' : 'MEMBRO');
@@ -428,7 +430,7 @@
                 mochilaDeLider = [];
             } else {
                 if (mochilaDeLider.length > 0 && cargoFinal === 'MEMBRO') cargoFinal = 'LIDER';
-                if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER') cargoFinal = 'MEMBRO';
+                if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER' && !lideraUnidade(baseMembro).length) cargoFinal = 'MEMBRO';
             }
 
             // As funções enviadas valem só para este ministério (?departamento=); as dos outros ficam intactas no servidor.
@@ -492,19 +494,23 @@
         }
     }
 
-    async function excluirMembroDepto(id, nomeMembro) {
+    async function excluirMembroDepto(id) {
         const membro = membrosDB.find(m => m.id == id);
         if(!membro) return;
+        const nomeMembro = membro.nome;
 
         let deptsRestantes = membro.departamentos ? membro.departamentos.filter(d => d !== deptAtual) : [];
 
-        if (deptsRestantes.length > 0) {
-            if (confirm(`O irmão ${nomeMembro} atua em outros ministérios. Deseja apenas REMOVER o acesso dele ao ${configDe(deptAtual).nome}?`)) {
+        // Quem ainda tem outro papel no sistema (pastor, líder ou gestor da unidade...) só sai deste ministério: a ficha fica
+        const temOutroPapel = !['MEMBRO', 'LIDER'].includes(String(membro.cargo || 'MEMBRO').toUpperCase())
+            || lideraUnidade(membro).length || gestao(membro).length || lideranca(membro).some(d => d !== deptAtual);
+        if (deptsRestantes.length > 0 || temOutroPapel) {
+            if (confirm(`${nomeMembro} ${deptsRestantes.length ? 'atua em outros ministérios' : 'tem outra função no sistema'}. Deseja apenas REMOVER o acesso ao ${configDe(deptAtual).nome}?`)) {
                 
                 let mochilaDeLider = lideranca(membro);
                 mochilaDeLider = mochilaDeLider.filter(d => d !== deptAtual);
                 let cargoFinal = membro.cargo;
-                if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER') cargoFinal = 'MEMBRO';
+                if (mochilaDeLider.length === 0 && cargoFinal === 'LIDER' && !lideraUnidade(membro).length) cargoFinal = 'MEMBRO';
 
                 // O servidor apaga as funções e a liderança do ministério que saiu da lista
                 const payloadAtualizado = {

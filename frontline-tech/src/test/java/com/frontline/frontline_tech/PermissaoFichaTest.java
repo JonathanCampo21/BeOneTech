@@ -3,6 +3,8 @@ package com.frontline.frontline_tech;
 import com.frontline.frontline_tech.controller.MembroController;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.AparelhoRepository;
+import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.IndisponibilidadeRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,8 @@ class PermissaoFichaTest {
         when(repo.findAll()).thenAnswer(i -> new ArrayList<>(fichas.values()));
         mc = new MembroController();
         ReflectionTestUtils.setField(mc, "membroRepository", repo);
+        ReflectionTestUtils.setField(mc, "escalaRepository", mock(EscalaRepository.class));
+        ReflectionTestUtils.setField(mc, "indisponibilidadeRepository", mock(IndisponibilidadeRepository.class));
         ReflectionTestUtils.setField(mc, "aparelhoRepository", mock(AparelhoRepository.class));
     }
 

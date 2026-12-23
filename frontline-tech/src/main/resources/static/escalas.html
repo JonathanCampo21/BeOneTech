@@ -385,7 +385,6 @@
     const souLiderAqui = ehLiderDe(user, deptAtual);
     const noFrontline = unidadeDe(deptAtual) === 'FRONTLINE'; // culto do Frontline: gente das duas unidades
     document.getElementById('avisoCiente').hidden = noFrontline;
-    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let funcaoAtiva = null, convidados = new Set(), deFora = [], idReuniaoEditada = null;
     let faltasDB = [], todasEscalas = [], escalasDB = [], membrosDB = [], louvoresDB = [];
     let equipeSel = [], louvorSel = [], idEscalaSendoEditada = null;
@@ -748,18 +747,19 @@
             return `
             <div class="item-wrapper">
                 <div class="item-row" onclick="toggleAccordion('louv-${l.id}', this)">
-                    <span><strong>${l.titulo}</strong> <small style="color:var(--text-dim)">(${tomOriginal})</small></span>
+                    <span><strong>${esc(l.titulo)}</strong> <small style="color:var(--text-dim)">(${esc(tomOriginal)})</small></span>
                     <i class="fas fa-chevron-down" style="font-size: 11px; color: var(--tinta, var(--primary))"></i>
                 </div>
-                <div id="louv-${l.id}" class="sub-options" ${louvorSel.some(x => x.startsWith(l.titulo + ' (')) ? 'style="display: block;"' : ''}>
+                <div id="louv-${l.id}" data-titulo="${esc(l.titulo)}" class="sub-options" ${louvorSel.some(x => x.startsWith(l.titulo + ' (')) ? 'style="display: block;"' : ''}>
                     <p style="font-size: 12px; color:var(--text-dim); margin-bottom:5px;">Tom:</p>
-                    ${notas.map(nota => `<div class="role-btn ${louvorSel.includes(`${l.titulo} (${nota})`) ? 'active' : ''}" onclick="selTom(this, '${l.titulo}', '${nota}')">${nota === tomOriginal ? '★ ' + nota : nota}</div>`).join('')}
+                    ${notas.map(nota => `<div class="role-btn ${louvorSel.includes(`${l.titulo} (${nota})`) ? 'active' : ''}" onclick="selTom(this, '${nota}')">${nota === tomOriginal ? '★ ' + nota : nota}</div>`).join('')}
                 </div>
             </div>`;
         }).join('');
     }
 
-    function selTom(btn, titulo, tom) {
+    function selTom(btn, tom) {
+        const titulo = btn.parentElement.dataset.titulo;
         const iden = `${titulo} (${tom})`;
         louvorSel = louvorSel.filter(item => !item.startsWith(titulo + ' ('));
         btn.parentElement.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
@@ -796,12 +796,12 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
         btn.disabled = true;
 
-        const res = await fetch(url, { method: metodo, headers: postHeaders, body: dados });
-        if (res.ok) {
+        const res = await fetch(url, { method: metodo, headers: postHeaders, body: dados }).catch(() => null);
+        if (res?.ok) {
             fecharPrancheta();
             const [ano, mes] = d.split('-'); dataFoco = new Date(parseInt(ano), parseInt(mes) - 1, 1);
             await carregarDadosDoServidor(); desenharCalendario(); renderizarEscalas();
-        } else alert('Erro ao salvar no banco de dados.');
+        } else alert(res?.status === 409 ? await res.text() : 'Não foi possível salvar a escala. Confira a internet e tente de novo.');
         
         btn.innerHTML = '<i class="fas fa-save"></i> Publicar Escala';
         btn.disabled = false;
@@ -830,12 +830,12 @@
             const showRep = ministerioDe(deptAtual) === 'LOUVOR' && !reuniao;
             const gridCols = showRep ? 'repeat(auto-fit, minmax(220px, 1fr))' : '1fr';
             const soCiente = papelNoEvento(user, e) === 'CIENTE';
-            const equipeExibir = e.equipe ? agruparEquipe(e.equipe).join('<br>') : 'Ninguém escalado';
+            const equipeExibir = e.equipe ? agruparEquipe(e.equipe).map(esc).join('<br>') : 'Ninguém escalado';
             
             const repHtml = showRep ? `
                 <div style="background:var(--fundo); padding:15px; border-radius:8px; border: 1px solid var(--borda);">
                     <strong style="color: var(--tinta, var(--primary)); font-size: 12px; text-transform: uppercase;">Repertório</strong><br>
-                    ${(e.repertorio || 'Sem músicas').replace(/\n/g, '<br>')}
+                    ${esc(e.repertorio || 'Sem músicas').replace(/\n/g, '<br>')}
                 </div>` : '';
 
             return `
@@ -883,7 +883,7 @@
                 if (confJSON[nomePuro] === 'CONFIRMADO') statusCor = 'var(--sucesso)';
                 else if (confJSON[nomePuro] === 'RECUSADO') statusCor = 'var(--perigo)';
 
-                htmlEquipe += `<div><i class="fas fa-circle" style="color: ${statusCor}; font-size: 12px; margin-right: 8px;"></i> ${linha}</div>`;
+                htmlEquipe += `<div><i class="fas fa-circle" style="color: ${statusCor}; font-size: 12px; margin-right: 8px;"></i> ${esc(linha)}</div>`;
             });
         } else { htmlEquipe = 'Ninguém escalado.'; }
         document.getElementById('modalEscalaEquipeStatus').innerHTML = htmlEquipe;
@@ -910,10 +910,10 @@
 
                     htmlRepertorio += `
                         <div ${isClickable}>
-                            <img src="${img}" class="escala-musica-img">
+                            <img src="${esc(img)}" class="escala-musica-img" alt="">
                             <div class="escala-musica-info">
-                                <h6>${tituloPuro} <span style="color: var(--tinta, var(--primary)); font-size: 12px;">${tomInfo}</span></h6>
-                                <p>${artista}</p>
+                                <h6>${esc(tituloPuro)} <span style="color: var(--tinta, var(--primary)); font-size: 12px;">${esc(tomInfo)}</span></h6>
+                                <p>${esc(artista)}</p>
                             </div>
                         </div>
                     `;
@@ -973,7 +973,8 @@
 
     function configurarLink(btnId, url) {
         const btn = document.getElementById(btnId);
-        if(url && url.trim() !== "") { btn.href = url; btn.classList.remove('disabled'); }
+        const destino = linkExterno(url);
+        if(destino) { btn.href = destino; btn.classList.remove('disabled'); }
         else { btn.removeAttribute('href'); btn.classList.add('disabled'); }
     }
 

@@ -233,7 +233,7 @@
             const res = await fetch('/api/membros?comDev=true');
             membrosDB = await res.json();
             const select = document.getElementById('selectMembro');
-            select.innerHTML = '<option value="">-- Selecione o Membro --</option><option value="NOVA">+ Pessoa nova, sem ministério</option>' + membrosDB.filter(podeMexer).map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
+            select.innerHTML = '<option value="">-- Selecione o Membro --</option><option value="NOVA">+ Pessoa nova, sem ministério</option>' + membrosDB.filter(podeMexer).map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('');
             mostrarNome();
             renderizarTabela();
         } catch (e) { console.error("Erro ao carregar dados", e); }
@@ -254,9 +254,9 @@
 
             return `
                 <tr ${rowClass}>
-                    <td><strong>${u.nome}</strong>${avisoSemAcesso}<br><span class="vinculo-tag"><i class="fas fa-link"></i> Membro ID: ${u.id}</span></td>
+                    <td><strong>${esc(u.nome)}</strong>${avisoSemAcesso}<br><span class="vinculo-tag"><i class="fas fa-link"></i> Membro ID: ${u.id}</span></td>
                     <td><span class="badge ${badgeClass}">${cargo}</span></td>
-                    <td><i class="fab fa-whatsapp" style="color:#25d366"></i> ${u.whatsapp || '---'}</td>
+                    <td><i class="fab fa-whatsapp" style="color:#25d366"></i> ${esc(u.whatsapp || '---')}</td>
                     <td style="text-align: right;">
                         ${!podeMexer(u) ? '' : `<button onclick="prepararEdicao(${u.id})" style="background:none; border:1px solid var(--acao); color:var(--acao); padding:5px 10px; border-radius:5px; cursor:pointer; margin-right:5px;"><i class="fas fa-edit"></i></button>
                         <button onclick="excluir(${u.id})" style="background:none; border:1px solid var(--perigo); color:var(--perigo); padding:5px 10px; border-radius:5px; cursor:pointer;"><i class="fas fa-trash"></i></button>`}
@@ -294,6 +294,9 @@
         const membro = nova ? { nome } : membrosDB.find(m => m.id == idMembro);
         // Quem já tem acesso pode só mudar o cargo; senha em branco mantém a atual
         if(!senha && !membro.temAcesso) return alert("Defina uma senha para este membro!");
+        // Membro ou convidado não lidera: tirar o cargo tira também a liderança, senão a pessoa seguiria listada como líder
+        const deixaDeLiderar = ['MEMBRO', 'CONVIDADO'].includes(cargo) && (lideranca(membro).length || lideraUnidade(membro).length);
+        if (deixaDeLiderar && !confirm(`${membro.nome} lidera hoje. Com este cargo, deixa de liderar. Continuar?`)) return;
         membro.cargo = cargo; 
         if (senha) membro.senha = senha;
         // Liderança do Frontline vem dos checkboxes; a das unidades se marca na tela de membros de cada uma
@@ -301,9 +304,10 @@
             ? Array.from(document.querySelectorAll('#listaFrontline input:checked')).map(i => i.value) : [];
         membro.liderDe = lideranca(membro).filter(c => unidadeDe(c) !== 'FRONTLINE').concat(frontline).join(', ');
         
+        if (deixaDeLiderar) membro.liderDe = membro.liderDaUnidade = "";
         if (cargo === 'CONVIDADO') {
             membro.departamentos = [];
-            membro.liderDe = "";
+            membro.gestorDe = "";
             membro.funcao = "";
         }
 
@@ -332,7 +336,13 @@
         const meus = membro ? lideranca(membro) : [];
         document.querySelectorAll('#listaFrontline input').forEach(i => { i.checked = meus.includes(i.value); });
     }
-    document.getElementById('selectMembro').addEventListener('change', e => marcarFrontline(membrosDB.find(m => m.id == e.target.value)));
+    document.getElementById('selectMembro').addEventListener('change', e => {
+        const m = membrosDB.find(x => x.id == e.target.value);
+        // O cargo que a pessoa já tem: sem isto, dar uma senha a um líder o rebaixava a membro
+        document.getElementById('novoCargo').value = String(m?.cargo || 'MEMBRO').toUpperCase().trim();
+        mostrarFrontline();
+        marcarFrontline(m);
+    });
 
     function prepararEdicao(id) {
         const u = membrosDB.find(m => m.id == id);
@@ -416,16 +426,16 @@
                 return `
                 <div style="background: var(--superficie-2); padding: 15px; border-radius: 8px; border: 1px solid var(--borda); display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 15px;">
-                        <img src="${m.fotoPerfil || 'https://ui-avatars.com/api/?name='+encodeURIComponent(m.nome)+'&background=222&color=fff'}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid ${statusColor};">
+                        <img alt="" src="${esc(m.fotoPerfil || 'https://ui-avatars.com/api/?name='+encodeURIComponent(m.nome)+'&background=222&color=fff')}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid ${statusColor};">
                         <div>
-                            <strong style="color: var(--texto); font-size: 15px;">${m.nome}</strong>
+                            <strong style="color: var(--texto); font-size: 15px;">${esc(m.nome)}</strong>
                             <div style="font-size: 12px; color: ${statusColor}; margin-top: 3px; font-weight: bold;">
                                 <i class="fas ${bolinha}"></i> ${statusTexto}
                             </div>
                         </div>
                     </div>
                     <div style="font-size: 11px; color: var(--texto-suave); text-transform: uppercase; background: var(--superficie-2); padding: 4px 8px; border-radius: 4px;">
-                        ${m.cargo}
+                        ${esc(m.cargo)}
                     </div>
                 </div>`;
             }).join('');
