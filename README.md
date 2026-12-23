@@ -74,6 +74,7 @@ Você precisa de **Java 17**, **Maven** e **MySQL**.
    | `DB_USER` | Usuário do banco |
    | `DB_PASS` | Senha do banco |
    | `JWT_SECRET` | Chave que assina os logins. Use um texto longo e aleatório |
+   | `SENHA_INICIAL` | Senha do primeiro usuário, `Admin`, criado quando o banco está vazio |
 
 3. Inicie e abra `http://localhost:8080`:
 
