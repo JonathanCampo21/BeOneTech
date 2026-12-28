@@ -219,11 +219,13 @@ class SeparacaoPorEnderecoTest {
                 "GET /api/relatorios/{unidade}", "GET /api/relatorios/{unidade}/{data}", "PUT /api/relatorios/{unidade}/{data}",
                 // Atravessam as igrejas de propósito, só para o Dev: CadastroDeIgrejasTest
                 "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso", "PUT /api/igrejas/{id}/global",
+                // De todas as igrejas de propósito, sem dado de pessoa; só a sede e o Dev mudam: AgendaGlobalTest
+                "GET /api/agenda-global", "POST /api/agenda-global", "PUT /api/agenda-global/{id}", "DELETE /api/agenda-global/{id}",
                 // Só leitura de outra igreja, só para quem o Dev marcou: FrontlineGlobalTest
                 "GET /api/saude", "GET /api/saude/igrejas", "GET /api/saude/igrejas/{id}")), atuais);
 
-        // Aparelho segue a igreja do membro; ChaveAvisos é do site inteiro
-        assertEquals(Set.of("Aparelho", "ChaveAvisos", "Igreja"), tabelas.getMetamodel().getEntities().stream()
+        // Aparelho segue a igreja do membro; ChaveAvisos e EventoGlobal são do site inteiro
+        assertEquals(Set.of("Aparelho", "ChaveAvisos", "EventoGlobal", "Igreja"), tabelas.getMetamodel().getEntities().stream()
                 .filter(t -> !DaIgreja.class.isAssignableFrom(t.getJavaType())).map(t -> t.getName()).collect(Collectors.toSet()));
     }
 }
