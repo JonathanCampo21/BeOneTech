@@ -105,6 +105,12 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector('.mobile-header .marca-nome')?.replaceWith(Object.assign(document.createElement('span'), {
             className: 'marca-f', innerHTML: '<span class="f-marca" aria-hidden="true">F</span>frontline' }));
     } else if (barra?.querySelector(':scope > a[href="inicio.html"]')) {
+        // SALT: quem lidera lança o Relatório do culto
+        if (cfg.ministerio === 'SALT' && unidadesDoRelatorio(userLogado).includes(cfg.unidade)) {
+            const relatorio = Object.assign(document.createElement('a'), { href: 'relatorio.html', innerHTML: '<i class="fas fa-clipboard-list"></i> Relatório do culto' });
+            if (location.pathname.endsWith('/relatorio.html')) { relatorio.classList.add('active'); relatorio.setAttribute('aria-current', 'page'); }
+            barra.querySelector(':scope > a[href="escalas.html"]')?.after(relatorio);
+        }
         // Barra das unidades: Meu perfil escrito na barra (além da foto) e, para o Dev, Visão geral e Gestão em toda tela
         if (!barra.querySelector(':scope > a[href="perfil.html"]')) {
             const ultimo = [...barra.querySelectorAll(':scope > a')].filter(a => !a.classList.contains('btn-sair')).pop();
