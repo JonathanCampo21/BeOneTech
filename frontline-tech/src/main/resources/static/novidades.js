@@ -3,6 +3,12 @@
 // O arquivo abre sem login: aqui só vai o que pode ser público.
 (function () {
   const NOVIDADES = [
+    { data: '2026-12-29',
+      todos: [],
+      lideranca: [
+        ['Relatório do culto', 'Quem lidera o SALT lança quantas pessoas foram ao culto e quem furou a escala. Fica no menu do SALT.'],
+        ['Como a igreja está', 'Na Visão geral, o pastor vê o público, quem está servindo e o que pede atenção, no Frontline, no Be One e na Base.'],
+      ] },
     { data: '2026-12-28',
       todos: [
         ['O culto inteiro num lugar só', 'O Início mostra o próximo culto com as músicas e a equipe de todos os ministérios. Os detalhes da sua escala também.'],
