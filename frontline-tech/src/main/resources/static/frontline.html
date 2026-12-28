@@ -71,7 +71,7 @@
         .sec + .resumo { margin: 8px 0 14px; color: var(--texto-suave); font-size: 15px; }
         .compromissos { margin-bottom: 0; }
         .compromisso { border: 2px solid var(--borda); border-radius: 0; }
-        #secCompromissos .avisos { margin-bottom: 14px; border-radius: 0; }
+        #vistaInicio .avisos { margin-bottom: 14px; border-radius: 0; }
         /* Início (o que é da pessoa) e o ministério (pessoas e escalas dele). No computador o menu lateral já mostra os dois; no celular ele fica fechado */
         .abas { display: none; margin: 14px 0 26px; border: 2px solid var(--borda); border-radius: 8px; overflow: hidden; }
         @media (max-width: 850px) { .abas { display: flex; } }
@@ -86,7 +86,7 @@
         .compromissos .mes { margin: 12px 0 0; font: 900 13px/1.2 "Archivo Expandido", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
         .compromissos .mes:first-child { margin-top: 0; }
         #vistaInicio .sec { margin: 44px 0 0; font-size: 24px; letter-spacing: -.02em; }
-        #vistaInicio section:first-child .sec { margin-top: 32px; }
+        #vistaInicio :is(section:first-child, #secCompromissos[hidden] + section) .sec { margin-top: 32px; }
         .ver-equipe { min-height: 44px; padding: 0; background: none; border: 0; color: var(--texto); font: 800 14px var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ver-equipe:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         .un.FRONTLINE .ver-equipe { display: block; }
@@ -238,6 +238,10 @@
     const buscarEscalas = () => fetch('/api/escalas').then(r => jsonOu(r, [])).catch(() => []);
     const daArea = (escalas, c) => escalas.filter(e => chaveNormalizada(e.departamento || 'LOUVOR') === c);
 
+    // O pastor não serve em escala: "Suas escalas" só aparece se alguém o colocar em uma. O convite dos avisos vai para as reuniões
+    const ehPastor = String(usuario?.cargo).toUpperCase() === 'PASTOR', secEscalas = document.getElementById('secCompromissos');
+    if (ehPastor) { secEscalas.hidden = true; document.getElementById('resumoReunioes').after(secEscalas.querySelector('[data-avisos]')); }
+
     // Escalas e reuniões em que a pessoa está, de todas as áreas, com Vou / Não vou (o mesmo do Início das unidades)
     function mostrarMeus(escalas) {
         escalasDaTela = escalas;
@@ -245,7 +249,8 @@
         const grupos = agruparCompromissos(futuras, usuario, chave).filter(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA'); // o que é só para saber fica no ministério
         // Reunião que a pessoa marcou e conduz: não pede resposta dela
         const conduz = futuras.filter(e => tipoEvento(e.titulo) === 'EQUIPE' && papelNoEvento(usuario, e) === 'LIDERA' && lideranca(usuario).includes(chaveNormalizada(e.departamento))).map(e => [e]);
-        const reunioes = grupos.filter(g => tipoEvento(g[0].titulo) !== 'CULTO');
+        const cultos = grupos.filter(g => tipoEvento(g[0].titulo) === 'CULTO'), reunioes = grupos.filter(g => tipoEvento(g[0].titulo) !== 'CULTO');
+        secEscalas.hidden = ehPastor && !cultos.length;
         const parte = (lista, resumo, dela, vazio) => {
             resumo = document.getElementById(resumo);
             const esperam = mostrarCompromissos(document.getElementById(lista), resumo, dela, {
@@ -255,7 +260,7 @@
             if (!esperam) resumo.textContent = !dela.length ? vazio : dela.some(g => papelNoEvento(usuario, g[0]) === 'CONFIRMA') ? 'Você já respondeu tudo.' : 'Nenhuma espera a sua resposta.';
             return esperam;
         };
-        const esperam = parte('listaEscalas', 'resumoEscalas', grupos.filter(g => tipoEvento(g[0].titulo) === 'CULTO'), 'Você não está em nenhuma escala marcada.')
+        const esperam = parte('listaEscalas', 'resumoEscalas', cultos, 'Você não está em nenhuma escala marcada.')
             + parte('listaReunioes', 'resumoReunioes', reunioes.concat(conduz).sort((a, b) => a[0].data.localeCompare(b[0].data)), 'Nenhuma reunião marcada para você.');
         document.querySelectorAll('.conta').forEach(c => { c.hidden = !esperam; c.textContent = esperam; c.title = 'Esperam a sua resposta'; });
     }
