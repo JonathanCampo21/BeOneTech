@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.config.RegrasAvisos;
 import com.frontline.frontline_tech.model.Escala;
+import com.frontline.frontline_tech.model.EventoGlobal;
 import com.frontline.frontline_tech.model.Membro;
 
 import javax.crypto.Mac;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * O calendário de cada pessoa (formato iCalendar), para assinar no Google Agenda ou no iPhone:
- * as escalas em que ela está e as reuniões para que foi chamada. Quem disse que não vai sai da lista.
+ * as escalas em que ela está e as reuniões para que foi chamada, mais os eventos da sede. Quem disse que não vai sai da lista.
  */
 public final class AgendaPessoal {
 
@@ -33,7 +34,7 @@ public final class AgendaPessoal {
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    public static String ics(Membro m, List<Escala> escalas, LocalDate hoje) {
+    public static String ics(Membro m, List<Escala> escalas, List<EventoGlobal> daSede, LocalDate hoje) {
         StringBuilder s = new StringBuilder();
         linha(s, "BEGIN:VCALENDAR");
         linha(s, "VERSION:2.0");
@@ -55,6 +56,18 @@ public final class AgendaPessoal {
             // Reunião para várias áreas é um registro por área: no calendário é uma só
             if (!chamado || recusou(e, m.getNome()) || !jaFoi.add(e.getData() + "|" + e.getTitulo())) continue;
             evento(s, e, dia, funcao.orElse(""), m.getId(), hoje);
+        }
+        for (EventoGlobal g : daSede) {
+            LocalDate fim = LocalDate.parse(g.getFim());
+            if (fim.isBefore(hoje.minusDays(30))) continue;
+            linha(s, "BEGIN:VEVENT");
+            linha(s, "UID:sede-" + g.getId() + "@frontline");
+            linha(s, "DTSTAMP:" + UTC.format(hoje.atStartOfDay(ZoneOffset.UTC)));
+            linha(s, "DTSTART;VALUE=DATE:" + DIA.format(LocalDate.parse(g.getInicio())));
+            linha(s, "DTEND;VALUE=DATE:" + DIA.format(fim.plusDays(1)));
+            linha(s, "SUMMARY:" + texto(g.getNome()));
+            linha(s, "DESCRIPTION:" + texto("Evento da sede" + (g.getDetalhes().isEmpty() ? "" : "\n" + g.getDetalhes())));
+            linha(s, "END:VEVENT");
         }
         linha(s, "END:VCALENDAR");
         return s.toString();

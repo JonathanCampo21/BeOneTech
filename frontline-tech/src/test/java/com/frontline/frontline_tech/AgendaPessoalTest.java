@@ -39,7 +39,7 @@ class AgendaPessoalTest {
 
     @Test
     void voluntarioVeSoOQueEleVaiFazer() {
-        String ics = AgendaPessoal.ics(ana, escalas, HOJE);
+        String ics = AgendaPessoal.ics(ana, escalas, List.of(), HOJE);
         assertTrue(ics.startsWith("BEGIN:VCALENDAR\r\n"));
         assertTrue(ics.contains("SUMMARY:Culto de domingo\\, 18h30"), "vírgula vai escapada no iCalendar");
         assertTrue(ics.contains("Vocal"), "a função dela vai na descrição");
@@ -53,16 +53,16 @@ class AgendaPessoalTest {
 
     @Test
     void reuniaoDeLiderancaApareceUmaVezParaQuemFoiChamado() {
-        String caioIcs = AgendaPessoal.ics(caio, escalas, HOJE);
+        String caioIcs = AgendaPessoal.ics(caio, escalas, List.of(), HOJE);
         assertEquals(1, caioIcs.split("SUMMARY:Reunião Frontline").length - 1);
-        assertEquals(1, AgendaPessoal.ics(pastor, escalas, HOJE).split("SUMMARY:Reunião Frontline").length - 1, "uma por área, mas é a mesma reunião");
+        assertEquals(1, AgendaPessoal.ics(pastor, escalas, List.of(), HOJE).split("SUMMARY:Reunião Frontline").length - 1, "uma por área, mas é a mesma reunião");
     }
 
     @Test
     void semHoraViraDiaInteiroEDevNaoTemNada() {
         Escala semHora = escala("Culto da virada", "2026-12-31", "BEONE:LOUVOR", "Ana Souza (Vocal)", "{}");
-        assertTrue(AgendaPessoal.ics(ana, List.of(semHora), HOJE).contains("DTSTART;VALUE=DATE:20261231"));
-        assertFalse(AgendaPessoal.ics(dev, escalas, HOJE).contains("BEGIN:VEVENT"));
+        assertTrue(AgendaPessoal.ics(ana, List.of(semHora), List.of(), HOJE).contains("DTSTART;VALUE=DATE:20261231"));
+        assertFalse(AgendaPessoal.ics(dev, escalas, List.of(), HOJE).contains("BEGIN:VEVENT"));
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.frontline.frontline_tech.config.AreasLigadas;
 import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.EventoGlobalRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.service.AgendaPessoal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,9 @@ public class AgendaController {
 
     @Autowired
     private EscalaRepository escalaRepository;
+
+    @Autowired
+    private EventoGlobalRepository eventosDaSede;
 
     @Autowired
     private AreasLigadas areas;
@@ -64,7 +68,7 @@ public class AgendaController {
                 .map(m -> { Predicate<String> ligada = areas.da(m.getIgrejaId()); return ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType("text/calendar; charset=utf-8"))
                         .body(AgendaPessoal.ics(m, IgrejaAtual.em(m.getIgrejaId(), escalaRepository::findAll).stream()
-                                .filter(e -> ligada.test(e.getDepartamento())).toList(), LocalDate.now(ZoneId.of("America/Sao_Paulo")))); })
+                                .filter(e -> ligada.test(e.getDepartamento())).toList(), eventosDaSede.findAllByOrderByInicioAscNomeAsc(), LocalDate.now(ZoneId.of("America/Sao_Paulo")))); })
                 .orElse(ResponseEntity.notFound().build());
     }
 }
