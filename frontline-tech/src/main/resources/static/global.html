@@ -103,10 +103,11 @@
     const unidadesDe = i => i.saude.unidades.length > 1 ? 'Be One e Base' : 'só ' + nomeDaUnidade(i.saude.unidades[0]);
 
     function cartao(i) {
-        const e = estadoDaIgreja(i.saude), n = i.saude.numeros.FRONTLINE, v = x => x === null ? '–' : x.toLocaleString('pt-BR');
+        const e = estadoDaIgreja(i.saude), n = i.saude.numeros.FRONTLINE;
+        const numero = (x, nome) => x === null ? '<div></div>' : `<div><dt>${nome}</dt><dd class="num">${x.toLocaleString('pt-BR')}</dd></div>`; // sem a informação, o lugar fica vazio
         return `<a class="quadro igreja" href="#${i.id}"><div><h2>${esc(i.nome)}</h2><p class="suave">${pastores(i)} · ${unidadesDe(i)}</p>
             <span class="estado ${i.saude.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i>${e.texto}</span>${i.saude.semanas.length ? ultimoCulto(i.saude) : ''}</div>
-            <dl class="numeros"><div><dt>pessoas por semana</dt><dd class="num">${v(n.publico)}</dd></div><div><dt>servem por semana</dt><dd class="num">${v(n.servindo)}</dd></div><div><dt>furam a escala por culto</dt><dd class="num">${v(n.furamPorCulto)}</dd></div></dl></a>`;
+            <dl class="numeros">${numero(n.publico, 'pessoas por semana')}${numero(n.servindo, 'servem por semana')}${numero(mediaPorCulto(i.saude), 'pessoas por culto, em média')}</dl></a>`;
     }
 
     // Endereços: #?busca=...&regiao=Sul (a lista com a pesquisa), #7 (uma igreja), #7/dias. Voltar e recarregar funcionam

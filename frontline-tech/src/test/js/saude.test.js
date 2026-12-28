@@ -62,6 +62,12 @@ assert(dias.includes('2 escalados') && dias.includes('1 vai · 1 sem resposta'))
 assert(dias.includes('120 pessoas no culto') && dias.includes('1 serviu · 1 furou a escala'));
 assert(dias.includes('ainda não foi lançado') && !dias.includes('<i>Leo'));
 
+// Média de pessoas por culto: cada culto do Be One e da Base conta uma vez; sem relatório, nada
+const media = (...pessoas) => window.mediaPorCulto({ semanas: pessoas.map(p => ({ pessoas: p })) });
+assert.strictEqual(media({ BEONE: 100, BASE: 60 }, { BEONE: 110 }), 90);
+assert.strictEqual(media({ BEONE: 52 }), 52);
+assert.strictEqual(media(), null);
+
 // Barra de pesquisa do Frontline Global
 const ig = (id, nome, tipo, regionalId, estado, ...pastores) => ({ id, nome, tipo, regionalId, estado, pastores });
 const todas = [ig(1, 'Atitude Petrópolis', 'REGIONAL', null, 'RJ', 'Zé Átila'), ig(2, 'Norte', 'FILHA', 1, 'RJ'), ig(3, 'Atitude Recife', 'REGIONAL', null, 'PE'), ig(4, 'Sul', 'FILHA', 3, null), ig(5, 'Solta', 'FILHA', null, 'SP')];

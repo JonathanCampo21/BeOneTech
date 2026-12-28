@@ -98,6 +98,12 @@
     return parte('Próximos', dias.filter(d => !passou(d)).reverse(), 'Nenhum culto com escala marcada.') + parte('Já aconteceram', dias.filter(passou), 'Nenhum culto nas últimas 8 semanas.');
   }
 
+  /** Média de pessoas por culto nas últimas 8 semanas, já com o primeiro relatório. null = ainda sem nenhum. */
+  function mediaPorCulto(s) {
+    const cultos = s.semanas.flatMap(x => Object.values(x.pessoas));
+    return cultos.length ? Math.round(cultos.reduce((t, n) => t + n, 0) / cultos.length) : null;
+  }
+
   /** Barra de pesquisa do Frontline Global: cada palavra precisa estar no nome, no pastor ou no estado. A regional vem junto com as filiais dela. */
   function filtrarIgrejas(igrejas, { busca, situacao, tipo, regional, regiao }) {
     const palavras = nomeLimpo(busca).split(' ').filter(Boolean);
@@ -105,5 +111,5 @@
       && (!regiao || (REGIOES[regiao] || []).includes(i.estado)) && palavras.every(p => nomeLimpo([i.nome, ...i.pastores, i.estado].join(' ')).includes(p)));
   }
 
-  Object.assign(window, { saudeHtml, filtrarIgrejas, ultimoCulto, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
+  Object.assign(window, { saudeHtml, mediaPorCulto, filtrarIgrejas, ultimoCulto, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
 })();
