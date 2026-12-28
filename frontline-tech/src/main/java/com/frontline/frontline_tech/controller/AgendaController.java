@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.AreasLigadas;
 import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** O calendário pessoal para assinar no celular. O app de calendário não faz login: a chave do link é a senha. */
 @RestController
@@ -26,6 +28,9 @@ public class AgendaController {
 
     @Autowired
     private EscalaRepository escalaRepository;
+
+    @Autowired
+    private AreasLigadas areas;
 
     @Value("${api.security.token.secret}")
     private String segredo;
@@ -56,9 +61,10 @@ public class AgendaController {
     public ResponseEntity<String> calendario(@PathVariable Long id, @PathVariable String chave) {
         return IgrejaAtual.emTodas(() -> membroRepository.findById(id))
                 .filter(m -> AgendaPessoal.chaveValida(segredo, id, m.getVersaoAgenda(), chave))
-                .map(m -> ResponseEntity.ok()
+                .map(m -> { Predicate<String> ligada = areas.da(m.getIgrejaId()); return ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType("text/calendar; charset=utf-8"))
-                        .body(AgendaPessoal.ics(m, IgrejaAtual.em(m.getIgrejaId(), escalaRepository::findAll), LocalDate.now(ZoneId.of("America/Sao_Paulo")))))
+                        .body(AgendaPessoal.ics(m, IgrejaAtual.em(m.getIgrejaId(), escalaRepository::findAll).stream()
+                                .filter(e -> ligada.test(e.getDepartamento())).toList(), LocalDate.now(ZoneId.of("America/Sao_Paulo")))); })
                 .orElse(ResponseEntity.notFound().build());
     }
 }

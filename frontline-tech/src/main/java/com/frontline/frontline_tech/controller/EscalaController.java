@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.AreasLigadas;
 import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.config.PermissaoArea;
@@ -29,7 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/escalas")
@@ -51,13 +54,22 @@ public class EscalaController {
     @Autowired
     private AvisosService avisos;
 
+    @Autowired
+    private AreasLigadas areas;
+
     // ATUALIZADO: Agora ele aceita filtrar pelo departamento se o Front-end pedir!
     @GetMapping
     public List<Escala> listarEscalas(@RequestParam(required = false) String departamento) {
         if (departamento != null && !departamento.trim().isEmpty()) {
-            return escalaRepository.findByDepartamento(CatalogoUnidades.normalizar(departamento));
+            return ligadas(escalaRepository.findByDepartamento(CatalogoUnidades.normalizar(departamento)));
         }
-        return escalaRepository.findAll();
+        return ligadas(escalaRepository.findAll());
+    }
+
+    /** Só as de áreas ligadas nesta igreja; as outras continuam guardadas. */
+    private List<Escala> ligadas(List<Escala> escalas) {
+        Predicate<String> ligada = areas.daqui();
+        return escalas.stream().filter(e -> ligada.test(e.getDepartamento())).toList();
     }
 
     /** O que a folha do link do WhatsApp mostra; sem as respostas de presença. */
@@ -68,7 +80,7 @@ public class EscalaController {
     @GetMapping("/link/{codigo}")
     public ResponseEntity<EscalaDoLink> abrirPeloLink(@PathVariable String codigo) {
         return IgrejaAtual.emTodas(() -> escalaRepository.findByCodigoLink(codigo))
-                .filter(e -> !PdfService.ehReuniao(e.getTitulo()))
+                .filter(e -> !PdfService.ehReuniao(e.getTitulo()) && areas.da(e.getIgrejaId()).test(e.getDepartamento()))
                 .map(e -> ResponseEntity.ok(new EscalaDoLink(e.getTitulo(), e.getData(), e.getDepartamento(), e.getEquipe(), e.getRepertorio(), musicasDe(e))))
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -94,10 +106,11 @@ public class EscalaController {
     }
 
     /** Resposta de recusa, ou null se quem pede lidera todas as áreas. 409 e não 403: no site, 403 derruba a sessão. */
-    private ResponseEntity<?> recusa(Authentication quem, boolean reuniao, String... areas) {
+    private ResponseEntity<?> recusa(Authentication quem, boolean reuniao, String... dela) {
         Retrato autor = Membro.logado(quem, membroRepository::findById).map(Retrato::de).orElse(null);
         if (autor == null) return ResponseEntity.status(403).build();
-        String motivo = PermissaoArea.recusaEscala(autor, reuniao, areas);
+        String motivo = PermissaoArea.recusaEscala(autor, reuniao, dela);
+        if (motivo == null && !Stream.of(dela).allMatch(areas.daqui())) motivo = AreasLigadas.RECUSA;
         return motivo == null ? null : ResponseEntity.status(409).body(motivo);
     }
 
@@ -201,7 +214,7 @@ public class EscalaController {
                 Escala escala = escalaRepository.findById(id).orElse(null);
                 if (escala == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
-                escalasParaImprimir = List.of(escala);
+                escalasParaImprimir = ligadas(List.of(escala));
                 nomeArquivo = "Escala_" + escala.getData() + ".pdf";
 
             } else {
@@ -209,10 +222,10 @@ public class EscalaController {
                 List<Escala> baseList;
                 if (departamento != null && !departamento.trim().isEmpty()) {
                     departamento = CatalogoUnidades.normalizar(departamento);
-                    baseList = escalaRepository.findByDepartamento(departamento);
+                    baseList = ligadas(escalaRepository.findByDepartamento(departamento));
                     nomeArquivo = "Escalas_" + departamento + ".pdf";
                 } else {
-                    baseList = escalaRepository.findAll();
+                    baseList = ligadas(escalaRepository.findAll());
                 }
 
                 // Depois filtra pelo mês, se houver

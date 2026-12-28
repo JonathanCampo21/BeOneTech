@@ -41,6 +41,7 @@ class NomeEAcessoTest {
 
     @BeforeEach
     void setUp() {
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
         ReflectionTestUtils.setField(mc, "escalaRepository", escalas);
         ReflectionTestUtils.setField(mc, "indisponibilidadeRepository", faltas);

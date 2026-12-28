@@ -79,6 +79,7 @@ class FrontlineUnidadesTest {
         when(membros.findById(1L)).thenReturn(Optional.of(dev));
         when(membros.findById(2L)).thenReturn(Optional.of(pastor));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
         Authentication comoPastor = new UsernamePasswordAuthenticationToken("2", null, List.of());
         Authentication comoDev = new UsernamePasswordAuthenticationToken("1", null, List.of());
@@ -97,6 +98,7 @@ class FrontlineUnidadesTest {
         MigracaoFuncoes.prefixarUnidade(m);
         when(membros.findAllByOrderByNomeAsc()).thenReturn(List.of(m));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
         assertEquals(1, mc.listarMembros("LOUVOR").size());
         assertEquals("Vocal", mc.listarMembros("louvor").get(0).getFuncao());
@@ -104,6 +106,7 @@ class FrontlineUnidadesTest {
 
         EscalaRepository escalas = mock(EscalaRepository.class);
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         ec.listarEscalas("LOUVOR");
@@ -115,6 +118,7 @@ class FrontlineUnidadesTest {
         EscalaRepository escalas = mock(EscalaRepository.class);
         when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala guardada = reuniao("2026-12-15");
@@ -145,6 +149,7 @@ class FrontlineUnidadesTest {
     void escalaSoMudaQuemLideraAArea() {
         EscalaRepository escalas = mock(EscalaRepository.class);
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala guardada = reuniao("2026-12-15");
@@ -175,6 +180,7 @@ class FrontlineUnidadesTest {
         EscalaRepository escalas = mock(EscalaRepository.class);
         when(escalas.save(any())).thenAnswer(i -> i.getArgument(0));
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         Escala nova = new Escala();
@@ -232,6 +238,7 @@ class FrontlineUnidadesTest {
         lider.setLiderDe("FRONTLINE:LOUVOR, BEONE:LOUVOR");
         when(membros.findById(9L)).thenReturn(Optional.of(lider));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
 
         Membro corpo = new Membro();
@@ -273,6 +280,7 @@ class FrontlineUnidadesTest {
         when(membros.findById(7L)).thenReturn(Optional.of(pessoa(7L, "jose  lima", "MEMBRO", "")));
         when(membros.findById(8L)).thenReturn(Optional.of(pessoa(8L, "Intruso", "MEMBRO", "")));
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         ReflectionTestUtils.setField(ec, "membroRepository", membros);
@@ -335,6 +343,7 @@ class FrontlineUnidadesTest {
         when(membros.findById(2L)).thenReturn(Optional.of(pessoa(2L, "Líder da Base", "LIDER", "BASE:LOUVOR")));
         when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
 
         var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BASE:LOUVOR", "Vocal", "BEONE:SALT", "Apoio"));
@@ -366,6 +375,7 @@ class FrontlineUnidadesTest {
         when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
         when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
 
         var dados = new MembroController.DadosLideranca(5L, null, null, Map.of("BEONE:LOUVOR", "Vocal", "BASE:LOUVOR", "Baixo"));
@@ -397,6 +407,7 @@ class FrontlineUnidadesTest {
         when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
         when(membros.findById(3L)).thenReturn(Optional.of(pessoa(3L, "Líder Frontline", "LIDER", "FRONTLINE:LOUVOR")));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
         var dados = new MembroController.DadosLideranca(5L, null, null, null);
 
@@ -437,6 +448,7 @@ class FrontlineUnidadesTest {
         when(membros.save(any())).thenAnswer(i -> i.getArgument(0));
         when(membros.findById(1L)).thenReturn(Optional.of(pessoa(1L, "Admin", "ADMIN", "")));
         MembroController mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", membros);
         assertEquals(400, mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR", new MembroController.DadosLideranca(null, " ", null, null), como(1)).getStatusCode().value());
         Membro novo = (Membro) mc.salvarLiderancaFrontline("FRONTLINE:LOUVOR",
@@ -451,6 +463,7 @@ class FrontlineUnidadesTest {
     void linkDoWhatsappAbreSoAEscalaDoCodigoENuncaReuniao() {
         EscalaRepository escalas = mock(EscalaRepository.class);
         EscalaController ec = new EscalaController();
+        ReflectionTestUtils.setField(ec, "areas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
         ReflectionTestUtils.setField(ec, "louvorRepository", mock(com.frontline.frontline_tech.repository.LouvorRepository.class));

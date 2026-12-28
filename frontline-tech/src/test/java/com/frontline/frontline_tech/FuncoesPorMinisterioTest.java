@@ -28,6 +28,7 @@ class FuncoesPorMinisterioTest {
         when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
         when(repo.findById(99L)).thenReturn(Optional.of(membro(99, "Admin", "ADMIN")));
         controller = new MembroController();
+        ReflectionTestUtils.setField(controller, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(controller, "membroRepository", repo);
         ReflectionTestUtils.setField(controller, "escalaRepository", mock(EscalaRepository.class));
         ReflectionTestUtils.setField(controller, "indisponibilidadeRepository", mock(IndisponibilidadeRepository.class));

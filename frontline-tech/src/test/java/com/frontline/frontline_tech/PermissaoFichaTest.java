@@ -46,6 +46,7 @@ class PermissaoFichaTest {
         when(repo.findById(any())).thenAnswer(i -> Optional.ofNullable(fichas.get(i.<Long>getArgument(0))));
         when(repo.findAll()).thenAnswer(i -> new ArrayList<>(fichas.values()));
         mc = new MembroController();
+        ReflectionTestUtils.setField(mc, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(mc, "membroRepository", repo);
         ReflectionTestUtils.setField(mc, "escalaRepository", mock(EscalaRepository.class));
         ReflectionTestUtils.setField(mc, "indisponibilidadeRepository", mock(IndisponibilidadeRepository.class));

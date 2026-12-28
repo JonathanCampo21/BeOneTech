@@ -89,6 +89,7 @@ class SenhaELoginTest {
         Membro salvo = membro(1, "Ana", "velha");
         when(repo.findById(1L)).thenReturn(Optional.of(salvo));
         MembroController membros = new MembroController();
+        ReflectionTestUtils.setField(membros, "areasLigadas", SemIgreja.TUDO_LIGADO);
         ReflectionTestUtils.setField(membros, "membroRepository", repo);
 
         Membro corpo = new Membro();

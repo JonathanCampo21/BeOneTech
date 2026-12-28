@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.AreasLigadas;
 import com.frontline.frontline_tech.config.CatalogoUnidades;
 import com.frontline.frontline_tech.config.LiderancaFrontline;
 import com.frontline.frontline_tech.config.PermissaoFicha;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/membros")
@@ -36,6 +38,8 @@ public class MembroController {
     private EscalaRepository escalaRepository;
     @Autowired
     private IndisponibilidadeRepository indisponibilidadeRepository;
+    @Autowired
+    private AreasLigadas areasLigadas;
 
     // 1. LISTAR: só quem está vinculado ao ministério, e só com as funções DESTE ministério.
     // Sem ministério (visão geral do pastor / gestão de usuários), traz todos com todas as funções.
@@ -58,7 +62,7 @@ public class MembroController {
             return todosOsMembros;
         }
         String dept = CatalogoUnidades.normalizar(departamento);
-        List<String> areas = LiderancaFrontline.comPessoas(dept);
+        List<String> areas = LiderancaFrontline.comPessoas(dept).stream().filter(areasLigadas.daqui()).toList();
         List<Membro> doMinisterio = todosOsMembros.stream()
                 .filter(m -> m.getDepartamentos() != null && areas.stream().anyMatch(m.getDepartamentos()::contains))
                 .toList();
@@ -139,7 +143,7 @@ public class MembroController {
         }
 
         LiderancaFrontline.sincronizar(membro, liderAntes);
-        String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
+        String recusa = recusaMudar(autor, antes, Retrato.de(membro));
         if (recusa != null) return recusar(recusa);
         Membro salvo = membroRepository.save(membro);
         if (!dept.isEmpty()) salvo.escoparFuncaoAo(List.of(dept));
@@ -161,6 +165,22 @@ public class MembroController {
 
     private Retrato autor(Authentication quem) {
         return Membro.logado(quem, membroRepository::findById).map(Retrato::de).orElse(null);
+    }
+
+    /** Além do que cada um pode: área desligada na igreja não recebe ninguém novo. Quem já estava lá fica guardado. */
+    private String recusaMudar(Retrato autor, Retrato antes, Retrato depois) {
+        String recusa = PermissaoFicha.recusaMudar(autor, antes, depois);
+        if (recusa != null) return recusa;
+        Retrato a = antes == null ? Retrato.de(new Membro()) : antes;
+        // Quem lidera pelo Frontline entra sozinho nas duas unidades: não foi um pedido para a que está desligada
+        Set<String> peloFrontline = depois.lidera().stream().filter(LiderancaFrontline::existe)
+                .flatMap(x -> LiderancaFrontline.ministeriosDe(x).stream()).collect(Collectors.toSet());
+        boolean podem = Stream.of(
+                depois.depts().stream().filter(x -> !a.depts().contains(x) && !peloFrontline.contains(x)),
+                depois.lidera().stream().filter(x -> !a.lidera().contains(x)),
+                depois.gere().stream().filter(x -> !a.gere().contains(x)),
+                depois.lideraUnidade().stream().filter(x -> !a.lideraUnidade().contains(x))).flatMap(x -> x).allMatch(areasLigadas.daqui());
+        return podem ? null : AreasLigadas.RECUSA;
     }
 
     // 409 e não 403: no site, 403 quer dizer login vencido e derruba a sessão
@@ -216,7 +236,7 @@ public class MembroController {
 
                     LiderancaFrontline.sincronizar(membro, liderAntes);
                     // Recusada, a ficha alterada em memória não é salva
-                    String recusa = PermissaoFicha.recusaMudar(autor, antes, Retrato.de(membro));
+                    String recusa = recusaMudar(autor, antes, Retrato.de(membro));
                     if (recusa != null) return recusar(recusa);
                     Membro salvo = membroRepository.save(membro);
                     // Escalas e faltas guardam o nome. Com outra ficha de mesmo nome não dá para saber de quem são: ficam como estão
@@ -243,6 +263,7 @@ public class MembroController {
         String chave = CatalogoUnidades.normalizar(area);
         if (!LiderancaFrontline.escolhidaNoFrontline(chave)) return ResponseEntity.badRequest().body("Área do Frontline desconhecida.");
         if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode mudar a liderança do Frontline.");
+        if (!areasLigadas.daqui().test(chave)) return recusar(AreasLigadas.RECUSA);
 
         ResponseEntity<?> erro = erroNaFicha(dados);
         if (erro != null) return erro;
@@ -293,6 +314,7 @@ public class MembroController {
         String u = unidades(unidade);
         if (u.isEmpty() || u.contains(",") || !Set.of("LIDER", "GESTOR").contains(papel)) return ResponseEntity.badRequest().body("Escolha Be One ou Base, e Líder ou Gestor.");
         if (!ehChefia(quem)) return ResponseEntity.status(403).body("Só Pastor, Dev ou Admin pode escolher o Líder e o Gestor da unidade.");
+        if (!areasLigadas.daqui().test(u)) return recusar(AreasLigadas.RECUSA);
         ResponseEntity<?> erro = erroNaFicha(dados);
         if (erro != null) return erro;
         Membro membro = fichaDe(dados);
