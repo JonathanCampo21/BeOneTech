@@ -215,6 +215,8 @@ class SeparacaoPorEnderecoTest {
                 "GET /api/membros", "GET /api/membros/buscar-por-nome", "POST /api/membros", "PUT /api/membros/{id}", "DELETE /api/membros/{id}",
                 "POST /api/membros/lideranca-frontline", "DELETE /api/membros/{id}/lideranca-frontline",
                 "POST /api/membros/lideranca-unidade", "DELETE /api/membros/{id}/lideranca-unidade",
+                // RelatorioCultoTest
+                "GET /api/relatorios/{unidade}", "GET /api/relatorios/{unidade}/{data}", "PUT /api/relatorios/{unidade}/{data}",
                 // Atravessam as igrejas de propósito, só para o Dev: CadastroDeIgrejasTest
                 "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso")), atuais);
 

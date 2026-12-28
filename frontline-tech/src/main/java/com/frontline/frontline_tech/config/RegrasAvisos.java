@@ -157,16 +157,19 @@ public final class RegrasAvisos {
                 .map(RegrasAvisos::limpo).filter(n -> !n.isEmpty()).collect(Collectors.toCollection(HashSet::new));
     }
 
-    private static Set<String> recusaram(Escala e) {
+    static Set<String> recusaram(Escala e) { return responderam(e, "RECUSADO"); }
+
+    /** Nomes de quem deu esta resposta. */
+    static Set<String> responderam(Escala e, String resposta) {
         Set<String> r = new HashSet<>();
         try {
             JsonNode conf = JSON.readTree(e.getConfirmacoes() == null ? "{}" : e.getConfirmacoes());
-            conf.fields().forEachRemaining(c -> { if ("RECUSADO".equals(c.getValue().asText())) r.add(limpo(c.getKey())); });
+            conf.fields().forEachRemaining(c -> { if (resposta.equals(c.getValue().asText())) r.add(limpo(c.getKey())); });
         } catch (Exception x) { /* respostas com defeito: lembra todo mundo */ }
         return r;
     }
 
-    private static String limpo(String s) {
+    static String limpo(String s) {
         return s == null ? "" : Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 }

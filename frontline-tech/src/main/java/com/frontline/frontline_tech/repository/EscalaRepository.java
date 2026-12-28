@@ -20,6 +20,8 @@ public interface EscalaRepository extends JpaRepository<Escala, Long> {
 
     List<Escala> findByData(String data);
 
+    List<Escala> findByDataGreaterThanEqual(String dia);
+
     @Query("select e.departamento from Escala e where e.data >= :dia")
     List<String> areasAPartirDe(String dia);
 
