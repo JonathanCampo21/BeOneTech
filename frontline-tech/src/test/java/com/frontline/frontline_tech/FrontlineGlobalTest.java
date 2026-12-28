@@ -116,7 +116,7 @@ class FrontlineGlobalTest {
         assertEquals(409, pedir(pastorRegional, "GET", "/api/saude/igrejas/" + sede.getId(), null).getStatus());
         assertTrue(ve(pastorSede).containsAll(Set.of("Regional", "Outra Regional", "Filha", "Filha da Outra")));
         assertFalse(ve(pastorSede).contains("Sede"), "a própria fica na Visão geral");
-        assertTrue(ve(dev).contains("Filha da Outra"), "o Dev confere todas");
+        assertTrue(ve(dev).containsAll(Set.of("Sede", "Regional", "Outra Regional", "Filha", "Filha da Outra")), "o Dev confere todas, a dele também");
 
         assertEquals(200, marcar(dev, regional, pastorRegional, false));
         assertNull(ve(pastorRegional), "vale no pedido seguinte");

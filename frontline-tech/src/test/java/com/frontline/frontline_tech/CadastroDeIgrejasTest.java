@@ -117,6 +117,19 @@ class CadastroDeIgrejasTest {
     }
 
     @Test
+    void oEstadoDaIgrejaEOpcionalEPrecisaExistir() throws Exception {
+        long nova = criarFilha("Filha Um", "Pastor Novo");
+        assertTrue(fichaDe(nova).path("estado").isNull(), "sem estado também vale");
+        String corpo = "{\"nome\":\"Filha Um\",\"tipo\":\"FILHA\",\"regionalId\":" + minha + ",\"ativa\":true,\"estado\":\"%s\"}";
+        assertEquals(200, pedir(dev, "PUT", "/api/igrejas/" + nova, corpo.formatted("RJ")).getStatus());
+        assertEquals("RJ", fichaDe(nova).path("estado").asText());
+        assertEquals(409, pedir(dev, "PUT", "/api/igrejas/" + nova, corpo.formatted("XX")).getStatus());
+        assertEquals(200, pedir(dev, "PUT", "/api/igrejas/" + nova, corpo.formatted("")).getStatus());
+        assertTrue(fichaDe(nova).path("estado").isNull());
+        for (JsonNode i : json(pedir(dev, "GET", "/api/saude/igrejas", null))) assertTrue(i.has("estado"), "o Frontline Global filtra por ele");
+    }
+
+    @Test
     void oDevNaoContaComoPessoaDaIgreja() throws Exception {
         pessoa(minha, "Ana Silva", "MEMBRO", "x");
         assertEquals(1, fichaDe(minha).path("pessoas").asInt());

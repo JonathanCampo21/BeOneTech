@@ -40,7 +40,7 @@ public class SaudeController {
     }
 
     /** dias: só ao abrir uma igreja. */
-    public record Retorno(Long id, String nome, Igreja.Tipo tipo, Long regionalId, List<String> pastores, Saude saude, List<Dia> dias) {}
+    public record Retorno(Long id, String nome, Igreja.Tipo tipo, Long regionalId, String estado, List<String> pastores, Saude saude, List<Dia> dias) {}
 
     @GetMapping
     public ResponseEntity<?> daMinha(Authentication quem) {
@@ -60,14 +60,14 @@ public class SaudeController {
                 .<ResponseEntity<?>>map(i -> ResponseEntity.ok(montar(i, true))).orElseGet(() -> recusar("Você não acompanha esta igreja."));
     }
 
-    /** As igrejas que a pessoa acompanha, sem a própria. Vazio = não acompanha nenhuma. */
+    /** As igrejas que a pessoa acompanha, sem a própria (só o Dev vê a dele aqui também). Vazio = não acompanha nenhuma. */
     private Optional<List<Igreja>> acompanha(Authentication quem) {
         Membro m = Membro.logado(quem, membros::findById).orElse(null);
         Igreja minha = igrejas.findById(IgrejaAtual.atual()).orElse(null);
         if (m == null || minha == null) return Optional.empty();
         boolean dev = Retrato.de(m).cargo().equals("DEV"), regional = minha.getTipo() == Igreja.Tipo.REGIONAL;
         if (!dev && (!m.isFrontlineGlobal() || minha.getTipo() == Igreja.Tipo.FILHA)) return Optional.empty();
-        return Optional.of(igrejas.findAll().stream().filter(i -> i.isAtiva() && !i.getId().equals(minha.getId()))
+        return Optional.of(igrejas.findAll().stream().filter(i -> i.isAtiva() && (dev || !i.getId().equals(minha.getId())))
                 .filter(i -> dev || !regional || i.getTipo() == Igreja.Tipo.FILHA && minha.getId().equals(i.getRegionalId())).toList());
     }
 
@@ -83,7 +83,7 @@ public class SaudeController {
                     relatorios.findByDataGreaterThanEqual(desde), pessoas, igreja.getAreasDesligadas());
         });
         List<String> pastores = dados.pessoas().stream().filter(p -> p.cargo().equals("PASTOR")).map(Ficha::nome).sorted().toList();
-        return new Retorno(igreja.getId(), igreja.getNome(), igreja.getTipo(), igreja.getRegionalId(), pastores,
+        return new Retorno(igreja.getId(), igreja.getNome(), igreja.getTipo(), igreja.getRegionalId(), igreja.getEstado(), pastores,
                 SaudeIgreja.calcular(dados, hoje), comDias ? SaudeIgreja.dias(dados, hoje) : null);
     }
 
