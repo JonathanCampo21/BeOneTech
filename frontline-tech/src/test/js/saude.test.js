@@ -1,0 +1,56 @@
+// Rodar: node frontline-tech/src/test/js/saude.test.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const m = chave => ({ chave, nome: chave, icone: 'fa-x', funcoes: [] });
+const window = { UNIDADES: [
+  { chave: 'FRONTLINE', nome: 'Frontline', ministerios: [m('SALT'), m('LOUVOR')] },
+  { chave: 'BEONE', nome: 'Be One', ministerios: [m('SALT'), m('LOUVOR')] },
+  { chave: 'BASE', nome: 'Base', ministerios: [m('SALT'), m('LOUVOR')] },
+] };
+const guardado = {};
+window.localStorage = { getItem: k => guardado[k] ?? null, setItem: (k, v) => { guardado[k] = v; }, removeItem: k => { delete guardado[k]; } };
+const ctx = vm.createContext(window);
+window.window = window;
+['unidades-helpers.js', 'saude.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, '../../main/resources/static', f), 'utf8'), ctx));
+
+// Quem lança o Relatório do culto, e de qual unidade (o servidor confere de novo)
+const de = u => window.unidadesDoRelatorio(u).join();
+assert.strictEqual(de({ cargo: 'LIDER', liderDe: 'BEONE:SALT' }), 'BEONE');
+assert.strictEqual(de({ cargo: 'LIDER', liderDe: 'FRONTLINE:SALT' }), 'BEONE,BASE');
+assert.strictEqual(de({ cargo: 'LIDER', liderDaUnidade: 'BASE' }), 'BASE');
+assert.strictEqual(de({ cargo: 'PASTOR' }), 'BEONE,BASE');
+assert.strictEqual(de({ cargo: 'LIDER', liderDe: 'BEONE:LOUVOR' }), '');
+assert.strictEqual(de({ cargo: 'MEMBRO', departamentos: ['BEONE:SALT'] }), '');
+assert.strictEqual(de({ cargo: 'CONVIDADO' }), '');
+window.guardarAreas('BASE');
+assert.strictEqual(de({ cargo: 'PASTOR' }), 'BEONE'); // igreja sem a Base
+window.guardarAreas('');
+
+const n = (publico, antes) => ({ publico, antes, servindo: 5, furamDeCem: 10, porVoluntario: 8 });
+const saude = { situacao: 'ATENCAO', alertas: [{ nivel: 'ATENCAO', texto: 'Kids <b> sem líder' }], unidades: ['BEONE', 'BASE'],
+  numeros: { FRONTLINE: n(165, 150), BEONE: n(100, 90), BASE: n(65, 60) }, semanas: [{ data: '2026-12-20', pessoas: { BEONE: 100, BASE: 65 } }],
+  furos: [{ area: 'BEONE:LOUVOR', quantos: 3 }], voluntarios: 10, parados: 2 };
+const html = window.saudeHtml(saude);
+assert(html.includes('Vai bem, com 1 atenção') && html.includes('eram 150') && html.includes('Lado a lado'));
+assert(!html.includes('<b> sem')); // texto do banco nunca vira HTML
+
+// Sem relatório nenhum: diz isso, sem número inventado nem tabela de traços
+const vazio = n(null, null), nova = { ...saude, situacao: 'JUNTANDO', alertas: [], semanas: [], furos: [], voluntarios: 0, parados: 0, numeros: { FRONTLINE: vazio, BEONE: vazio, BASE: vazio } };
+const semDados = window.saudeHtml(nova);
+assert(semDados.includes('Ainda juntando dados') && !semDados.includes('<table') && !/null|NaN|undefined/.test(semDados));
+
+// Dias: futuro conta respostas; passado conta público e furos; a pessoa em duas funções conta uma vez
+const p = (nome, situacao, funcao = 'Vocal') => ({ area: 'BEONE:LOUVOR', nome, funcao, situacao });
+const dias = window.diasHtml([
+  { data: '2027-01-02', pessoas: {}, equipe: [p('Ana', 'CONFIRMADO'), p('ana', 'CONFIRMADO', 'Violão'), p('Bia', 'PENDENTE')] },
+  { data: '2026-12-26', pessoas: { BEONE: 120 }, equipe: [p('Ana', 'SERVIU'), p('<i>Leo', 'FUROU')] },
+  { data: '2026-12-19', pessoas: {}, equipe: [p('Ana', 'SEM_RELATORIO')] },
+], '2026-12-28', ['BEONE', 'BASE']);
+assert(dias.includes('2 escalados') && dias.includes('1 vai · 1 sem resposta'));
+assert(dias.includes('120 pessoas no culto') && dias.includes('1 serviu · 1 furou a escala'));
+assert(dias.includes('ainda não foi lançado') && !dias.includes('<i>Leo'));
+
+console.log('ok');

@@ -90,6 +90,9 @@
     return lidera.length === 1 && unidadeDe(lidera[0]) !== 'FRONTLINE' ? lidera[0] : null;
   }
 
+  /** De quais unidades a pessoa lança o Relatório do culto: quem lidera o SALT delas e quem está acima. */
+  const unidadesDoRelatorio = user => ['BEONE', 'BASE'].filter(u => user?.cargo !== 'CONVIDADO' && existe(u + ':SALT') && ehLiderDe(user, u + ':SALT'));
+
   const ministeriosDasUnidades = () => (window.UNIDADES || []).filter(u => u.chave !== 'FRONTLINE')
     .flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
 
@@ -233,6 +236,27 @@
     };
   }
 
+  /**
+   * "Frontline Global" logo abaixo do Início: o Dev e o pastor que ele marcou.
+   * A marca pode mudar com o pastor já dentro do site: a ficha confirma.
+   */
+  async function itemGlobal(barra, usuario) {
+      const cargo = String(usuario.cargo).toUpperCase();
+      const mostrar = ve => {
+          barra.querySelector('[data-global]')?.remove();
+          if (ve) barra.querySelector('a').insertAdjacentHTML('afterend', '<a href="global.html" data-global><i class="fas fa-globe" aria-hidden="true"></i> <span>Frontline Global</span></a>');
+      };
+      mostrar(cargo === 'DEV' || cargo === 'PASTOR' && usuario.frontlineGlobal);
+      if (cargo !== 'PASTOR') return;
+      try {
+          const r = await fetch('/api/membros/buscar-por-nome?nome=' + encodeURIComponent(usuario.nome), { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+          const ficha = r.ok ? await r.json() : null;
+          if (!ficha || ficha.id !== usuario.id || !!ficha.frontlineGlobal === !!usuario.frontlineGlobal) return;
+          localStorage.setItem('usuario', JSON.stringify({ ...JSON.parse(localStorage.getItem('usuario')), frontlineGlobal: ficha.frontlineGlobal }));
+          mostrar(ficha.frontlineGlobal);
+      } catch (e) { /* sem internet: fica como estava */ }
+  }
+
   // Barra lateral da liderança do Frontline nas telas da área (Escalas, Visão geral); estilos em marcas.css.
   // Sem área (cfg null): a Visão geral do Frontline inteiro, do pastor
   function montarBarraFrontline(barra, cfg, usuario) {
@@ -251,6 +275,7 @@
           <nav aria-label="Telas desta área">
               ${link('painel_pastor.html' + daArea, 'fa-calendar-days', 'Visão geral')}
               ${cfg ? link('escalas.html', 'fa-calendar-plus', 'Escalas e reuniões') : ''}
+              ${ministerio === 'SALT' && unidadesDoRelatorio(usuario).length ? link('relatorio.html', 'fa-clipboard-list', 'Relatório do culto') : ''}
               ${['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase()) ? link('lideranca_frontline.html' + daArea, 'fa-user-plus', 'Cadastrar liderança') : ''}
               ${unidades.map(u => link('inicio.html', 'fa-arrow-right', u.nome, `class="un-${u.chave.toLowerCase()}" data-area="${u.chave}:${ministerio}"`)).join('')}
           </nav>
@@ -259,6 +284,7 @@
           ${link('perfil.html', 'fa-user', 'Meu perfil')}
           ${String(usuario.cargo).toUpperCase() === 'DEV' ? link('usuarios.html', 'fa-user-shield', 'Gestão de usuários') + link('igrejas.html', 'fa-church', 'Igrejas') : ''}
           <a href="javascript:void(0)" onclick="sairSistema()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>`;
+      itemGlobal(barra, usuario);
       barra.querySelector('.quem strong').textContent = usuario.nome || '';
       barra.querySelector('.quem span').textContent = usuario.cargo || '';
       barra.querySelectorAll('.grupo')[1].textContent = cfg ? cfg.nome : 'Frontline';
@@ -269,5 +295,5 @@
   }
 
   Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, unidadesDoRelatorio, itemGlobal, montarBarraFrontline, planilhaDePresenca });
 })();

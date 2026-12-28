@@ -1,0 +1,115 @@
+/* Como a igreja está (Frontline Global e Visão geral) e o Relatório do culto */
+.sd { --cor-beone: #1546d8; --cor-base: #d6249f; --na-cor: #fff; --fio: color-mix(in srgb, var(--texto) 16%, transparent); --claro: color-mix(in srgb, var(--primary) 35%, var(--superficie)); --ruim: #fbe3df; --no-ruim: #8d1a12; }
+html.modo-escuro .sd { --cor-beone: #5b7dff; --cor-base: #e0489f; --na-cor: #111; --ruim: #4a1d17; --no-ruim: #ffd9d2; }
+.sd :is(h2, h3), .sd .num { font-family: "Archivo Expandido", sans-serif; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
+.sd :is(h2, h3) { margin: 0; font-size: 19px; line-height: 1.2; text-transform: uppercase; }
+.sd .num, .sd td { font-variant-numeric: tabular-nums; }
+.sd .un-BEONE { font: 400 18px/1.2 "Anton", sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--cor-beone); }
+.sd .un-BASE { font: 800 17px/1.2 "Bricolage Grotesque", sans-serif; text-transform: uppercase; color: var(--cor-base); }
+.sd .suave { color: var(--texto-suave); font-size: 15px; line-height: 1.45; }
+.sd p { margin: 0; }
+.sd .quadro { margin-top: 14px; padding: 22px 24px; border: 2px solid var(--borda); border-radius: 14px; background: var(--superficie); }
+
+#saude { margin-bottom: 24px; } #saude .resposta { margin-top: 0; }
+
+/* A resposta primeiro */
+.sd .resposta { display: flex; gap: 16px; align-items: flex-start; margin-top: 20px; padding: 22px 24px; border-radius: 14px; background: var(--primary); color: #fff; }
+.sd .resposta > i { font-size: 32px; line-height: 1; }
+html .sd .resposta h2 { font-size: 25px; line-height: 1.15; text-transform: none; }
+.sd .resposta :is(p, ul) { max-width: 66ch; margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+.sd .resposta ul { padding-left: 1.1em; }
+.sd .resposta li + li { margin-top: 4px; }
+.sd .resposta.AJUDA { background: var(--ruim); color: var(--no-ruim); }
+.sd .resposta.JUNTANDO { background: var(--superficie-2); color: var(--texto); }
+
+/* Pessoas no culto */
+.sd .cab { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: end; justify-content: space-between; }
+.sd .cab .num { margin: 12px 0 8px; font-size: 64px; line-height: .9; }
+.sd .cab b { white-space: nowrap; }
+.sd .sobe { color: var(--sucesso); } .sd .desce { color: var(--perigo); }
+.sd .legenda { display: flex; gap: 18px; }
+.sd .legenda span { display: flex; gap: 8px; align-items: center; }
+.sd .legenda i { width: 13px; height: 13px; border-radius: 3px; background: currentColor; }
+.sd .colunas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; align-items: end; margin-top: 22px; }
+.sd .colunas div { display: grid; gap: 2px; justify-items: center; }
+.sd .colunas b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.sd .colunas i { display: grid; place-items: center; width: 100%; max-width: 46px; color: var(--na-cor); font: 700 13px/1 "Archivo", sans-serif; font-variant-numeric: tabular-nums; }
+.sd .colunas i.BEONE { background: var(--cor-beone); } .sd .colunas i.BASE { background: var(--cor-base); }
+.sd .colunas b + i { border-radius: 4px 4px 0 0; }
+.sd .colunas small { margin-top: 5px; font-size: 12px; color: var(--texto-suave); white-space: nowrap; }
+
+.sd table { width: 100%; border-collapse: collapse; }
+.sd :is(th, td) { padding: 14px 0 14px 16px; border-top: 1.5px solid var(--fio); text-align: right; white-space: nowrap; }
+.sd thead :is(th, td) { padding-top: 0; border-top: 0; vertical-align: bottom; }
+.sd :is(th, td):first-child { padding-left: 0; text-align: left; white-space: normal; }
+.sd tbody th { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.sd tbody th small { display: block; font-size: 14px; font-weight: 400; color: var(--texto-suave); }
+.sd td { font: 900 22px/1.1 "Archivo Expandido", sans-serif; }
+.sd thead .geral { font: 900 14px/1.2 "Archivo Expandido", sans-serif; }
+
+.sd .dois { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; }
+.sd .furos { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; margin: 16px 0 0; font-size: 15px; }
+.sd .furos i { height: 16px; border-radius: 0 4px 4px 0; background: var(--claro); }
+.sd .furos i.maior { background: var(--primary); }
+.sd .furos b { text-align: right; font-variant-numeric: tabular-nums; }
+.sd .partes { display: flex; gap: 2px; height: 44px; margin: 16px 0 12px; }
+.sd .partes i { display: grid; place-items: center; min-width: 36px; border-radius: 5px; background: var(--primary); color: #fff; font: 900 16px/1 "Archivo Expandido", sans-serif; }
+.sd .partes i.parados { background: var(--claro); color: var(--texto); }
+.sd .quadro > .suave:not(:first-child) { margin-top: 12px; }
+
+/* Lista das igrejas */
+.sd .linha { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; }
+.sd .so-ver { display: inline-flex; gap: 8px; align-items: center; padding: 6px 11px; border-radius: 6px; background: var(--superficie-2); color: var(--texto); font-size: 14px; font-weight: 600; }
+.sd .igreja { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; color: var(--texto); text-decoration: none; }
+.sd .igreja h2 { font-size: 24px; overflow-wrap: anywhere; }
+.sd .igreja:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.sd .estado { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; padding: 7px 12px; border-radius: 7px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; }
+.sd .estado.AJUDA { background: var(--ruim); color: var(--no-ruim); }
+.sd .estado.JUNTANDO { background: var(--superficie-2); color: var(--texto); }
+.sd dl.numeros { display: grid; grid-template-columns: repeat(3, 118px); gap: 14px; margin: 0; }
+.sd dl.numeros div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 5px; }
+.sd dl.numeros dd { margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; }
+.sd dl.numeros dt { font-size: 14px; line-height: 1.3; color: var(--texto-suave); }
+
+.sd .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sd :is(.bt, .botoes a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto); font: 900 12px/1.1 "Archivo Expandido", sans-serif; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.sd :is(.bt, .botoes a):hover, .sd .botoes a[aria-current] { background: var(--texto); color: var(--fundo); }
+.sd .partes-tela { display: inline-flex; margin-top: 22px; border: 2px solid var(--borda); border-radius: 8px; overflow: hidden; }
+.sd .partes-tela a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; color: var(--texto); font: 900 12px/1.1 "Archivo Expandido", sans-serif; text-transform: uppercase; text-decoration: none; }
+.sd .partes-tela a:not([aria-current]):hover { background: var(--superficie-2); }
+.sd .partes-tela a[aria-current] { background: var(--texto); color: var(--fundo); }
+.sd a:focus-visible, .sd :is(button, summary, input):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sd .partes-tela a:focus-visible { outline-offset: -5px; }
+
+/* Dias de culto */
+.sd .parte { margin-top: 28px; }
+.sd .dia { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 4px 20px; padding: 18px 0; border-top: 1.5px solid var(--fio); }
+.sd .dia:first-child { padding-top: 0; border-top: 0; } .sd .dia:last-child { padding-bottom: 0; }
+.sd .dia .data { grid-row: 1 / span 4; font: 900 32px/.95 "Archivo Expandido", sans-serif; letter-spacing: -.02em; }
+.sd .dia .data small { display: block; font: 600 14px/1.3 "Archivo", sans-serif; letter-spacing: 0; color: var(--texto-suave); }
+.sd .dia h3 { font-size: 17px; }
+.sd .dia .por-unidade { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.sd .dia .por-unidade span span { margin-right: 6px; }
+.sd summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.sd summary::-webkit-details-marker { display: none; }
+.sd .equipe h4 { margin: 14px 0 0; font-size: 15px; font-weight: 800; }
+.sd .equipe ul { margin: 0; padding: 0; list-style: none; }
+.sd .equipe li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--fio); font-size: 15px; }
+.sd .equipe li:first-child { border-top: 0; }
+.sd .equipe small { display: block; font-size: 14px; color: var(--texto-suave); }
+.sd .sit { flex: none; font-size: 14px; font-weight: 700; } .sd .sit i { margin-right: 6px; }
+.sd .sit.SERVIU, .sd .sit.CONFIRMADO { color: var(--sucesso); } .sd .sit.FUROU { color: var(--perigo); }
+
+@media (max-width: 850px) {
+    .sd .quadro { padding: 18px 16px; }
+    .sd .resposta { padding: 20px 18px; } html .sd .resposta h2 { font-size: 21px; } .sd .resposta > i { font-size: 26px; }
+    .sd .dois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .sd .colunas { gap: 5px; } .sd .colunas b, .sd .colunas i { font-size: 12px; } .sd .colunas small { font-size: 11px; }
+    .sd :is(th, td) { padding-left: 12px; }
+    .sd tbody th { font-size: 14px; } .sd tbody th small { font-size: 13px; } .sd td { font-size: 16px; }
+    .sd thead .geral { font-size: 11px; } .sd thead :is(.un-BEONE, .un-BASE) { font-size: 15px; } .sd thead h2 { font-size: 16px; }
+    .sd .igreja { grid-template-columns: minmax(0, 1fr); }
+    .sd dl.numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .sd dl.numeros dd { font-size: 20px; }
+    .sd .partes-tela { display: flex; } .sd .partes-tela a { flex: 1; padding: 0 8px; }
+    .sd .dia { grid-template-columns: 70px minmax(0, 1fr); column-gap: 12px; } .sd .dia .data { font-size: 28px; }
+}
