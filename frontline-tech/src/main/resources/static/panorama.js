@@ -99,8 +99,8 @@
     }).sort((a, b) => ordem.indexOf(a.chave) - ordem.indexOf(b.chave));
     const louvor = delas.filter(e => ministerioDe(areaDaEscala(e)) === 'LOUVOR'), musicas = [];
     louvor.flatMap(e => String(e.repertorio || '').split('\n')).map(l => l.trim()).filter(Boolean).forEach(l => {
-      const [, titulo, tom] = l.match(/^(.+?)\s*\(([^()]*)\)$/) || [, l, ''];
-      if (!musicas.some(x => nomeIgual(x.titulo, titulo))) musicas.push({ titulo, tom });
+      const titulo = l.replace(/(.)\s*\([^()]*\)$/, '$1').trim(); // sem o tom do final
+      if (!musicas.some(x => nomeIgual(x, titulo))) musicas.push(titulo);
     });
     // Só o Frontline marcou: o culto é dele
     const dona = areas.every(a => unidadeDe(a.chave) === 'FRONTLINE') ? 'FRONTLINE' : unidade;
@@ -125,13 +125,9 @@
 
   function musicasHtml(musicas, louvores) {
     if (!musicas.length) return '<p class="culto-nota">O Louvor ainda não definiu as músicas.</p>';
-    return `<ol class="culto-musicas">${musicas.map(({ titulo, tom }) => {
-      const l = (louvores || []).find(x => nomeIgual(x.titulo, titulo)) || {};
-      const dados = [tom && 'Tom ' + tom, l.bpm && l.bpm + ' BPM', l.compasso].filter(Boolean).join(' · ');
-      const links = [['Letra', l.linkLetra], ['Multitrack', l.linkVs], ['YouTube', l.linkYoutube]].map(([nome, url]) => [nome, linkExterno(url)]).filter(([, url]) => url)
-        .map(([nome, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${nome} de ${esc(titulo)}, abre em outra aba">${nome}</a>`);
-      if (!linkExterno(l.linkLetra)) links.unshift('<span>Sem letra</span>');
-      return `<li><div><b>${esc(titulo)}</b>${dados ? `<small>${esc(dados)}</small>` : ''}</div><div class="culto-links">${links.join('')}</div></li>`;
+    return `<ol class="culto-musicas">${musicas.map(titulo => {
+      const url = linkExterno(((louvores || []).find(x => nomeIgual(x.titulo, titulo)) || {}).linkYoutube);
+      return `<li><div><b>${esc(titulo)}</b></div>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="YouTube de ${esc(titulo)}, abre em outra aba">YouTube</a>` : ''}</li>`;
     }).join('')}</ol>`;
   }
 

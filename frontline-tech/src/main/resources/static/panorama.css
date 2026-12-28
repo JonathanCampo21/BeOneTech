@@ -106,9 +106,7 @@ html .culto .culto-parte.culto-parte:first-child { margin-top: 0; }
 .culto li > div:first-child { flex: 1 1 150px; min-width: 0; }
 .culto li b { display: block; font-size: 16px; line-height: 1.35; }
 .culto li small { display: block; font-size: 14px; line-height: 1.4; color: var(--texto-suave); }
-.culto-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 15px; }
-.culto-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.culto-links span { color: var(--texto-suave); }
+.culto-musicas a { font-size: 15px; display: inline-flex; align-items: center; min-height: 44px; color: var(--texto); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .culto summary, div.culto-area { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 48px; padding: 10px 0; box-sizing: border-box; }
 .culto summary { position: relative; padding-right: 28px; list-style: none; cursor: pointer; }
 .culto summary::-webkit-details-marker { display: none; }

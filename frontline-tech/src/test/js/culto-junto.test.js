@@ -31,7 +31,7 @@ const c = limpo(window.reunirCulto(escalas, sab, 'BEONE'));
 assert.deepStrictEqual(c.areas.map(a => a.chave), ['BEONE:LOUVOR', 'BEONE:TECNICA']);
 assert.strictEqual(c.titulo, 'Mountain Line'); // o título é o do Louvor
 assert.deepStrictEqual(c.sem, ['SALT']);
-assert.deepStrictEqual(c.musicas, [{ titulo: 'Canção (Ao vivo)', tom: 'G' }, { titulo: 'Sem tom', tom: '' }]);
+assert.deepStrictEqual(c.musicas, ['Canção (Ao vivo)', 'Sem tom']);
 assert.deepStrictEqual(c.areas[0].pessoas, [{ nome: 'Ana', funcoes: ['Vocal', 'Violão'], resposta: 'CONFIRMADO' }, { nome: 'Bia', funcoes: ['Baixo'], resposta: 'PENDENTE' }]);
 
 // o culto do Frontline vale para as duas unidades
@@ -43,11 +43,12 @@ assert.deepStrictEqual(limpo(window.proximosCultos(escalas, 'FRONTLINE', sex)).m
 assert.strictEqual(window.proximosCultos(front, 'FRONTLINE', sex).length, 1);
 assert.deepStrictEqual(limpo(window.proximosCultos(escalas, 'BEONE', '2027-02-01')), []);
 
-// a projeção vê a letra; quando não há link, a tela diz. Texto digitado não vira código
-const louvores = [{ titulo: 'canção (ao vivo)', bpm: 72, linkLetra: 'letras.com/x' }];
+// música: só o nome e o YouTube de referência, se tiver (tom, BPM e o resto são do Louvor). Texto digitado não vira código
+const louvores = [{ titulo: 'canção (ao vivo)', bpm: 72, linkLetra: 'letras.com/x', linkYoutube: 'youtu.be/x' }];
 const html = window.cultoHtml(window.reunirCulto(escalas, sab, 'BEONE'), { louvores });
-assert.ok(html.includes('href="https://letras.com/x"') && html.includes('72 BPM') && html.includes('Tom G'), html);
-assert.strictEqual(html.split('Sem letra').length - 1, 1);
+assert.ok(html.includes('href="https://youtu.be/x"') && html.includes('Sem tom'), html);
+assert.strictEqual(html.split('<a ').length - 1, 1);
+assert.ok(!/BPM|Tom G|letras\.com|Sem letra/.test(html), html);
 assert.ok(html.includes('Falta montar a equipe') && html.includes('Sem escala neste dia: SALT'));
 assert.ok(html.includes('2 na equipe') && html.includes('1 vai') && html.includes('1 sem resposta'));
 const mau = [e(7, 'BEONE:LOUVOR', sab, '<b>x', '<i>Zé (Vocal)', { repertorio: '<u>y (C)' })];
