@@ -1,0 +1,35 @@
+/* O calendário (Visão geral e Agenda global) e os eventos da sede em todas as telas */
+.cal-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.cal-cab h2 { margin: 0; font-size: 17px; text-align: center; }
+.cal-nav { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--borda); background: transparent; color: var(--texto); cursor: pointer; }
+.cal-nav:hover { background: var(--texto); color: var(--fundo); }
+.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-dia-nome { text-align: center; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); padding-bottom: 4px; }
+.cal-dia { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; border: 1.5px solid var(--superficie-2); background: var(--fundo); color: var(--texto); font: 800 15px var(--fonte-texto); font-variant-numeric: tabular-nums; }
+button.cal-dia { cursor: pointer; border-color: var(--borda); }
+button.cal-dia:hover { background: var(--superficie-2); }
+.cal-dia.hoje { background: var(--primary); border-color: var(--primary); color: #fff; }
+.cal-dia.fora { visibility: hidden; }
+.pontos { position: absolute; bottom: 6px; display: flex; gap: 3px; }
+@media (max-width: 480px) { .pontos { bottom: 2px; } }
+.pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-tipo); }
+.cal-dia.hoje .pontos i { background: #fff; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 700; color: var(--texto-suave); }
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-tipo); }
+
+/* Evento da sede: o dia com fundo e bandeira, para não depender só da cor */
+.cal-dia.da-sede:not(.hoje), .day-cell.da-sede { background: color-mix(in srgb, var(--primary) 16%, var(--superficie)); border-color: var(--primary); }
+.cal-dia .bandeira, .day-cell .bandeira { position: absolute; top: 5px; right: 5px; font-size: 10px; line-height: 1; color: var(--tinta, var(--primary)); }
+.cal-dia.hoje .bandeira { color: #fff; }
+@media (max-width: 480px) { .cal-dia .bandeira, .day-cell .bandeira { top: 2px; right: 2px; font-size: 8px; } }
+.legenda li.sede::before { display: none; } .legenda li.sede i { font-size: 11px; color: var(--tinta, var(--primary)); }
+
+.eventos-sede { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.eventos-sede li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 14px; padding: 16px 18px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; }
+html.marca-frontline .eventos-sede li { border-width: 2px; }
+.eventos-sede li > i { margin-top: 4px; color: var(--tinta, var(--primary)); }
+.eventos-sede li > div { flex: 1; min-width: 180px; overflow-wrap: anywhere; }
+.eventos-sede strong { display: block; font-size: 17px; line-height: 1.25; color: var(--texto); }
+.eventos-sede span { font-size: 15px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.eventos-sede p { margin: 6px 0 0; max-width: 66ch; font-size: 15px; line-height: 1.45; color: var(--texto); white-space: pre-line; }

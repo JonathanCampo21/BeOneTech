@@ -12,10 +12,12 @@
     <script src="modo.js"></script>
     <link rel="stylesheet" href="panorama.css">
     <link rel="stylesheet" href="saude.css">
+    <link rel="stylesheet" href="agenda-global.css">
     <script src="/unidades.js"></script>
     <script src="planilha.js" defer></script>
     <script src="panorama.js"></script>
     <script src="saude.js"></script>
+    <script src="agenda-global.js"></script>
     <script src="ui.js" defer></script>
     <script src="novidades.js" defer></script>
     <title>Frontline - Visão geral</title>
@@ -87,6 +89,7 @@
         .dia-agenda.hoje h3 b, .dia-agenda.hoje h3 small { color: var(--acao); }
         .evento { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 2px; background: none; border: 0; border-top: 1.5px solid var(--superficie-2); color: var(--texto); text-align: left; cursor: pointer; transition: padding .25s cubic-bezier(.16,1,.3,1); }
         .evento:hover { padding-left: 8px; }
+        .evento.da-sede { box-sizing: border-box; padding: 8px 2px; cursor: default; --cor-tipo: var(--acao); }
         .evento:first-child { border-top: 0; }
         .evento .tipo { flex: none; width: 22px; text-align: center; color: var(--cor-tipo); }
         .evento strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
@@ -94,25 +97,6 @@
         .evento .seta { margin-left: auto; color: var(--cor-tipo); }
 
         .tipo-CULTO { --cor-tipo: var(--acao); } .tipo-EQUIPE { --cor-tipo: var(--perigo); } .tipo-LIDERANCA { --cor-tipo: var(--texto); }
-
-        .cal-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-        .cal-cab h2 { margin: 0; font-size: 17px; text-align: center; }
-        .cal-nav { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--borda); background: transparent; color: var(--texto); cursor: pointer; }
-        .cal-nav:hover { background: var(--texto); color: var(--fundo); }
-        .calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-        .cal-dia-nome { text-align: center; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); padding-bottom: 4px; }
-        .cal-dia { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; border: 1.5px solid var(--superficie-2); background: var(--fundo); color: var(--texto); font: 800 15px var(--fonte-texto); font-variant-numeric: tabular-nums; }
-        button.cal-dia { cursor: pointer; border-color: var(--borda); }
-        button.cal-dia:hover { background: var(--superficie-2); }
-        .cal-dia.hoje { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .cal-dia.fora { visibility: hidden; }
-        .pontos { position: absolute; bottom: 6px; display: flex; gap: 3px; }
-        @media (max-width: 480px) { .pontos { bottom: 2px; } }
-        .pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-tipo); }
-        .cal-dia.hoje .pontos i { background: #fff; }
-        .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 700; color: var(--texto-suave); }
-        .legenda li { display: flex; align-items: center; gap: 6px; }
-        .legenda li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-tipo); }
 
         .janela-fundo { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,17,17,.55); }
         .janela { position: relative; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; box-sizing: border-box; padding: 26px; background: var(--superficie); border: 2px solid var(--borda); border-radius: 14px; box-shadow: 0 24px 48px -24px rgba(0,0,0,.5); animation: entrar .3s cubic-bezier(.16,1,.3,1); }
@@ -254,6 +238,7 @@
                 <li class="tipo-CULTO">Culto / escala</li>
                 <li class="tipo-EQUIPE">Reunião de voluntários</li>
                 <li class="tipo-LIDERANCA">Reunião de liderança</li>
+                <li class="sede"><i class="fas fa-flag" aria-hidden="true"></i>Evento da sede</li>
             </ul>
         </section>
     </div>
@@ -392,7 +377,7 @@
     let escalasGlobais = [], membrosGlobais = [], voluntarios = [], faltasGlobais = [], eventosAgrupados = {}, escalasDosOutros = [], louvoresGlobais = [];
     const membrosPorArea = {};
     let mesExibicao = new Date().getMonth(), anoExibicao = new Date().getFullYear();
-    let eventoAbertoChave = null;
+    let eventoAbertoChave = null, eventosDaSede = [];
 
     async function inicializarDashboard() {
         try {
@@ -405,7 +390,8 @@
             }));
             membrosGlobais = semRepetir(listas.flat().filter(m => m && m.nome));
 
-            const [resE, resF, resL] = await Promise.all(['escalas', 'indisponibilidade', 'louvores'].map(q => fetch('/api/' + q, { headers: getHeaders })));
+            const [daSede, resE, resF, resL] = await Promise.all([buscarEventosDaSede(), ...['escalas', 'indisponibilidade', 'louvores'].map(q => fetch('/api/' + q, { headers: getHeaders }))]);
+            eventosDaSede = daSede;
             if (resE.status === 401 || resE.status === 403) { location.href = 'login.html'; return; } // login vencido
             const todas = (resE.ok ? await resE.json() : []).filter(e => prefixoDe(e.titulo) !== '[LIDERADOS] ' || papelNoEvento(userLogado, e));
             const daArea = e => AREAS_EVENTO.includes(chaveNormalizada(e.departamento || 'LOUVOR'));
@@ -506,21 +492,24 @@
         const doMes = Object.values(eventosAgrupados).filter(ev => { const [y, m] = ev.data.split('-').map(Number); return y === anoExibicao && m - 1 === mesExibicao; });
         const hoje = new Date();
         for (let dia = 1; dia <= dias; dia++) {
-            const evs = doMes.filter(ev => Number(ev.data.split('-')[2]) === dia);
-            const el = document.createElement(evs.length ? 'button' : 'div');
-            el.className = 'cal-dia';
+            const evs = doMes.filter(ev => Number(ev.data.split('-')[2]) === dia), data = `${mesAberto()}-${String(dia).padStart(2, '0')}`, daSede = eventosEm(eventosDaSede, data);
+            const el = document.createElement(evs.length || daSede.length ? 'button' : 'div');
+            el.className = 'cal-dia' + (daSede.length ? ' da-sede' : '');
             el.textContent = dia;
             if (dia === hoje.getDate() && mesExibicao === hoje.getMonth() && anoExibicao === hoje.getFullYear()) el.classList.add('hoje');
-            if (evs.length) {
+            if (evs.length || daSede.length) {
                 el.type = 'button';
-                el.setAttribute('aria-label', `${dia}: ${evs.map(e => e.titulo).join(', ')}`);
-                el.onclick = () => evs.length > 1 ? irParaDia(evs[0].data) : abrirDetalheEvento(evs[0].chave);
-                el.insertAdjacentHTML('beforeend', '<span class="pontos" aria-hidden="true">' + [...new Set(evs.map(e => e.tipo))].map(t => `<i class="tipo-${t}"></i>`).join('') + '</span>');
+                el.setAttribute('aria-label', `${dia}: ${[...evs.map(e => e.titulo), ...daSede.map(e => 'evento da sede, ' + e.nome)].join(', ')}`);
+                el.onclick = () => evs.length !== 1 || daSede.length ? irParaDia(evs.length ? data : primeiroDiaNoMes(daSede[0])) : abrirDetalheEvento(evs[0].chave);
+                el.insertAdjacentHTML('beforeend', '<span class="pontos" aria-hidden="true">' + [...new Set(evs.map(e => e.tipo))].map(t => `<i class="tipo-${t}"></i>`).join('') + '</span>' + bandeira(daSede));
             }
             grid.append(el);
         }
         desenharEventos(doMes);
     }
+
+    const mesAberto = () => `${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}`;
+    const primeiroDiaNoMes = e => e.inicio < mesAberto() ? mesAberto() + '-01' : e.inicio; // começou no mês passado: entra no dia 1
 
     // Dia com mais de um compromisso: mostra todos na agenda
     function irParaDia(data) {
@@ -534,9 +523,11 @@
         const ordem = ev => `${ev.data} ${ev.tipo === 'CULTO' ? '99:99' : separarHora(ev.titulo).hora || '00:00'} ${ev.titulo}`;
         doMes.sort((a, b) => ordem(a).localeCompare(ordem(b)));
         const agora = new Date();
-        const html = [...new Set(doMes.map(ev => ev.data))].map(data => {
+        // O evento da sede aparece no primeiro dia dele e em todo dia que já tem outra coisa marcada
+        const datas = [...doMes.map(ev => ev.data), ...eventosEm(eventosDaSede, mesAberto()).map(primeiroDiaNoMes)].sort();
+        const html = [...new Set(datas)].map(data => {
             const [a, m, d] = data.split('-').map(Number), dia = new Date(a, m - 1, d);
-            return `<section class="dia-agenda${dia.toDateString() === agora.toDateString() ? ' hoje' : ''}" id="dia-${data}"><h3 tabindex="-1"><b>${d}</b><small>${MESES[m - 1]}</small><small>${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dia.getDay()]}</small></h3><div>` + doMes.filter(ev => ev.data === data).map(ev => {
+            return `<section class="dia-agenda${dia.toDateString() === agora.toDateString() ? ' hoje' : ''}" id="dia-${data}"><h3 tabindex="-1"><b>${d}</b><small>${MESES[m - 1]}</small><small>${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dia.getDay()]}</small></h3><div>` + eventosEm(eventosDaSede, data).map(e => `<div class="evento da-sede"><i class="tipo fas fa-flag" aria-hidden="true"></i><span><strong>${esc(e.nome)}</strong><span class="sub">Evento da sede · ${periodo(e)}</span>${e.detalhes ? `<span class="sub">${esc(e.detalhes)}</span>` : ''}</span></div>`).join('') + doMes.filter(ev => ev.data === data).map(ev => {
                 const onde = UNIDADES.flatMap(u => {
                     const dela = [...new Set(ev.escalas.concat(ev.outras).map(e => chaveNormalizada(e.departamento)).filter(c => unidadeDe(c) === u.chave))];
                     if (!dela.length) return [];
@@ -547,7 +538,7 @@
         }).join('');
         const area = document.getElementById('areaEventos');
         area.innerHTML = html || '<p class="vazio">Nada agendado neste mês.</p>';
-        area.querySelectorAll('.evento').forEach(b => b.onclick = () => abrirDetalheEvento(b.dataset.chave));
+        area.querySelectorAll('button.evento').forEach(b => b.onclick = () => abrirDetalheEvento(b.dataset.chave));
     }
 
     // Planilha do mês aberto no calendário, em Excel (planilha.js): abre no Excel e no Google Planilhas
