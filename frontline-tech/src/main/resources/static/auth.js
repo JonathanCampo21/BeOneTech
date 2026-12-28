@@ -114,6 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (String(userLogado.cargo).toUpperCase().trim() === 'DEV') {
             barra.querySelectorAll('#linkPastor, #linkAdmin').forEach(el => { el.classList.remove('admin-only'); el.style.display = 'flex'; });
+            barra.querySelector('#linkAdmin')?.after(Object.assign(document.createElement('a'), { href: 'igrejas.html', innerHTML: '<i class="fas fa-church"></i> Igrejas' }));
         }
     }
 
