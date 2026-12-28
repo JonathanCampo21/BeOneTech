@@ -14,8 +14,10 @@
     <script src="modo.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="saude.css">
+    <link rel="stylesheet" href="agenda-global.css">
     <script src="/unidades.js"></script>
     <script src="saude.js"></script>
+    <script src="agenda-global.js"></script>
     <script src="ui.js" defer></script>
     <style>
         body { margin: 0; min-height: 100dvh; font-family: var(--fonte-texto); }
@@ -41,13 +43,19 @@
         #sidebar.barra-f .btn-sair i { color: #ff8a75; }
         #sidebar.barra-f a:focus-visible { outline-color: #9fb0ff; }
         .pesquisa label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
-        .pesquisa :is(input, select) { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
-        .pesquisa :is(input, select):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .pesquisa :is(input, select, textarea) { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
+        .pesquisa :is(input, select, textarea):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         .pesquisa .busca { position: relative; } .pesquisa .busca i { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--texto-suave); pointer-events: none; }
         .pesquisa .busca input { padding-left: 44px; } .pesquisa input::placeholder { color: var(--texto-suave); opacity: 1; }
         .pesquisa .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; align-items: end; margin-top: 16px; }
         .limpar { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--texto); font: 800 14px/1 var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .limpar[hidden] { display: none; }
+        .sd .bt.cheio { background: var(--primary); border-color: var(--primary); color: #fff; } .sd .bt.cheio:hover { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+        @media (min-width: 851px) { #gradeAgenda .cal-dia { aspect-ratio: auto; min-height: 64px; } }
+        #formEvento h2 { margin-bottom: 18px; } #formEvento textarea { min-height: 84px; resize: vertical; } #formEvento small { font-weight: 400; color: var(--texto-suave); }
+        #formEvento .filtros { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
+        #anoAgenda h3 { margin: 22px 0 10px; font-size: 15px; } #anoAgenda li { background: var(--fundo); } #anoAgenda li.aberto { border-color: var(--primary); }
+        .eventos-sede li > .botoes { flex: none; min-width: 0; margin: 0; }
     </style>
 </head>
 <body>
@@ -84,11 +92,11 @@
 
     const sair = () => { const modo = localStorage.getItem('modoPortal'); localStorage.clear(); if (modo) localStorage.setItem('modoPortal', modo); location.href = 'login.html'; };
     function toggleMenu() { $('sidebar').classList.toggle('active'); $('overlay').classList.toggle('active'); }
-    const api = async url => {
-        const r = await fetch(url, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+    const api = async (url, method = 'GET', dados) => {
+        const r = await fetch(url, { method, headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' }, body: dados && JSON.stringify(dados) });
         if (r.status === 401 || r.status === 403) { sair(); throw new Error('Entre de novo.'); }
         if (!r.ok) throw Object.assign(new Error(await r.text()), { recusa: r.status === 409 });
-        return r.json();
+        return method === 'DELETE' ? null : r.json();
     };
 
     /** O nome em duas linhas, como nas outras telas: a última palavra no bloco azul. */
@@ -142,6 +150,101 @@
         $('achadas').innerHTML = vistas.map(cartao).join('') || '<section class="quadro"><p>Nenhuma igreja encontrada. Tente outro nome ou tire um dos filtros.</p></section>';
     }
 
+    // Agenda global: a sede marca, todas as igrejas veem no calendário delas
+    let agendaDaSede = null, mesAgenda = hoje.slice(0, 7), eventoAberto = null;
+    const NOME_MES = m => new Date(m + '-01T12:00').toLocaleDateString('pt-BR', { month: 'long' });
+    async function agenda() {
+        titular('Agenda Global');
+        $('tela').innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 136px; margin-top: 22px"><i></i><i></i></div>';
+        agendaDaSede = await api('/api/agenda-global');
+        if (location.hash !== '#agenda') return; // já foi para outra
+        const edita = agendaDaSede.podeEditar;
+        $('tela').innerHTML = `<div class="linha suave"><span>${edita ? 'O que você marcar aqui aparece no calendário de todas as igrejas.' : 'Eventos marcados pela sede. Eles também aparecem no calendário da sua igreja.'}</span> ${edita ? '' : SO_VER}</div>
+            ${edita ? `<div class="botoes"><button class="bt cheio" id="novoEvento" type="button"><i class="fas fa-plus" aria-hidden="true"></i> Novo evento</button></div>
+            <form class="quadro pesquisa" id="formEvento" hidden novalidate><h2 id="tituloEvento"></h2>
+                <label for="evNome">Nome do evento</label><input id="evNome" maxlength="120" autocomplete="off" placeholder="Congresso de jovens…">
+                <div class="filtros"><div><label for="evInicio">Primeiro dia</label><input type="date" id="evInicio"></div><div><label for="evFim">Último dia <small>(opcional)</small></label><input type="date" id="evFim"></div></div>
+                <label for="evDetalhes">Detalhes <small>(opcional)</small></label><textarea id="evDetalhes" maxlength="300" placeholder="Horário, local, como se inscrever…"></textarea>
+                <div class="botoes"><button class="bt cheio" id="salvarEvento">Salvar evento</button><button class="bt" type="button" id="cancelarEvento">Cancelar</button></div></form>` : ''}
+            <section class="quadro" aria-label="Calendário"><div class="cal-cab">
+                <button class="cal-nav" type="button" data-mes="-1" aria-label="Mês anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button><h2 id="mesAgenda" aria-live="polite"></h2>
+                <button class="cal-nav" type="button" data-mes="1" aria-label="Próximo mês"><i class="fas fa-chevron-right" aria-hidden="true"></i></button></div>
+                <div class="calendario" id="gradeAgenda"></div>${edita ? '<p class="suave">Toque num dia livre para marcar um evento.</p>' : ''}</section>
+            <section class="quadro" id="anoAgenda"></section>`;
+        document.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => {
+            const [a, m] = mesAgenda.split('-').map(Number);
+            mesAgenda = new Date(a, m - 1 + Number(b.dataset.mes), 1, 12).toLocaleDateString('sv-SE').slice(0, 7);
+            desenharAgenda();
+        });
+        if (edita) {
+            $('novoEvento').onclick = () => abrirEvento();
+            $('cancelarEvento').onclick = () => { $('formEvento').hidden = true; $('novoEvento').focus(); };
+            $('formEvento').onsubmit = ev => { ev.preventDefault(); salvarEvento(); };
+        }
+        desenharAgenda();
+    }
+
+    function desenharAgenda() {
+        const { eventos, podeEditar } = agendaDaSede, [a, m] = mesAgenda.split('-').map(Number), ano = String(a);
+        $('mesAgenda').textContent = `${NOME_MES(mesAgenda)} ${a}`;
+        let grade = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => `<div class="cal-dia-nome">${d}</div>`).join('') + '<div class="cal-dia fora"></div>'.repeat(new Date(a, m - 1, 1).getDay());
+        for (let d = 1, fim = new Date(a, m, 0).getDate(); d <= fim; d++) {
+            const data = `${mesAgenda}-${String(d).padStart(2, '0')}`, doDia = eventosEm(eventos, data), classe = `cal-dia${doDia.length ? ' da-sede' : ''}${data === hoje ? ' hoje' : ''}`;
+            grade += doDia.length || podeEditar ? `<button type="button" class="${classe}" data-dia="${data}" aria-label="${d}: ${doDia.length ? esc(doDia.map(e => e.nome).join(', ')) : 'marcar evento'}">${d}${bandeira(doDia)}</button>` : `<div class="${classe}">${d}</div>`;
+        }
+        $('gradeAgenda').innerHTML = grade;
+        $('gradeAgenda').querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { const e = eventosEm(eventos, b.dataset.dia)[0]; if (e) mostrarEvento(e.id); else abrirEvento({ inicio: b.dataset.dia }); });
+
+        // O ano inteiro, mês a mês; quem começou no ano anterior entra em janeiro
+        const doAno = eventosEm(eventos, ano), mes = e => e.inicio < ano ? ano + '-01' : e.inicio.slice(0, 7);
+        const botoes = e => podeEditar ? `<div class="botoes"><button class="bt" type="button" data-editar="${e.id}" aria-label="Editar ${esc(e.nome)}">Editar</button><button class="bt" type="button" data-apagar="${e.id}" aria-label="Apagar ${esc(e.nome)}">Apagar</button></div>` : '';
+        $('anoAgenda').innerHTML = `<h2>Eventos de ${ano}</h2>` + ([...new Set(doAno.map(mes))].map(x => `<h3>${NOME_MES(x)}</h3>${eventosDaSedeHtml(doAno.filter(e => mes(e) === x), botoes)}`).join('')
+            || `<p class="suave">${podeEditar ? 'Nenhum evento marcado neste ano. Toque num dia do calendário ou em Novo evento.' : 'A sede ainda não marcou eventos neste ano.'}</p>`);
+        const achar = id => eventos.find(e => e.id === Number(id));
+        document.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => abrirEvento(achar(b.dataset.editar)));
+        document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = () => apagarEvento(achar(b.dataset.apagar)));
+    }
+
+    function mostrarEvento(id) {
+        document.querySelectorAll('#anoAgenda li').forEach(li => li.classList.toggle('aberto', li.dataset.evento === String(id)));
+        const li = document.querySelector(`#anoAgenda li[data-evento="${id}"]`);
+        li.tabIndex = -1;
+        li.focus({ preventScroll: true });
+        li.scrollIntoView({ block: 'center' });
+    }
+
+    /** Com id, edita; sem, marca um novo (o dia tocado já vem preenchido). */
+    function abrirEvento(e = {}) {
+        eventoAberto = e.id || null;
+        $('tituloEvento').textContent = e.id ? 'Editar evento' : 'Novo evento';
+        $('evNome').value = e.nome || ''; $('evInicio').value = e.inicio || ''; $('evDetalhes').value = e.detalhes || '';
+        $('evFim').value = e.fim && e.fim !== e.inicio ? e.fim : '';
+        $('formEvento').hidden = false;
+        $('formEvento').scrollIntoView({ block: 'center' });
+        $('evNome').focus({ preventScroll: true });
+    }
+
+    async function salvarEvento() {
+        const dados = { nome: $('evNome').value.trim(), inicio: $('evInicio').value, fim: $('evFim').value, detalhes: $('evDetalhes').value.trim() };
+        if (!dados.nome) return notificar('Escreva o nome do evento.', { erro: true, campo: 'evNome' });
+        if (!dados.inicio) return notificar('Escolha o primeiro dia do evento.', { erro: true, campo: 'evInicio' });
+        if (dados.fim && dados.fim < dados.inicio) return notificar('O último dia não pode ser antes do primeiro.', { erro: true, campo: 'evFim' });
+        $('salvarEvento').disabled = true;
+        try {
+            await api('/api/agenda-global' + (eventoAberto ? '/' + eventoAberto : ''), eventoAberto ? 'PUT' : 'POST', dados);
+            mesAgenda = dados.inicio.slice(0, 7);
+            await agenda();
+            notificar('Evento salvo. Já está no calendário de todas as igrejas.');
+        } catch (e) { notificar(e.recusa ? e.message : 'Não foi possível salvar. Confira a internet e tente de novo.', { erro: true }); }
+        if ($('salvarEvento')) $('salvarEvento').disabled = false;
+    }
+
+    async function apagarEvento(e) {
+        if (!await perguntar({ titulo: `Apagar ${e.nome}?`, texto: 'O evento sai do calendário de todas as igrejas.', sim: 'Apagar evento' })) return;
+        try { await api('/api/agenda-global/' + e.id, 'DELETE'); await agenda(); notificar('Evento apagado.'); }
+        catch (x) { notificar(x.recusa ? x.message : 'Não foi possível apagar. Confira a internet e tente de novo.', { erro: true }); }
+    }
+
     async function igreja(id, dias) {
         const daLista = igrejas.find(i => i.id === id);
         if (daLista) titular(daLista.nome);
@@ -168,7 +271,7 @@
         const [, id, dias] = location.hash.match(/^#(\d+)(\/dias)?$/) || [];
         marcar(null);
         if ($('sidebar').classList.contains('active')) toggleMenu();
-        try { if (id) await igreja(Number(id), !!dias); else lista(); }
+        try { if (id) await igreja(Number(id), !!dias); else if (location.hash === '#agenda') { marcar('agenda'); await agenda(); } else lista(); }
         catch (e) { falhou(e); }
         if (focar) { document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 0, behavior: 'instant' }); $('titulo').focus({ preventScroll: true }); }
     }
@@ -182,7 +285,8 @@
         try { igrejas = await api('/api/saude/igrejas'); } catch (e) { return falhou(e); }
         // Tamanho fixo: não cresce com as igrejas, só os números mudam
         const item = (situacao, nome, icone, n) => `<a href="#${situacao && '?situacao=' + situacao}" data-situacao="${situacao}"><i class="fas ${icone}${situacao === 'AJUDA' && n ? ' alerta' : ''}" aria-hidden="true"></i> <span>${nome}</span> <span class="conta">${n}</span></a>`;
-        $('navSituacao').innerHTML = item('', 'Todas as igrejas', 'fa-list', igrejas.length) + '<p class="grupo">Como estão</p>'
+        $('navSituacao').innerHTML = item('', 'Todas as igrejas', 'fa-list', igrejas.length)
+            + '<a href="#agenda" data-situacao="agenda"><i class="fas fa-calendar-days" aria-hidden="true"></i> <span>Agenda global</span></a><p class="grupo">Como estão</p>'
             + GRAVIDADE.map(s => item(s, ...SITUACOES[s], igrejas.filter(i => i.saude.situacao === s).length)).join('');
         mostrar();
     }
