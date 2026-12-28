@@ -17,11 +17,15 @@
   }
 
   function resposta(s) {
-    const e = estado(s), falta = semBase(s) && '<p>O público entra na conta quando cada unidade tiver 6 cultos com relatório do SALT.</p>';
+    const e = estado(s), falta = semBase(s) && `<p>${s.semanas.length ? 'Os números lançados já aparecem aqui. ' : ''}Os avisos sobre o público começam quando cada unidade tiver 6 cultos com relatório, para ter uma média para comparar.</p>`;
     const pontos = s.alertas.length > 1 ? `<ul>${s.alertas.map(a => `<li>${esc(a.texto)}</li>`).join('')}</ul>` : s.alertas.map(a => `<p>${esc(a.texto)}</p>`).join('');
     return `<section class="resposta ${s.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i><div><h2>${e.texto}</h2>${pontos}${falta || ''}`
       + `${s.situacao === 'BEM' ? '<p>O público está na média e as escalas estão em dia.</p>' : ''}</div></section>`;
   }
+
+  /** Aparece assim que o SALT lança, sem esperar média nem a outra unidade. */
+  const ultimoCulto = s => `<p class="ultimos"><b>Último culto</b>${s.unidades.map(u => { const c = s.ultimos[u];
+    return `<span>${marca(u)} ${c ? `<b>${mil(c.pessoas)}</b> <small>em ${diaMes(c.data)}</small>` : '<small>Ainda sem relatório</small>'}</span>`; }).join('')}</p>`;
 
   function publico(s) {
     const n = s.numeros.FRONTLINE, dif = n.publico - n.antes;
@@ -33,8 +37,8 @@
       const alto = Math.max(3, Math.round(x.pessoas[u] / maior * 170));
       return `<i class="${u}" style="height:${alto}px">${s.unidades.length > 1 && alto > 20 ? mil(x.pessoas[u]) : ''}</i>`; }).join('')}<small>${diaMes(x.data)}</small></div>`).join('');
     const lido = s.semanas.map(x => `${diaMes(x.data)}: ${s.unidades.map(u => `${UN[u]} ${x.pessoas[u] ?? 'sem relatório'}`).join(', ')}`).join('; ');
-    return `<section class="quadro"><div class="cab"><div><h2>Pessoas no culto</h2>${n.publico === null ? '' : `<p class="num">${mil(n.publico)}</p><p class="suave">por semana, na média dos últimos 3 cultos${mudou}</p>`}</div>`
-      + `<div class="legenda">${s.unidades.map(u => `<span class="un-${u}"><i></i>${UN[u]}</span>`).join('')}</div></div>`
+    return `<section class="quadro"><div class="cab"><div><h2>Pessoas no culto</h2>${n.publico === null ? '' : `<p class="num">${mil(n.publico)}</p><p class="suave">por semana, na média dos últimos cultos (até 3)${mudou}</p>`}</div>`
+      + `<div class="legenda">${s.unidades.map(u => `<span class="un-${u}"><i></i>${UN[u]}</span>`).join('')}</div></div>${ultimoCulto(s)}`
       + `<div class="colunas" role="img" aria-label="Pessoas no culto por semana. ${lido}">${colunas}</div>${s.semanas.some(falta) ? '<p class="suave">* Falta o relatório de uma das unidades nesta semana.</p>' : ''}</section>`;
   }
 
@@ -43,15 +47,15 @@
     const linha = (nome, sobre, campo) => `<tr><th scope="row">${nome}<small>${sobre}</small></th>${cols.map(u => {
       const v = s.numeros[u][campo]; return `<td>${v === null ? '<span aria-label="Ainda sem dados">–</span>' : mil(v)}</td>`; }).join('')}</tr>`;
     return `<section class="quadro"><table><thead><tr><td><h2>${cols.length > 1 ? 'Lado a lado' : 'Em números'}</h2></td>${cols.map(u => `<th scope="col">${u === 'FRONTLINE' ? '<span class="geral">Frontline</span>' : marca(u)}</th>`).join('')}</tr></thead><tbody>`
-      + linha('Pessoas no culto', 'média dos últimos 3', 'publico') + linha('Pessoas servindo', 'média dos últimos 3', 'servindo')
-      + linha('Furaram a escala', 'de cada 100 escalados, nos últimos 8', 'furamDeCem') + linha('Pessoas para cada um que serve', 'mostra se a equipe dá conta', 'porVoluntario') + '</tbody></table></section>';
+      + linha('Pessoas no culto', 'média dos últimos cultos, até 3', 'publico') + linha('Pessoas servindo', 'média dos últimos cultos, até 3', 'servindo')
+      + linha('Furaram a escala', 'de cada 100 escalados, nos cultos recentes', 'furamDeCem') + linha('Pessoas para cada um que serve', 'mostra se a equipe dá conta', 'porVoluntario') + '</tbody></table></section>';
   }
 
   function furos(s) {
     if (!s.furos.length) return `<section class="quadro"><h3>Onde mais furam a escala</h3><p class="suave">${s.semanas.length ? 'Ninguém furou a escala nos últimos cultos.' : 'Aparece depois do primeiro relatório.'}</p></section>`;
     const nome = f => { const k = configDe(f.area); return `<span>${esc(k.nome)}${s.unidades.length > 1 ? ' ' + esc(k.unidadeNome) : ''}</span>`; };
     return `<section class="quadro"><h3>Onde mais furam a escala</h3><div class="furos">${s.furos.slice(0, 6).map(f =>
-      `${nome(f)}<i class="${f.quantos === s.furos[0].quantos ? 'maior' : ''}" style="width:${f.quantos / s.furos[0].quantos * 100}%"></i><b>${f.quantos}</b>`).join('')}</div><p class="suave">Vezes nos últimos 8 cultos.</p></section>`;
+      `${nome(f)}<i class="${f.quantos === s.furos[0].quantos ? 'maior' : ''}" style="width:${f.quantos / s.furos[0].quantos * 100}%"></i><b>${f.quantos}</b>`).join('')}</div><p class="suave">Vezes nos cultos recentes, até 8.</p></section>`;
   }
 
   function servindo(s) {
@@ -94,5 +98,5 @@
     return parte('Próximos', dias.filter(d => !passou(d)).reverse(), 'Nenhum culto com escala marcada.') + parte('Já aconteceram', dias.filter(passou), 'Nenhum culto nas últimas 8 semanas.');
   }
 
-  Object.assign(window, { saudeHtml, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
+  Object.assign(window, { saudeHtml, ultimoCulto, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
 })();

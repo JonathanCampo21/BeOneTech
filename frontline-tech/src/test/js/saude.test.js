@@ -32,7 +32,7 @@ window.guardarAreas('');
 const n = (publico, antes) => ({ publico, antes, servindo: 5, furamDeCem: 10, porVoluntario: 8 });
 const saude = { situacao: 'ATENCAO', alertas: [{ nivel: 'ATENCAO', texto: 'Kids <b> sem líder' }], unidades: ['BEONE', 'BASE'],
   numeros: { FRONTLINE: n(165, 150), BEONE: n(100, 90), BASE: n(65, 60) }, semanas: [{ data: '2026-12-20', pessoas: { BEONE: 100, BASE: 65 } }],
-  semLider: ['BEONE:LOUVOR', 'BASE:SALT'],
+  semLider: ['BEONE:LOUVOR', 'BASE:SALT'], ultimos: { BEONE: { data: '2026-12-26', pessoas: 132 } },
   furos: [{ area: 'BEONE:LOUVOR', quantos: 3 }], voluntarios: 10, parados: 2 };
 const html = window.saudeHtml(saude);
 assert(html.includes('Vai bem, com 1 atenção') && html.includes('eram 150') && html.includes('Lado a lado'));
@@ -43,9 +43,12 @@ assert(html.includes('2 ministérios sem líder') && html.includes('LOUVOR</li>'
 assert(!window.saudeHtml({ ...saude, semLider: [] }).includes('sem líder</h3>'));
 
 // Sem relatório nenhum: diz isso, sem número inventado nem tabela de traços
-const vazio = n(null, null), nova = { ...saude, situacao: 'JUNTANDO', alertas: [], semanas: [], furos: [], voluntarios: 0, parados: 0, numeros: { FRONTLINE: vazio, BEONE: vazio, BASE: vazio } };
+const vazio = n(null, null), nova = { ...saude, situacao: 'JUNTANDO', alertas: [], semanas: [], ultimos: {}, furos: [], voluntarios: 0, parados: 0, numeros: { FRONTLINE: vazio, BEONE: vazio, BASE: vazio } };
 const semDados = window.saudeHtml(nova);
 assert(semDados.includes('Ainda juntando dados') && !semDados.includes('<table') && !/null|NaN|undefined/.test(semDados));
+
+// O último culto de cada unidade aparece assim que é lançado; a que não lançou diz isso
+assert(html.includes('Último culto') && html.includes('132') && html.includes('26/12') && html.includes('Ainda sem relatório'));
 
 // Dias: futuro conta respostas; passado conta público e furos; a pessoa em duas funções conta uma vez
 const p = (nome, situacao, funcao = 'Vocal') => ({ area: 'BEONE:LOUVOR', nome, funcao, situacao });

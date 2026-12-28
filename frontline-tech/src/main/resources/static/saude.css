@@ -30,6 +30,9 @@ html .sd .resposta h2 { font-size: 25px; line-height: 1.15; text-transform: none
 .sd .legenda { display: flex; gap: 18px; }
 .sd .legenda span { display: flex; gap: 8px; align-items: center; }
 .sd .legenda i { width: 13px; height: 13px; border-radius: 3px; background: currentColor; }
+.sd .ultimos { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; margin-top: 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sd .ultimos > span { white-space: nowrap; } .sd .ultimos span b { font-size: 17px; }
+.sd .ultimos small { font-size: 14px; color: var(--texto-suave); }
 .sd .colunas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; align-items: end; margin-top: 22px; }
 .sd .colunas div { display: grid; gap: 2px; justify-items: center; }
 .sd .colunas b { font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -109,6 +112,7 @@ html .sd .resposta h2 { font-size: 25px; line-height: 1.15; text-transform: none
     .sd .quadro { padding: 18px 16px; }
     .sd .resposta { padding: 20px 18px; } html .sd .resposta h2 { font-size: 21px; } .sd .resposta > i { font-size: 26px; }
     .sd .dois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .sd .ultimos > b { flex-basis: 100%; }
     .sd .colunas { gap: 5px; } .sd .colunas b, .sd .colunas i { font-size: 12px; } .sd .colunas small { font-size: 11px; }
     .sd :is(th, td) { padding-left: 12px; }
     .sd tbody th { font-size: 14px; } .sd tbody th small { font-size: 13px; } .sd td { font-size: 16px; }
