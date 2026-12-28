@@ -123,6 +123,9 @@
     return /^https?:\/\//i.test(u) ? u : !u || /^[a-z][a-z\d+.-]*:(?!\d)/i.test(u) ? '' : 'https://' + u.replace(/^\/+/, '');
   };
   const nomeLimpo = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
+  /** Região do país de cada estado, para achar igrejas. */
+  const REGIOES = { Norte: ['AC', 'AM', 'AP', 'PA', 'RO', 'RR', 'TO'], Nordeste: ['AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE'],
+    'Centro-Oeste': ['DF', 'GO', 'MS', 'MT'], Sudeste: ['ES', 'MG', 'RJ', 'SP'], Sul: ['PR', 'RS', 'SC'] };
   const nomeIgual = (a, b) => !!nomeLimpo(a) && nomeLimpo(a) === nomeLimpo(b);
   /** Linhas "Nome (Função)" da equipe. */
   const equipeDe = escala => String((escala && escala.equipe) || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
@@ -294,6 +297,6 @@
       if (atual) { atual.classList.add('active'); atual.setAttribute('aria-current', 'page'); }
   }
 
-  Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
+  Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, REGIOES, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
                           chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, unidadesDoRelatorio, itemGlobal, montarBarraFrontline, planilhaDePresenca });
 })();

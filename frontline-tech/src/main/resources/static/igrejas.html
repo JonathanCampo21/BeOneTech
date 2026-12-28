@@ -72,6 +72,11 @@
                 <label for="regional">Quem cuida dela</label>
                 <select id="regional"></select>
             </div>
+            <div class="campo">
+                <label for="estado">Estado (opcional)</label>
+                <select id="estado" aria-describedby="ajudaEstado"></select>
+                <p class="ajuda" id="ajudaEstado">Com ele, o Frontline Global filtra as igrejas por região do país.</p>
+            </div>
 
             <fieldset class="grupo-form">
                 <legend>O que esta igreja tem</legend>
@@ -139,7 +144,7 @@
         const porNome = (a, b) => a.nome.localeCompare(b.nome), de = t => igrejas.filter(i => i.tipo === t).sort(porNome);
         const ordem = [...de('SEDE'), ...de('REGIONAL').flatMap(r => [r, ...de('FILHA').filter(f => f.regionalId === r.id)]), ...de('FILHA').filter(f => !f.regionalId)];
         $('lista').innerHTML = ordem.map(i => `<li class="${i.regionalId ? 'filha' : ''}${atual?.id === i.id ? ' aberta' : ''}"><strong>${esc(i.nome)}</strong>
-            ${[TIPOS[i.tipo], i.minha && 'Sua igreja', !i.ativa && 'Desativada'].filter(Boolean).map(t => `<span class="onde-tag">${t}</span>`).join(' ')}
+            ${[TIPOS[i.tipo], i.estado, i.minha && 'Sua igreja', !i.ativa && 'Desativada'].filter(Boolean).map(t => `<span class="onde-tag">${t}</span>`).join(' ')}
             <p>${contar(i.pessoas, 'pessoa', 'pessoas')}${i.pastores.length ? ` · ${i.pastores.length > 1 ? 'Pastores' : 'Pastor'}: ${esc(juntar(i.pastores.map(p => p.nome)))}` : ' · sem pastor cadastrado'}</p>
             ${i.tipo === 'FILHA' || !i.pastores.length ? '' : `<p>Frontline Global: ${esc(juntar(i.pastores.filter(p => p.veFilhas).map(p => p.nome))) || 'nenhum pastor marcado'}</p>`}
             ${i.areasDesligadas.length ? `<p>Não tem: ${esc(juntar(i.areasDesligadas.map(nomeDaArea)))}</p>` : ''}
@@ -155,6 +160,7 @@
         $('tituloFicha').textContent = igreja ? 'Editar igreja' : 'Nova igreja';
         $('btnSalvar').textContent = igreja ? 'Salvar mudanças' : 'Cadastrar igreja';
         $('nome').value = igreja ? igreja.nome : '';
+        $('estado').value = igreja?.estado || '';
         $('pastorNome').value = $('pastorSenha').value = '';
         $('pastorGlobal').checked = !igreja; // igreja nova: já vem marcado, o Dev tira se não quiser
         $('tituloPastor').textContent = igreja ? 'Acesso de pastor (opcional)' : 'Primeiro pastor';
@@ -232,7 +238,7 @@
                     texto: `${contar(atual.pessoas, 'pessoa perde', 'pessoas perdem')} o acesso na hora. Nada é apagado, e você pode ativar de novo.`, sim: 'Desativar igreja', nao: 'Manter ativa' })) return;
             }
             const salva = await api('/api/igrejas' + (atual ? '/' + atual.id : ''), { method: atual ? 'PUT' : 'POST',
-                body: JSON.stringify({ nome, tipo, regionalId: tipo === 'FILHA' ? Number($('regional').value) || null : null, ativa, areasDesligadas, pastor: pastor.nome ? pastor : null }) });
+                body: JSON.stringify({ nome, tipo, regionalId: tipo === 'FILHA' ? Number($('regional').value) || null : null, estado: $('estado').value, ativa, areasDesligadas, pastor: pastor.nome ? pastor : null }) });
             const mudaram = tipo === 'FILHA' ? [] : (atual?.pastores || []).filter(p => document.querySelector(`[data-pastor="${p.id}"]`).checked !== p.veFilhas);
             for (const p of mudaram) await api(`/api/igrejas/${atual.id}/global`, { method: 'PUT', body: JSON.stringify({ membroId: p.id, ve: !p.veFilhas }) });
             // O pastor escrito agora já sai marcado
@@ -245,6 +251,7 @@
         finally { btn.disabled = false; }
     }
 
+    $('estado').innerHTML = '<option value="">Não informar</option>' + Object.entries(REGIOES).map(([r, ufs]) => `<optgroup label="${r}">${ufs.map(uf => `<option>${uf}</option>`).join('')}</optgroup>`).join('');
     if (ehDev) api('/api/igrejas').then(r => { igrejas = r; abrir(null); }).catch(erro => { $('lista').innerHTML = `<li class="vazio">${esc(erro.message)}</li>`; });
 </script>
 </body>

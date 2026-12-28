@@ -31,6 +31,10 @@ public class Igreja {
     @Column(length = 500)
     private String areasDesligadas;
 
+    // Sigla (RJ), opcional: o Frontline Global filtra pela região dela
+    @Column(length = 2)
+    private String estado;
+
     protected Igreja() {}
     public Igreja(String nome, Tipo tipo) { this.nome = nome; this.tipo = tipo; }
 
@@ -43,6 +47,9 @@ public class Igreja {
     public void setRegionalId(Long regionalId) { this.regionalId = regionalId; }
     public boolean isAtiva() { return !Boolean.FALSE.equals(ativa); }
     public void setAtiva(boolean ativa) { this.ativa = ativa; }
+
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
 
     /** "BASE" = a unidade inteira; "BEONE:KIDS" = um ministério dela. */
     public List<String> getAreasDesligadas() { return Membro.separar(areasDesligadas); }

@@ -33,8 +33,8 @@ public class IgrejaController {
     public record Pastor(String nome, String senha) {
         boolean vazio() { return (nome == null || nome.isBlank()) && (senha == null || senha.isBlank()); }
     }
-    public record Dados(String nome, Tipo tipo, Long regionalId, Boolean ativa, List<String> areasDesligadas, Pastor pastor) {}
-    public record Ficha(Long id, String nome, Tipo tipo, Long regionalId, boolean ativa, List<String> areasDesligadas,
+    public record Dados(String nome, Tipo tipo, Long regionalId, String estado, Boolean ativa, List<String> areasDesligadas, Pastor pastor) {}
+    public record Ficha(Long id, String nome, Tipo tipo, Long regionalId, String estado, boolean ativa, List<String> areasDesligadas,
                         long pessoas, List<PastorDela> pastores, boolean minha) {}
     /** veFilhas: abre o Frontline Global (só na sede e nas regionais). */
     public record PastorDela(Long id, String nome, boolean veFilhas) {}
@@ -52,7 +52,7 @@ public class IgrejaController {
             Map<Long, Long> pessoas = membros.pessoasPorIgreja().stream().collect(Collectors.toMap(l -> (Long) l[0], l -> (Long) l[1]));
             Map<Long, List<PastorDela>> pastores = membros.pastoresPorIgreja().stream()
                     .collect(Collectors.groupingBy(l -> (Long) l[0], Collectors.mapping(l -> new PastorDela((Long) l[1], (String) l[2], Boolean.TRUE.equals(l[3])), Collectors.toList())));
-            return igrejas.findAll().stream().map(i -> new Ficha(i.getId(), i.getNome(), i.getTipo(), i.getRegionalId(), i.isAtiva(), i.getAreasDesligadas(),
+            return igrejas.findAll().stream().map(i -> new Ficha(i.getId(), i.getNome(), i.getTipo(), i.getRegionalId(), i.getEstado(), i.isAtiva(), i.getAreasDesligadas(),
                     pessoas.getOrDefault(i.getId(), 0L), pastores.getOrDefault(i.getId(), List.of()), i.getId().equals(minha))).toList();
         });
     }
@@ -128,6 +128,7 @@ public class IgrejaController {
         igreja.setNome(d.nome().trim());
         igreja.setTipo(d.tipo());
         igreja.setRegionalId(d.tipo() == Tipo.FILHA ? d.regionalId() : null);
+        igreja.setEstado(d.estado() == null || d.estado().isBlank() ? null : d.estado());
         igreja.setAtiva(!Boolean.FALSE.equals(d.ativa()));
         igreja.setAreasDesligadas(desligadas);
         Long salva = igrejas.save(igreja).getId();
@@ -145,12 +146,14 @@ public class IgrejaController {
         if (d.tipo() == Tipo.SEDE && outras.stream().anyMatch(i -> i.getTipo() == Tipo.SEDE)) return "Já existe uma sede cadastrada.";
         if (d.tipo() == Tipo.FILHA && d.regionalId() != null
                 && outras.stream().noneMatch(i -> i.getId().equals(d.regionalId()) && i.getTipo() == Tipo.REGIONAL)) return "Escolha uma igreja regional.";
+        if (d.estado() != null && !d.estado().isBlank() && !ESTADOS.contains(d.estado())) return "Escolha um estado da lista.";
         if (id != null && d.tipo() != Tipo.REGIONAL && outras.stream().anyMatch(i -> id.equals(i.getRegionalId())))
             return "Ainda há igrejas filhas ligadas a esta regional. Mude as filhas primeiro.";
         if (Boolean.FALSE.equals(d.ativa()) && IgrejaAtual.atual().equals(id)) return "Esta é a sua igreja: desativada, você também não entraria mais.";
         return desligadas == null ? "Deixe pelo menos uma área do Be One ou da Base ligada." : null;
     }
 
+    private static final Set<String> ESTADOS = Set.of("AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO");
     private static final String SO_DEV = "Só o Dev cuida do cadastro das igrejas.";
 
     private boolean ehDev(Authentication quem) {
