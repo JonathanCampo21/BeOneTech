@@ -181,7 +181,7 @@
         <ul class="lista" id="reunioes"></ul>
     </section>
 
-    <h2 class="sec">Serve nas duas <em id="qtdDuas"></em></h2>
+    <h2 class="sec" id="tituloNasDuas">Serve nas duas <em id="qtdDuas"></em></h2>
     <ul class="lista" id="servemNasDuas"></ul>
     </div>
 </main>
@@ -221,6 +221,7 @@
     document.getElementById('selo').innerHTML = `${linhasSelo.join('<br>')}<br>do<br>Frontline`;
 
     const unidades = UNIDADES.filter(u => u.chave !== 'FRONTLINE' && u.ministerios.some(m => m.chave === ministerio));
+    ['tituloNasDuas', 'servemNasDuas'].forEach(id => { document.getElementById(id).hidden = unidades.length < 2; });
     const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no horário daqui
     const jsonOu = (r, padrao) => r.ok ? r.json() : padrao;
 

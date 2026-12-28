@@ -138,7 +138,7 @@
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
     const chefia = !!usuario && ['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase());
     // Be One e Base: Líder e Gestor da unidade inteira; depois, cada ministério do Frontline
-    const AREAS = chefia ? ['BEONE', 'BASE', ...cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE')] : [];
+    const AREAS = chefia ? [...UNIDADES.map(u => u.chave).filter(u => u !== 'FRONTLINE'), ...cardsDoPortal(usuario).filter(c => unidadeDe(c) === 'FRONTLINE')] : [];
     if (!usuario) window.location.replace('login.html');
     else if (!AREAS.length) window.location.replace('portal.html');
 
@@ -224,7 +224,7 @@
         $('achou').hidden = !m;
         if (m) {
             const com = ministerios().filter(c => funcoes[c].length).map(c => configDe(c).unidadeNome);
-            const serve = (m.departamentos || []).map(c => `${configDe(c).nome} · ${configDe(c).unidadeNome}`);
+            const serve = (m.departamentos || []).filter(existe).map(c => `${configDe(c).nome} · ${configDe(c).unidadeNome}`);
             $('achou').innerHTML = `<strong>${esc(m.nome)}</strong> já tem cadastro${serve.length ? ` (${esc(serve.join(', '))})` : ''}. ${ehUnidade() ? '' : com.length ? 'As funções de ' + esc(com.join(' e ')) + ' já vieram marcadas.' : 'Ainda não tem função neste ministério.'}`;
         }
         ondeAntes = !m ? [] : ehUnidade() ? papeisNaUnidade(m) : escolhas().filter(c => lideranca(m).includes(c));

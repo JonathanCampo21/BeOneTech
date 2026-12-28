@@ -171,7 +171,7 @@
 
     // Passo 1: unidades em que a pessoa tem alguma área; passo 2 (#BEONE etc.): as áreas dela nessa unidade
     const cards = cardsDoPortal(userLogado);
-    const SOBRE = { FRONTLINE: 'Liderança das duas unidades', BEONE: 'Jovens · sábado', BASE: 'Adolescentes · sexta' };
+    const SOBRE = { FRONTLINE: UNIDADES.length > 2 ? 'Liderança das duas unidades' : 'Liderança geral', BEONE: 'Jovens · sábado', BASE: 'Adolescentes · sexta' };
     const unidades = UNIDADES.filter(u => cards.some(c => unidadeDe(c) === u.chave));
     const areasDe = u => cards.filter(c => unidadeDe(c) === u.chave);
     if (cards.length === 1) entrarDept(cards[0], true); // nada a escolher

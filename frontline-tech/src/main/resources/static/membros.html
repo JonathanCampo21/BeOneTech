@@ -302,7 +302,7 @@
             const daUnidade = (lista, papel) => lista.filter(u => unidadeDe(deptAtual) === 'FRONTLINE' || u === unidadeDe(deptAtual))
                 .map(u => `${papel} ${u === 'BASE' ? 'da Base' : 'do Be One'}`);
             // No Frontline, quem lidera este ministério numa unidade aparece como líder dela
-            const lideraOMinisterio = unidadeDe(deptAtual) === 'FRONTLINE' ? lideranca(m).filter(a => unidadeDe(a) !== 'FRONTLINE' && ministerioDe(a) === ministerioDe(deptAtual)).map(unidadeDe) : [];
+            const lideraOMinisterio = unidadeDe(deptAtual) === 'FRONTLINE' ? lideranca(m).filter(a => existe(a) && unidadeDe(a) !== 'FRONTLINE' && ministerioDe(a) === ministerioDe(deptAtual)).map(unidadeDe) : [];
             const daUnidadeToda = [...daUnidade([...new Set([...lideraUnidade(m), ...lideraOMinisterio])], 'líder'), ...daUnidade(gestao(m), 'gestor')];
             const rotuloCargo = cargoStr === 'MEMBRO' && daUnidadeToda.length ? daUnidadeToda.join(', ') : cargoStr.toLowerCase();
             
@@ -314,7 +314,7 @@
                 : funcoesDesteDepto.map(f => `<span class="tag-funcao">${esc(f)}</span>`).join('');
             if (tagsHtml === '' && !doFrontline) tagsHtml = '<span class="tag-funcao" style="color: var(--texto-suave); border-color:var(--borda);">Voluntário Geral</span>';
 
-            let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual) : [];
+            let deptsOutros = m.departamentos ? m.departamentos.filter(d => d !== deptAtual && existe(d)) : [];
             let tagOutros = deptsOutros.length > 0 ? `<span class="tag-outros-depts" title="Acessos globais"><i class="fas fa-layer-group"></i> Serve também em: ${deptsOutros.map(d => unidadeDe(d) === unidadeDe(deptAtual) ? configDe(d).nome : configDe(d).unidadeNome + ' · ' + configDe(d).nome).join(', ')}</span>` : '';
 
             const fotoMembro = m.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.nome)}&background=222&color=10b981`;

@@ -362,7 +362,7 @@
         document.getElementById('tituloRaioX').textContent = `Raio-X do ${nome}`;
     } else {
         const primeiro = (userLogado.nome || '').split(' ')[0];
-        document.getElementById('subtitulo').textContent = `${cargo === 'PASTOR' ? 'Pr. ' : ''}${primeiro} · Be One e Base`;
+        document.getElementById('subtitulo').textContent = `${cargo === 'PASTOR' ? 'Pr. ' : ''}${primeiro} · ${UNIDADES_VISTAS.map(u => u.nome).join(' e ')}`;
         document.getElementById('tituloRaioX').textContent = 'Raio-X do Frontline';
     }
     // Mesma barra lateral das outras telas do Frontline: o caminho de volta fica sempre no mesmo lugar
@@ -657,8 +657,8 @@
         { chave: 'FRONTLINE', nome: 'Liderança Frontline', unidades: ['FRONTLINE'] },
         { chave: 'BEONE', nome: 'Liderança Be One', unidades: ['BEONE'] },
         { chave: 'BASE', nome: 'Liderança Base', unidades: ['BASE'] },
-        { chave: 'TOTAL', nome: 'Liderança total', quem: 'Os três níveis · ', unidades: TODAS },
-        { chave: 'VOLUNTARIOS', nome: 'Todos os voluntários', quem: 'Be One e Base · ', unidades: DAS_UNIDADES },
+        { chave: 'TOTAL', nome: 'Liderança total', quem: DAS_UNIDADES.length > 1 ? 'Os três níveis · ' : 'Os dois níveis · ', unidades: TODAS },
+        { chave: 'VOLUNTARIOS', nome: 'Todos os voluntários', quem: UNIDADES.filter(u => u.chave !== 'FRONTLINE').map(u => u.nome).join(' e ') + ' · ', unidades: DAS_UNIDADES },
     ].filter(n => n.unidades.some(u => AREAS_EVENTO.some(c => unidadeDe(c) === u)));
     document.getElementById('escolhaNivel').insertAdjacentHTML('beforeend', NIVEIS.map(n =>
         `<label><input type="radio" name="evNivel" value="${n.chave}"><span><b>${n.nome}</b><small>${n.quem || ''}<span data-quantos="${n.chave}"></span></small></span></label>`).join(''));
@@ -699,7 +699,7 @@
         });
         const lista = nomes => nomes.length > 6 ? `${nomes.slice(0, 5).join(', ')} e mais ${nomes.length - 5}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
         const chamados = convidadosDe(tipo, areas).map(m => m.nome).sort((a, b) => a.localeCompare(b));
-        const falta = !areas.length ? (tipo === 'CULTO' ? 'Escolha de quem é o culto.' : tipo === 'EQUIPE' ? 'Escolha Be One, Base ou os dois.' : 'Escolha quem você quer chamar.')
+        const falta = !areas.length ? (tipo === 'CULTO' ? 'Escolha de quem é o culto.' : tipo === 'EQUIPE' ? DAS_UNIDADES.length > 1 ? 'Escolha Be One, Base ou os dois.' : 'Escolha de onde são os voluntários.' : 'Escolha quem você quer chamar.')
             : tipo !== 'CULTO' && !chamados.length ? (tipo === 'LIDERANCA' ? 'Ninguém está cadastrado como líder aqui ainda.' : 'Ainda não há voluntários aqui.') : '';
         el.classList.remove('falta');
         el.textContent = falta || (tipo === 'CULTO'
@@ -721,7 +721,7 @@
 
     function trocarEscolha() {
         const culto = tipoNovo() === 'CULTO', nivel = NIVEIS.find(n => n.chave === marcado('evNivel'));
-        niveis = new Set(culto ? (areaFrontline ? DAS_UNIDADES : ['BEONE']) : nivel ? nivel.unidades : []);
+        niveis = new Set(culto ? (areaFrontline ? DAS_UNIDADES : DAS_UNIDADES.slice(0, 1)) : nivel ? nivel.unidades : []);
         document.getElementById('campoMinisterios').open = culto;
         pedirHora('evHora', !culto);
         montarPills();
