@@ -35,7 +35,7 @@
         .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
         .day-cell { background: var(--superficie-2); padding: 20px 5px; border-radius: 8px; cursor: pointer; border: 1px solid var(--borda); text-align: center; position: relative; font-weight: bold; transition: 0.2s; }
         @media (max-width: 420px) { .weekdays-grid, .calendar-grid { gap: 5px; } .weekdays-grid { font-size: 11px; letter-spacing: 0; } .day-cell { padding: 18px 2px; } }
-        .day-cell:hover { background: var(--borda); border-color: var(--primary); }
+        .day-cell:hover { background: color-mix(in srgb, var(--primary) 18%, var(--superficie-2)); border-color: var(--primary); }
         .day-cell.empty { background: transparent; border: none; cursor: default; }
         .day-cell.minha-falta { background: color-mix(in srgb, var(--aviso) 20%, transparent) !important; color: var(--aviso) !important; border-color: var(--aviso); }
         
