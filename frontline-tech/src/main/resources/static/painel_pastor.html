@@ -11,9 +11,11 @@
     <link rel="stylesheet" href="marcas.css">
     <script src="modo.js"></script>
     <link rel="stylesheet" href="panorama.css">
+    <link rel="stylesheet" href="saude.css">
     <script src="/unidades.js"></script>
     <script src="planilha.js" defer></script>
     <script src="panorama.js"></script>
+    <script src="saude.js"></script>
     <script src="ui.js" defer></script>
     <script src="novidades.js" defer></script>
     <title>Frontline - Visão geral</title>
@@ -215,6 +217,8 @@
         <button class="btn-agendar" type="button" onclick="abrirJanela('janelaNovo')"><i class="fas fa-plus" aria-hidden="true"></i> Agendar</button>
     </div>
 
+    <section class="sd" id="saude" aria-label="Como a igreja está" hidden></section>
+
     <section class="caixa" id="panorama"><p class="vazio">Contando voluntários…</p></section>
 
     <div class="layout">
@@ -370,6 +374,20 @@
     ['sidebar', 'overlay'].forEach(id => { document.getElementById(id).hidden = false; });
     document.querySelector('.mobile-header').hidden = false;
     montarBarraFrontline(document.getElementById('sidebar'), areaFrontline ? configDe(areaFrontline) : null, userLogado);
+
+    // Como a igreja está: só na Visão geral inteira e só para o pastor e quem está acima (o servidor recusa os outros)
+    async function mostrarSaude() {
+        const caixa = document.getElementById('saude');
+        caixa.hidden = false;
+        caixa.innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 150px"><i></i></div>';
+        try {
+            const r = await fetch('/api/saude', { headers: getHeaders });
+            if (r.status === 409) { caixa.hidden = true; return; }
+            if (!r.ok) throw r.status;
+            caixa.innerHTML = saudeHtml((await r.json()).saude);
+        } catch (e) { caixa.innerHTML = '<section class="quadro"><p>Não foi possível carregar os números da igreja.</p><div class="botoes"><button class="bt" type="button" onclick="mostrarSaude()">Tentar de novo</button></div></section>'; }
+    }
+    if (!areaFrontline && ehChefia) mostrarSaude();
 
     let escalasGlobais = [], membrosGlobais = [], voluntarios = [], faltasGlobais = [], eventosAgrupados = {}, escalasDosOutros = [], louvoresGlobais = [];
     const membrosPorArea = {};
