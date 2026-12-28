@@ -90,6 +90,10 @@
                     <label for="pastorSenha">Senha para o primeiro acesso</label>
                     <input type="text" id="pastorSenha" autocomplete="off" autocapitalize="none" spellcheck="false">
                 </div>
+                <div id="campoPastorGlobal">
+                    <label class="chave"><input type="checkbox" id="pastorGlobal"> Vê o Frontline Global</label>
+                    <p class="ajuda" id="ajudaPastorGlobal"></p>
+                </div>
             </fieldset>
 
             <fieldset class="grupo-form" id="campoGlobal">
@@ -137,6 +141,7 @@
         $('lista').innerHTML = ordem.map(i => `<li class="${i.regionalId ? 'filha' : ''}${atual?.id === i.id ? ' aberta' : ''}"><strong>${esc(i.nome)}</strong>
             ${[TIPOS[i.tipo], i.minha && 'Sua igreja', !i.ativa && 'Desativada'].filter(Boolean).map(t => `<span class="onde-tag">${t}</span>`).join(' ')}
             <p>${contar(i.pessoas, 'pessoa', 'pessoas')}${i.pastores.length ? ` · ${i.pastores.length > 1 ? 'Pastores' : 'Pastor'}: ${esc(juntar(i.pastores.map(p => p.nome)))}` : ' · sem pastor cadastrado'}</p>
+            ${i.tipo === 'FILHA' || !i.pastores.length ? '' : `<p>Frontline Global: ${esc(juntar(i.pastores.filter(p => p.veFilhas).map(p => p.nome))) || 'nenhum pastor marcado'}</p>`}
             ${i.areasDesligadas.length ? `<p>Não tem: ${esc(juntar(i.areasDesligadas.map(nomeDaArea)))}</p>` : ''}
             <div class="acoes"><button class="botao" type="button" data-id="${i.id}" aria-label="Editar ${esc(i.nome)}">Editar</button></div></li>`).join('');
     }
@@ -151,6 +156,7 @@
         $('btnSalvar').textContent = igreja ? 'Salvar mudanças' : 'Cadastrar igreja';
         $('nome').value = igreja ? igreja.nome : '';
         $('pastorNome').value = $('pastorSenha').value = '';
+        $('pastorGlobal').checked = !igreja; // igreja nova: já vem marcado, o Dev tira se não quiser
         $('tituloPastor').textContent = igreja ? 'Acesso de pastor (opcional)' : 'Primeiro pastor';
         $('ajudaPastor').textContent = igreja ? 'Preencha só para criar outro pastor ou dar uma senha nova a um que já existe.' : 'É quem vai cadastrar as outras pessoas da igreja. Depois de entrar, ele troca a senha no perfil.';
         $('ativa').checked = igreja ? igreja.ativa : true;
@@ -177,7 +183,10 @@
     function desenharGlobal() {
         const pastores = atual?.pastores || [];
         $('campoGlobal').hidden = !pastores.length || tipo === 'FILHA';
-        $('ajudaGlobal').textContent = `Quem você marcar vê, sem poder mudar nada, os números e os cultos ${tipo === 'SEDE' ? 'de todas as igrejas' : 'das igrejas filhas desta regional'}.`;
+        $('campoPastorGlobal').hidden = tipo === 'FILHA';
+        const quais = `sem poder mudar nada, os números e os cultos ${tipo === 'SEDE' ? 'de todas as igrejas' : 'das igrejas filhas desta regional'}.`;
+        $('ajudaGlobal').textContent = 'Quem você marcar vê, ' + quais;
+        $('ajudaPastorGlobal').textContent = 'Marcado, ele vê, ' + quais;
         $('pastoresGlobal').innerHTML = pastores.map(p => `<label class="chave"><input type="checkbox" data-pastor="${p.id}" ${p.veFilhas ? 'checked' : ''}> ${esc(p.nome)}</label>`).join('');
     }
 
@@ -226,6 +235,9 @@
                 body: JSON.stringify({ nome, tipo, regionalId: tipo === 'FILHA' ? Number($('regional').value) || null : null, ativa, areasDesligadas, pastor: pastor.nome ? pastor : null }) });
             const mudaram = tipo === 'FILHA' ? [] : (atual?.pastores || []).filter(p => document.querySelector(`[data-pastor="${p.id}"]`).checked !== p.veFilhas);
             for (const p of mudaram) await api(`/api/igrejas/${atual.id}/global`, { method: 'PUT', body: JSON.stringify({ membroId: p.id, ve: !p.veFilhas }) });
+            // O pastor escrito agora já sai marcado
+            const novo = tipo !== 'FILHA' && pastor.nome && $('pastorGlobal').checked && salva.pastores.find(p => nomeLimpo(p.nome) === nomeLimpo(pastor.nome));
+            if (novo && !novo.veFilhas) await api(`/api/igrejas/${salva.id}/global`, { method: 'PUT', body: JSON.stringify({ membroId: novo.id, ve: true }) });
             notificar(atual ? `“${salva.nome}” foi salva.` : `“${salva.nome}” foi cadastrada. ${pastor.nome} já pode entrar.`);
             igrejas = await api('/api/igrejas');
             abrir(null);
