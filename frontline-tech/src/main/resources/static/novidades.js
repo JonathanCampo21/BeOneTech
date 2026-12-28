@@ -6,7 +6,7 @@
     { data: '2026-12-28',
       todos: [
         ['O culto inteiro num lugar só', 'O Início mostra o próximo culto com as músicas e a equipe de todos os ministérios. Os detalhes da sua escala também.'],
-        ['Músicas para a projeção', 'A Técnica vê o repertório do culto, com tom, BPM e os links de letra, multitrack e YouTube.'],
+        ['Músicas para a projeção', 'A Técnica vê quais louvores vão ser cantados no culto, com o link do YouTube quando tiver.'],
       ],
       lideranca: [
         ['Agenda com os cultos de todos', 'A Visão geral de cada ministério mostra também os cultos marcados pelos outros. Só quem marcou edita ou apaga.'],
