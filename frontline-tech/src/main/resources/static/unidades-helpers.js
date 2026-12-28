@@ -23,8 +23,20 @@
     const nasUnidades = new Set(sobra.filter(u => u.chave !== 'FRONTLINE').flatMap(u => u.ministerios.map(m => m.chave)));
     window.UNIDADES = !fora.size ? CATALOGO : sobra.map(u => u.chave !== 'FRONTLINE' ? u : { ...u, ministerios: u.ministerios.filter(m => nasUnidades.has(m.chave)) });
   }
+  const catalogoCompleto = () => CATALOGO; // só para o Dev escolher o que cada igreja tem
   const guardarAreas = lista => { localStorage.setItem('areasDesligadas', lista); ligarAreas(); };
   ligarAreas();
+
+  // Toda resposta do servidor diz as áreas desligadas: se o Dev mudou, a tela recomeça já certa, sem precisar sair e entrar
+  const buscar = window.fetch;
+  if (buscar) window.fetch = async (...pedido) => {
+    const r = await buscar.apply(window, pedido), novas = r.headers.get('X-Areas-Desligadas');
+    if (novas !== null && decodeURIComponent(novas) !== areasDesligadas()) {
+      guardarAreas(decodeURIComponent(novas));
+      if (!/\/(login|igrejas)\.html$/.test(location.pathname)) location.reload(); // o login segue adiante sozinho; o cadastro não usa a lista
+    }
+    return r;
+  };
 
   const unidade = u => window.UNIDADES.find(x => x.chave === u);
   const existe = chave => !!(unidade(unidadeDe(chave)) || { ministerios: [] }).ministerios
@@ -257,5 +269,5 @@
   }
 
   Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

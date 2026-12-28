@@ -135,7 +135,6 @@
                     });
                     
                     if (resFresh.ok) {
-                        guardarAreas(decodeURIComponent(resFresh.headers.get('X-Areas-Desligadas') || ''));
                         const fichaBanco = await resFresh.json();
                         // Substitui os dados capengas pelos dados reais e frescos do banco
                         dados.departamentos = fichaBanco.departamentos || [];
