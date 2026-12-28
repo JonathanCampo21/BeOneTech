@@ -1,7 +1,9 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.IgrejaAtual;
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.model.Membro;
+import com.frontline.frontline_tech.repository.IgrejaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.security.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,9 @@ public class AuthController {
     private MembroRepository membroRepository;
 
     @Autowired
+    private IgrejaRepository igrejaRepository;
+
+    @Autowired
     private TokenService tokenService;
 
     private static final int MAX_ERROS = 5;
@@ -44,7 +49,7 @@ public class AuthController {
         String senha = dadosLogin.getOrDefault("senha", "");
 
         // Em todas as igrejas: antes do login não se sabe de qual a pessoa é
-        // Nome sem diferenciar maiúsculas, acentos e espaços; com nomes repetidos, vale o de senha certa
+        // Nome sem diferenciar maiúsculas, acentos e espaços; com nomes repetidos, vale o de senha certa; repetindo também a senha, a pessoa diz a igreja
         List<Membro> candidatos = IgrejaAtual.emTodas(membroRepository::findAll).stream()
                 .filter(m -> normalizar(m.getNome()).equals(nome)).toList();
         if (nome.isEmpty() || candidatos.isEmpty()) {
@@ -57,12 +62,23 @@ public class AuthController {
         if (t.quantas() > MAX_ERROS) {
             return ResponseEntity.status(429).body("Muitas tentativas com a senha errada. Espere 5 minutos e tente de novo.");
         }
-        Optional<Membro> membroOpt = candidatos.stream().filter(m -> m.confereSenha(senha)).findFirst();
-        if (membroOpt.isEmpty()) {
+        List<Membro> certos = candidatos.stream().filter(m -> m.confereSenha(senha)).toList();
+        if (certos.isEmpty()) {
             return ResponseEntity.status(401).body("Senha incorreta!");
         }
         tentativas.remove(nome);
-        Membro membro = membroOpt.get();
+
+        // Daqui em diante a senha já está certa. 409 e não 403: o site trata 403 como login vencido
+        List<Igreja> igrejas = igrejaRepository.findAllById(certos.stream().map(Membro::getIgrejaId).distinct().toList());
+        List<Long> fechadas = igrejas.stream().filter(i -> !i.isAtiva()).map(Igreja::getId).toList();
+        String escolhida = dadosLogin.get("igreja");
+        List<Membro> podem = certos.stream().filter(m -> !fechadas.contains(m.getIgrejaId()))
+                .filter(m -> escolhida == null || escolhida.equals(String.valueOf(m.getIgrejaId()))).toList();
+        if (podem.isEmpty()) return ResponseEntity.status(409).body("O acesso da sua igreja está desativado.");
+        List<Long> onde = podem.stream().map(Membro::getIgrejaId).distinct().toList();
+        if (onde.size() > 1) return ResponseEntity.status(409).body(Map.of("igrejas", igrejas.stream().filter(i -> onde.contains(i.getId()))
+                .map(i -> Map.of("id", i.getId(), "nome", i.getNome())).toList()));
+        Membro membro = podem.get(0);
 
         // 3. Se tudo deu certo, gera o crachá (Token)
         String token = tokenService.gerarToken(membro);

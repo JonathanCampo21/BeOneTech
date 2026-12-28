@@ -20,7 +20,7 @@ import static com.frontline.frontline_tech.config.IgrejaAtual.em;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
-/** Só o Dev cadastra e vê as igrejas; a igreja nova já nasce com um pastor. */
+/** Só o Dev cadastra e vê as igrejas; igreja desativada não entra; login repetido pergunta a igreja. */
 @BancoDeTeste
 class CadastroDeIgrejasTest {
 
@@ -156,5 +156,31 @@ class CadastroDeIgrejasTest {
         pessoa(nova, "Ana Silva", "MEMBRO", "x");
         String promove = "{\"nome\":\"Filha Dois\",\"tipo\":\"REGIONAL\",\"ativa\":true,\"pastor\":{\"nome\":\"Ana Silva\",\"senha\":\"outra\"}}";
         assertEquals(409, pedir(dev, "PUT", "/api/igrejas/" + nova, promove).getStatus(), "quem já serve lá não vira pastor por engano");
+    }
+
+    @Test
+    void igrejaDesativadaNaoEntraEVoltaIgual() throws Exception {
+        long nova = criarFilha("Filha Um", "Pastor Novo");
+        Membro pastor = em(nova, () -> membros.findByNome("Pastor Novo")).orElseThrow();
+        String corpo = "{\"nome\":\"Filha Um\",\"tipo\":\"FILHA\",\"ativa\":%s}";
+        assertEquals(200, pedir(dev, "PUT", "/api/igrejas/" + nova, corpo.formatted("false")).getStatus());
+        assertEquals(409, entrar("Pastor Novo", "senha-nova", null).getStatus());
+        assertEquals(403, pedir(pastor, "GET", "/api/membros", null).getStatus(), "quem já estava dentro sai");
+        assertEquals(200, pedir(dev, "PUT", "/api/igrejas/" + nova, corpo.formatted("true")).getStatus());
+        assertEquals(200, pedir(pastor, "GET", "/api/membros", null).getStatus());
+    }
+
+    @Test
+    void nomeESenhaIguaisEmDuasIgrejasPerguntamAIgreja() throws Exception {
+        long nova = criarFilha("Filha Um", "Pastor Novo");
+        Membro daqui = pessoa(minha, "Ana Silva", "MEMBRO", "igual"), dela = pessoa(nova, "Ana Silva", "MEMBRO", "igual");
+        MockHttpServletResponse r = entrar("ana silva", "igual", null);
+        assertEquals(409, r.getStatus());
+        assertEquals(Set.of("Regional Teste", "Filha Um"), new HashSet<>(json(r).path("igrejas").findValuesAsText("nome")));
+        assertFalse(r.getContentAsString().contains("token"));
+        assertEquals(daqui.getId(), json(entrar("ana silva", "igual", minha)).path("id").asLong());
+        assertEquals(dela.getId(), json(entrar("ana silva", "igual", nova)).path("id").asLong());
+        assertEquals("Senha incorreta!", entrar("ana silva", "errada", null).getContentAsString(), "sem a senha certa não se sabe em que igrejas o nome existe");
+        assertEquals(401, entrar("ana silva", "errada", nova).getStatus());
     }
 }

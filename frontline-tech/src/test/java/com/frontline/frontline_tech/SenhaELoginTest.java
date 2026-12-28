@@ -36,6 +36,7 @@ class SenhaELoginTest {
         ReflectionTestUtils.setField(tokens, "secret", "segredo-de-teste");
         ReflectionTestUtils.setField(auth, "membroRepository", repo);
         ReflectionTestUtils.setField(auth, "tokenService", tokens);
+        ReflectionTestUtils.setField(auth, "igrejaRepository", mock(com.frontline.frontline_tech.repository.IgrejaRepository.class));
     }
 
     private static Membro membro(long id, String nome, String senha) {
