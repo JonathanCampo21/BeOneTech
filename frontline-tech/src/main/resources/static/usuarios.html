@@ -164,7 +164,7 @@
             </fieldset>
             <div>
                 <label style="font-size: 12px; color: var(--texto-suave);">Senha de Acesso:</label>
-                <input type="password" id="novaSenha" placeholder="Senha inicial">
+                <input type="password" id="novaSenha" placeholder="Senha inicial" autocomplete="new-password">
             </div>
             <div style="display: flex; align-items: flex-end;">
                 <button class="btn btn-primary" onclick="salvarUsuario()">
@@ -211,6 +211,7 @@
         
         let primeiroNome = userLogado.nome ? userLogado.nome.split(' ')[0] : 'DEV';
 
+        if (cargoUser === 'PASTOR') primeiroNome = 'Pr. ' + primeiroNome;
         document.getElementById('sidebarUserName').innerText = primeiroNome;
         document.getElementById('sidebarUserRole').innerText = userLogado.cargo;
 
