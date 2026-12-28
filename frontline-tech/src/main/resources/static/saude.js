@@ -48,7 +48,7 @@
       const v = s.numeros[u][campo]; return `<td>${v === null ? '<span aria-label="Ainda sem dados">–</span>' : mil(v)}</td>`; }).join('')}</tr>`;
     return `<section class="quadro"><table><thead><tr><td><h2>${cols.length > 1 ? 'Lado a lado' : 'Em números'}</h2></td>${cols.map(u => `<th scope="col">${u === 'FRONTLINE' ? '<span class="geral">Frontline</span>' : marca(u)}</th>`).join('')}</tr></thead><tbody>`
       + linha('Pessoas no culto', 'média dos últimos cultos, até 3', 'publico') + linha('Pessoas servindo', 'média dos últimos cultos, até 3', 'servindo')
-      + linha('Furaram a escala', 'de cada 100 escalados, nos cultos recentes', 'furamDeCem') + linha('Pessoas para cada um que serve', 'mostra se a equipe dá conta', 'porVoluntario') + '</tbody></table></section>';
+      + linha('Furam a escala', 'pessoas por culto, na média dos últimos 8', 'furamPorCulto') + linha('Pessoas para cada um que serve', 'mostra se a equipe dá conta', 'porVoluntario') + '</tbody></table></section>';
   }
 
   function furos(s) {

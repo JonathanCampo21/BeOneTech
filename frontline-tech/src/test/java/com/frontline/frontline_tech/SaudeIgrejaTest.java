@@ -178,10 +178,10 @@ class SaudeIgrejaTest {
         publico("BEONE", SABADO, 60, 60, 60, 60);
         Numeros n = saude().numeros().get("BEONE");
         assertEquals(3, n.servindo(), "Ana e Duda; Ana, Caio, Duda e Edu nos outros");
-        assertEquals(26, n.furamDeCem(), "5 de 19 esperados");
+        assertEquals(1.3, n.furamPorCulto(), "5 furos em 4 cultos");
         assertEquals(18, n.porVoluntario());
         assertEquals(List.of(new Furo("BEONE:LOUVOR", 4), new Furo("BEONE:TECNICA", 1)), saude().furos());
-        assertTrue(textos(saude()).contains("ATENCAO No Be One, 26 de cada 100 escalados furaram a escala."), textos(saude()).toString());
+        assertTrue(textos(saude()).contains("ATENCAO No Be One, a média é de 1,3 pessoa furando a escala por culto, de 4,8 escaladas."), textos(saude()).toString());
     }
 
     @Test
@@ -205,6 +205,21 @@ class SaudeIgrejaTest {
         escalas.remove(escalas.size() - 1);
         escala("BEONE:TECNICA", proximo, "Edu");
         assertEquals(0, saude().alertas().size());
+    }
+
+    @Test
+    void oFrontlineContaOsFurosPorCultoENaoPorSemana() {
+        for (int i = 0; i < 2; i++) {
+            furou(escala("BEONE:LOUVOR", SABADO.minusWeeks(i), "Ana", "Beto"), "Beto");
+            Escala b = escala("BASE:LOUVOR", SEXTA.minusWeeks(i), "Caio", "Duda", "Edu");
+            furou(b, "Duda");
+            furou(b, "Edu");
+        }
+        publico("BEONE", SABADO, 60, 60);
+        publico("BASE", SEXTA, 50, 50);
+        assertEquals(1.0, saude().numeros().get("BEONE").furamPorCulto());
+        assertEquals(2.0, saude().numeros().get("BASE").furamPorCulto());
+        assertEquals(1.5, saude().numeros().get("FRONTLINE").furamPorCulto(), "6 furos em 4 cultos");
     }
 
     @Test

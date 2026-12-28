@@ -29,13 +29,14 @@ window.guardarAreas('BASE');
 assert.strictEqual(de({ cargo: 'PASTOR' }), 'BEONE'); // igreja sem a Base
 window.guardarAreas('');
 
-const n = (publico, antes) => ({ publico, antes, servindo: 5, furamDeCem: 10, porVoluntario: 8 });
+const n = (publico, antes) => ({ publico, antes, servindo: 5, furamPorCulto: 1.5, porVoluntario: 8 });
 const saude = { situacao: 'ATENCAO', alertas: [{ nivel: 'ATENCAO', texto: 'Kids <b> sem líder' }], unidades: ['BEONE', 'BASE'],
   numeros: { FRONTLINE: n(165, 150), BEONE: n(100, 90), BASE: n(65, 60) }, semanas: [{ data: '2026-12-20', pessoas: { BEONE: 100, BASE: 65 } }],
   semLider: ['BEONE:LOUVOR', 'BASE:SALT'], ultimos: { BEONE: { data: '2026-12-26', pessoas: 132 } },
   furos: [{ area: 'BEONE:LOUVOR', quantos: 3 }], voluntarios: 10, parados: 2 };
 const html = window.saudeHtml(saude);
 assert(html.includes('Vai bem, com 1 atenção') && html.includes('eram 150') && html.includes('Lado a lado'));
+assert(html.includes('pessoas por culto') && html.includes('<td>1,5</td>')); // furos em pessoas, não em porcentagem
 assert(!html.includes('<b> sem')); // texto do banco nunca vira HTML
 
 // Ministério sem líder: destaque próprio, por unidade; com todos cobertos, o quadro some

@@ -10,6 +10,7 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -29,8 +30,8 @@ public final class SaudeIgreja {
     public record Dados(List<Escala> escalas, List<Indisponibilidade> faltas, List<RelatorioCulto> relatorios, List<Ficha> pessoas, Collection<String> desligadas) {}
 
     public record Alerta(String nivel, String texto) {}
-    /** publico e servindo: média dos últimos 3 cultos; antes: média dos 8 anteriores; furamDeCem: nos últimos 8. null = ainda sem dados. */
-    public record Numeros(Integer publico, Integer antes, Integer servindo, Integer furamDeCem, Integer porVoluntario) {}
+    /** publico e servindo: média dos últimos 3 cultos; antes: média dos 8 anteriores; furamPorCulto: média de pessoas nos últimos 8. null = ainda sem dados. */
+    public record Numeros(Integer publico, Integer antes, Integer servindo, Double furamPorCulto, Integer porVoluntario) {}
     /** O culto mais recente com relatório de uma unidade. */
     public record Ultimo(String data, int pessoas) {}
     public record Semana(String data, Map<String, Integer> pessoas) {}
@@ -77,9 +78,11 @@ public final class SaudeIgreja {
         cultos.put("FRONTLINE", semanasDoFrontline(true));
         unidades.forEach(u -> cultos.put(u, relatorios(u).stream().map(r -> culto(LocalDate.parse(r.getData()), List.of(r))).toList()));
         Map<String, Numeros> numeros = new LinkedHashMap<>();
-        cultos.forEach((u, c) -> numeros.put(u, numeros(c)));
+        // Furos são sempre por culto: no Frontline, a semana tem o do Be One e o da Base
+        List<Culto> recentes = unidades.stream().flatMap(u -> ultimos(cultos.get(u), ANTERIORES).stream()).toList();
+        cultos.forEach((u, c) -> numeros.put(u, numeros(c, u.equals("FRONTLINE") ? recentes : ultimos(c, ANTERIORES))));
         // Sem nenhuma semana completa, o total mostra o que já foi lançado; os avisos continuam esperando as completas
-        if (cultos.get("FRONTLINE").isEmpty()) numeros.put("FRONTLINE", numeros(semanasDoFrontline(false)));
+        if (cultos.get("FRONTLINE").isEmpty()) numeros.put("FRONTLINE", numeros(semanasDoFrontline(false), recentes));
         Map<String, Ultimo> ultimos = new LinkedHashMap<>();
         for (String u : unidades) ultimos(relatorios(u), 1).forEach(r -> ultimos.put(u, new Ultimo(r.getData(), r.getPessoas())));
 
@@ -87,9 +90,11 @@ public final class SaudeIgreja {
         List<Alerta> alertas = new ArrayList<>();
         publico(cultos, alertas);
         for (String u : unidades) {
-            Integer furam = numeros.get(u).furamDeCem();
-            if (cultos.get(u).size() >= RECENTES && furam != null && furam >= FUROS_ATENCAO * 100)
-                alertas.add(new Alerta("ATENCAO", (u.equals("BASE") ? "Na Base" : "No Be One") + ", " + furam + " de cada 100 escalados furaram a escala."));
+            List<Culto> comEscala = ultimos(cultos.get(u), ANTERIORES).stream().filter(Culto::teveEscala).toList();
+            double furam = porCulto(comEscala, Culto::furaram), escalados = furam + porCulto(comEscala, Culto::serviram);
+            if (cultos.get(u).size() >= RECENTES && furam > 0 && furam >= FUROS_ATENCAO * escalados)
+                alertas.add(new Alerta("ATENCAO", (u.equals("BASE") ? "Na Base" : "No Be One") + ", a média é de " + umaCasa(furam) + (furam < 2 ? " pessoa" : " pessoas")
+                        + " furando a escala por culto, de " + umaCasa(escalados) + " escaladas."));
             semEscala(u, areas, alertas);
             relatorioAtrasado(u, alertas);
         }
@@ -145,15 +150,19 @@ public final class SaudeIgreja {
 
     private static double media(List<Culto> cultos) { return cultos.stream().mapToInt(Culto::pessoas).average().orElse(0); }
 
-    private static Numeros numeros(List<Culto> cultos) {
+    private static Numeros numeros(List<Culto> cultos, List<Culto> paraFuros) {
         List<Culto> agora = ultimos(cultos, RECENTES), antes = antes(cultos), comEscala = agora.stream().filter(Culto::teveEscala).toList();
-        List<Culto> oito = ultimos(cultos, ANTERIORES);
-        int furaram = oito.stream().mapToInt(Culto::furaram).sum(), esperados = furaram + oito.stream().mapToInt(Culto::serviram).sum();
+        List<Culto> furos = paraFuros.stream().filter(Culto::teveEscala).toList();
         double servindo = comEscala.stream().mapToInt(Culto::serviram).average().orElse(0);
         return new Numeros(cultos.isEmpty() ? null : inteiro(media(agora)), antes.size() < MINIMO_ANTES ? null : inteiro(media(antes)),
-                comEscala.isEmpty() ? null : inteiro(servindo), esperados == 0 ? null : inteiro(100.0 * furaram / esperados),
+                comEscala.isEmpty() ? null : inteiro(servindo), furos.isEmpty() ? null : Math.round(porCulto(furos, Culto::furaram) * 10) / 10.0,
                 servindo == 0 ? null : inteiro(media(comEscala) / servindo));
     }
+
+    private static double porCulto(List<Culto> cultos, ToIntFunction<Culto> quantos) { return cultos.stream().mapToInt(quantos).average().orElse(0); }
+
+    /** 1,3 ou 2 (sem o ",0"). */
+    private static String umaCasa(double n) { return String.valueOf(Math.round(n * 10) / 10.0).replace(".0", "").replace('.', ','); }
 
     private static int inteiro(double n) { return (int) Math.round(n); }
 
