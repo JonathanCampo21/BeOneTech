@@ -53,6 +53,11 @@
         html.modo-escuro .login-box .btn-login:not(:hover) { color: var(--fundo); } /* vence a cor dos botões de envio em marcas.css */
         .btn-login:disabled { opacity: .7; }
         @media (max-width: 350px) { .selo { display: none; } .btn-login { font-size: 13px; } }
+        .qual-igreja { border: 0; padding: 0; margin: 0; min-width: 0; }
+        .qual-igreja legend { padding: 0; margin-bottom: 14px; font: 900 19px/1.2 "Archivo Expandido", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+        .qual-igreja button { width: 100%; min-height: 52px; margin-bottom: 8px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--campo); color: var(--texto); font: 800 16px/1.3 var(--fonte-texto); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+        .qual-igreja button:hover { border-color: var(--primary); }
+        .qual-igreja .voltar { min-height: 44px; margin: 6px 0 0; border-color: transparent; background: none; text-align: center; font-size: 14px; text-decoration: underline; }
         #msgErro { color: var(--perigo); font-weight: 700; font-size: 14px; margin: 14px 0 0; }
     </style>
 </head>
@@ -72,12 +77,32 @@
         <button type="submit" class="btn-login">Entrar no Sistema</button>
     </form>
 
+    <!-- Só quando o mesmo nome e a mesma senha existem em mais de uma igreja -->
+    <fieldset class="qual-igreja" id="qualIgreja" hidden>
+        <legend id="tituloIgreja" tabindex="-1">De qual igreja você é?</legend>
+        <div id="igrejas"></div>
+        <button type="button" class="voltar" onclick="perguntarIgreja(null)">Entrar com outro usuário</button>
+    </fieldset>
+
     <p id="msgErro" role="alert" style="display: none;">Credenciais inválidas!</p>
 </div>
 
 <script>
 
-    async function fazerLogin() {
+    /** Troca o formulário pela lista de igrejas; null volta ao formulário. */
+    function perguntarIgreja(igrejas) {
+        document.querySelector('.login-box form').hidden = !!igrejas;
+        document.getElementById('qualIgreja').hidden = !igrejas;
+        document.getElementById('msgErro').style.display = 'none';
+        document.getElementById('igrejas').replaceChildren(...(igrejas || []).map(i => {
+            const b = Object.assign(document.createElement('button'), { type: 'button', textContent: i.nome });
+            b.onclick = () => fazerLogin(i.id);
+            return b;
+        }));
+        document.getElementById(igrejas ? 'tituloIgreja' : 'usuario').focus();
+    }
+
+    async function fazerLogin(igreja) {
         const usuarioInput = document.getElementById('usuario').value.trim();
         const senhaInput = document.getElementById('senha').value.trim();
         const msgErro = document.getElementById('msgErro');
@@ -97,7 +122,7 @@
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nome: usuarioInput, senha: senhaInput })
+                body: JSON.stringify({ nome: usuarioInput, senha: senhaInput, igreja })
             });
 
             if (res.ok) {
@@ -170,6 +195,8 @@
                     }
                 }, 300);
 
+            } else if (res.status === 409 && String(res.headers.get('content-type')).includes('json')) {
+                perguntarIgreja((await res.json()).igrejas);
             } else {
                 const erroTxt = await res.text();
                 msgErro.innerText = erroTxt || "Usuário ou senha incorretos!";
