@@ -15,10 +15,12 @@
     <link rel="stylesheet" href="marcas.css">
     <script src="/unidades.js"></script>
     <link rel="stylesheet" href="compromissos.css">
+    <link rel="stylesheet" href="agenda-global.css">
     <link rel="stylesheet" href="panorama.css">
     <script>if (unidadeDe(localStorage.getItem('departamentoAtual')) === 'FRONTLINE') location.replace('frontline.html'); // o Início do líder do Frontline é a tela dele</script>
     <script src="auth.js"></script>
     <script src="compromissos.js"></script>
+    <script src="agenda-global.js"></script>
     <script src="panorama.js"></script>
     <script src="avisos.js" defer></script>
     <script src="novidades.js" defer></script>
@@ -215,6 +217,11 @@
     <section style="margin-top: 40px;">
         <h2 style="font-size: 22px; margin-bottom: 15px; color: var(--texto);">Próximo culto</h2>
         <div id="proximoCulto"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i></div></div>
+    </section>
+
+    <section style="margin-top: 40px;" hidden>
+        <h2 style="font-size: 22px; margin-bottom: 15px; color: var(--texto);">Eventos da sede</h2>
+        <div data-eventos-sede></div>
     </section>
 
     <div id="areaMembro" style="display: none; margin-top: 20px;">
