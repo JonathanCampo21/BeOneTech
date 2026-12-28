@@ -13,9 +13,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="marcas.css">
+    <link rel="stylesheet" href="agenda-global.css">
     <script src="modo.js"></script>
     <script src="/unidades.js"></script>
     <script src="auth.js"></script>
+    <script src="agenda-global.js"></script>
 
     <style>
         /* Claro e escuro só no Frontline: as unidades são sempre escuras */
@@ -36,6 +38,7 @@
         .day-cell { background: var(--superficie-2); padding: 20px 5px; border-radius: 8px; cursor: pointer; border: 1px solid var(--borda); text-align: center; position: relative; font-weight: bold; transition: 0.2s; }
         @media (max-width: 420px) { .weekdays-grid, .calendar-grid { gap: 5px; } .weekdays-grid { font-size: 11px; letter-spacing: 0; } .day-cell { padding: 18px 2px; } }
         .day-cell:hover { background: color-mix(in srgb, var(--primary) 18%, var(--superficie-2)); border-color: var(--primary); }
+        #eventosDaSede h4 { margin: 20px 0 10px; font-family: var(--fonte-texto); font-size: 15px; } #eventosDaSede li { background: var(--superficie-2); }
         .day-cell.empty { background: transparent; border: none; cursor: default; }
         .day-cell.minha-falta { background: color-mix(in srgb, var(--aviso) 20%, transparent) !important; color: var(--aviso) !important; border-color: var(--aviso); }
         
@@ -254,6 +257,7 @@
         </div>
 
         <div class="calendar-grid" id="diasCalendario"></div>
+        <div id="eventosDaSede"></div>
         <p style="font-size: 12px; color: var(--text-dim); margin-top: 15px; text-align: center;">
             <i class="fas fa-circle" style="color: var(--aviso);"></i> Meus Dias de Ausência
             <button type="button" class="abrir-agenda" id="abrirAgenda" hidden><i class="fas fa-calendar-plus" aria-hidden="true"></i> Escalas no seu calendário</button>
@@ -380,7 +384,7 @@
     const getHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}` } : {};
     const postHeaders = tokenLocal ? { 'Authorization': `Bearer ${tokenLocal}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 
-    let dataFoco = new Date();
+    let dataFoco = new Date(), eventosDaSede = [];
     let modo = 'ESCALA'; // o que o clique num dia faz: ESCALA, REUNIAO ou FALTA
     const souLiderAqui = ehLiderDe(user, deptAtual);
     const noFrontline = unidadeDe(deptAtual) === 'FRONTLINE'; // culto do Frontline: gente das duas unidades
@@ -486,12 +490,14 @@
     async function carregarDadosDoServidor() {
         try {
             const queryDept = `?departamento=${encodeURIComponent(deptAtual)}`;
-            const [resF, resE, resM, resL] = await Promise.all([
+            const [resF, resE, resM, resL, daSede] = await Promise.all([
                 fetch('/api/indisponibilidade', { headers: getHeaders }), 
                 fetch('/api/escalas', { headers: getHeaders }), // todas: quem já serve em outra área no mesmo dia
                 fetch(`/api/membros${queryDept}`, { headers: getHeaders }), 
-                fetch('/api/louvores', { headers: getHeaders })
+                fetch('/api/louvores', { headers: getHeaders }),
+                buscarEventosDaSede()
             ]);
+            eventosDaSede = daSede;
             
             if(resF.ok) faltasDB = await resF.json() || [];
             if(resE.ok) todasEscalas = await resE.json() || [];
@@ -527,12 +533,15 @@
         for(let d=1; d<=ultimoDia; d++) {
             const dataStr = `${ano}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
             const falta = faltasDB.find(f => f.data === dataStr && !f.escalaId && (f.nomeMembro||'').trim().toLowerCase() === (user.nome||'').trim().toLowerCase());
+            const daSede = eventosEm(eventosDaSede, dataStr);
 
             grid.innerHTML += `
-                <div class="day-cell ${falta ? 'minha-falta' : ''}" onclick="clicarNoDia('${dataStr}')">
-                    ${d}
+                <div class="day-cell ${falta ? 'minha-falta' : ''}${daSede.length ? ' da-sede' : ''}" onclick="clicarNoDia('${dataStr}')">
+                    ${d}${bandeira(daSede)}
                 </div>`;
         }
+        const noMes = eventosEm(eventosDaSede, `${ano}-${String(mes + 1).padStart(2, '0')}`);
+        document.getElementById('eventosDaSede').innerHTML = noMes.length ? `<h4>Eventos da sede neste mês</h4>${eventosDaSedeHtml(noMes)}` : '';
     }
 
     async function clicarNoDia(dataStr) {
