@@ -89,3 +89,37 @@ html.modo-escuro .pan-marca { box-shadow: inset 0 0 0 1.5px var(--linha); }
     .pan-marca { padding: 18px 16px 8px; }
 }
 @media (max-width: 350px) { .pan-modos button { padding: 0 4px; font-size: 11px; } .pan-escala { flex-basis: auto; } }
+
+/* O culto inteiro: músicas e todos os ministérios (cultoHtml, em panorama.js) */
+.culto { color: var(--texto); font: 400 16px/1.45 var(--fonte-texto); overflow-wrap: anywhere; }
+.culto + .culto { margin-top: 40px; }
+.culto .culto-titulo { margin: 0 0 4px; font: 900 18px/1.2 var(--fonte-titulo); letter-spacing: var(--track-titulo); text-transform: uppercase; text-wrap: balance; }
+html.marca-beone .culto .culto-titulo { font-weight: 400; font-size: 20px; }
+html.marca-base .culto .culto-titulo { font-weight: 800; }
+.culto .culto-dia { margin: 0; font-size: 15px; font-weight: 600; color: var(--texto-suave); }
+html .culto .culto-parte.culto-parte { margin: 24px 0 4px; font: 800 16px/1.3 var(--fonte-texto); letter-spacing: 0; text-transform: none; color: var(--texto); }
+html .culto .culto-parte.culto-parte:first-child { margin-top: 0; }
+.culto-nota { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--texto-suave); }
+.culto ol, .culto ul { list-style: none; margin: 0; padding: 0; }
+.culto li, .culto-area { border-top: 1px solid color-mix(in srgb, var(--texto) 18%, transparent); }
+.culto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 10px 0; }
+.culto li > div:first-child { flex: 1 1 150px; min-width: 0; }
+.culto li b { display: block; font-size: 16px; line-height: 1.35; }
+.culto li small { display: block; font-size: 14px; line-height: 1.4; color: var(--texto-suave); }
+.culto-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 15px; }
+.culto-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.culto-links span { color: var(--texto-suave); }
+.culto summary, div.culto-area { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 48px; padding: 10px 0; box-sizing: border-box; }
+.culto summary { position: relative; padding-right: 28px; list-style: none; cursor: pointer; }
+.culto summary::-webkit-details-marker { display: none; }
+.culto summary > .fa-chevron-down { position: absolute; right: 6px; top: 50%; margin-top: -6px; font-size: 12px; transition: rotate .25s cubic-bezier(.16,1,.3,1); }
+.culto details[open] .fa-chevron-down { rotate: 180deg; }
+.culto-area > b, .culto summary > b { flex: 1 1 170px; font-weight: 700; }
+.culto-area b > i { width: 20px; margin-right: 8px; text-align: center; }
+.culto-area > span, .culto summary > span { font-size: 14px; color: var(--texto-suave); }
+.culto-area .falta { color: var(--perigo); font-weight: 700; }
+.culto summary:hover > b { text-decoration: underline; text-underline-offset: 3px; }
+.culto :is(summary, a):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.culto details ul { padding: 0 0 8px 28px; }
+.culto details li:first-child { border-top: 0; }
+@media (prefers-reduced-motion: reduce) { .culto summary > .fa-chevron-down { transition: none; } }

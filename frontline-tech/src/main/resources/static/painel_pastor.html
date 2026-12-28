@@ -155,6 +155,7 @@
         .btn-principal:hover { background: var(--primary); color: #fff; }
         .btn-principal:disabled { opacity: .6; cursor: wait; }
         .acoes { display: flex; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--superficie-2); }
+        .acoes[hidden] { display: none; }
         .acoes button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 8px; border: 2px solid var(--borda); background: transparent; color: var(--texto); cursor: pointer; }
         .acoes button:hover { background: var(--texto); color: var(--fundo); }
         .acoes .apagar { color: var(--perigo); border-color: var(--perigo); }
@@ -307,7 +308,8 @@
         <h2 id="statusTitulo"></h2>
         <p class="data" id="statusData"></p>
         <div id="statusListArea"></div>
-        <div class="acoes">
+        <p class="culto-nota" id="eventoDeOutro" hidden>Marcado por outro ministério. Só ele edita ou apaga.</p>
+        <div class="acoes" id="acoesEvento">
             <button type="button" class="botao" onclick="abrirEdicao()"><i class="fas fa-pen" aria-hidden="true"></i> Editar</button>
             <button type="button" class="botao apagar" id="btnApagar" onclick="excluirEventoAtual()"><i class="fas fa-trash-alt" aria-hidden="true"></i> Apagar</button>
         </div>
@@ -369,7 +371,7 @@
     document.querySelector('.mobile-header').hidden = false;
     montarBarraFrontline(document.getElementById('sidebar'), areaFrontline ? configDe(areaFrontline) : null, userLogado);
 
-    let escalasGlobais = [], membrosGlobais = [], voluntarios = [], faltasGlobais = [], eventosAgrupados = {};
+    let escalasGlobais = [], membrosGlobais = [], voluntarios = [], faltasGlobais = [], eventosAgrupados = {}, escalasDosOutros = [], louvoresGlobais = [];
     const membrosPorArea = {};
     let mesExibicao = new Date().getMonth(), anoExibicao = new Date().getFullYear();
     let eventoAbertoChave = null;
@@ -385,10 +387,14 @@
             }));
             membrosGlobais = semRepetir(listas.flat().filter(m => m && m.nome));
 
-            const [resE, resF] = await Promise.all([fetch('/api/escalas', { headers: getHeaders }), fetch('/api/indisponibilidade', { headers: getHeaders })]);
+            const [resE, resF, resL] = await Promise.all(['escalas', 'indisponibilidade', 'louvores'].map(q => fetch('/api/' + q, { headers: getHeaders })));
             if (resE.status === 401 || resE.status === 403) { location.href = 'login.html'; return; } // login vencido
-            escalasGlobais = (resE.ok ? await resE.json() : []).filter(e => AREAS_EVENTO.includes(chaveNormalizada(e.departamento || 'LOUVOR'))
-                && (prefixoDe(e.titulo) !== '[LIDERADOS] ' || papelNoEvento(userLogado, e)));
+            const todas = (resE.ok ? await resE.json() : []).filter(e => prefixoDe(e.titulo) !== '[LIDERADOS] ' || papelNoEvento(userLogado, e));
+            const daArea = e => AREAS_EVENTO.includes(chaveNormalizada(e.departamento || 'LOUVOR'));
+            escalasGlobais = todas.filter(daArea);
+            // Culto é de todos: o de outro ministério também aparece aqui, só para ver. Reunião de outro, só se for com a pessoa
+            escalasDosOutros = todas.filter(e => !daArea(e) && (tipoEvento(e.titulo) === 'CULTO' || papelNoEvento(userLogado, e)));
+            louvoresGlobais = resL.ok ? await resL.json() : [];
             faltasGlobais = resF.ok ? await resF.json() : [];
 
             desenharPanorama(); processarKpis(); processarFaltasUltimoCulto(); agruparEscalas(); gerarCalendario(); contarConvidados();
@@ -455,11 +461,12 @@
 
     function agruparEscalas() {
         eventosAgrupados = {};
-        escalasGlobais.forEach(e => {
+        escalasGlobais.concat(escalasDosOutros).forEach(e => {
             if (!e.data) return;
             const tipo = tipoEvento(e.titulo), titulo = tituloLimpo(e.titulo);
             const chave = `${e.data}|${tipo}|${titulo.toUpperCase()}`;
-            (eventosAgrupados[chave] = eventosAgrupados[chave] || { chave, data: e.data, titulo, tipo, escalas: [] }).escalas.push(e);
+            const ev = eventosAgrupados[chave] = eventosAgrupados[chave] || { chave, data: e.data, titulo, tipo, escalas: [], outras: [] };
+            (escalasDosOutros.includes(e) ? ev.outras : ev.escalas).push(e); // editar e apagar só mexem em "escalas"
         });
     }
 
@@ -513,11 +520,11 @@
             const [a, m, d] = data.split('-').map(Number), dia = new Date(a, m - 1, d);
             return `<section class="dia-agenda${dia.toDateString() === agora.toDateString() ? ' hoje' : ''}" id="dia-${data}"><h3 tabindex="-1"><b>${d}</b><small>${MESES[m - 1]}</small><small>${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dia.getDay()]}</small></h3><div>` + doMes.filter(ev => ev.data === data).map(ev => {
                 const onde = UNIDADES.flatMap(u => {
-                    const dela = [...new Set(ev.escalas.map(e => chaveNormalizada(e.departamento)).filter(c => unidadeDe(c) === u.chave))];
+                    const dela = [...new Set(ev.escalas.concat(ev.outras).map(e => chaveNormalizada(e.departamento)).filter(c => unidadeDe(c) === u.chave))];
                     if (!dela.length) return [];
-                    return areaFrontline || dela.length === u.ministerios.length ? [u.nome] : [`${u.nome} · ${dela.map(c => configDe(c).nome).join(', ')}`];
+                    return (areaFrontline && !ev.outras.length) || dela.length === u.ministerios.length ? [u.nome] : [`${u.nome} · ${dela.map(c => configDe(c).nome).join(', ')}`];
                 });
-                return `<button class="evento tipo-${ev.tipo}" type="button" data-chave="${esc(ev.chave)}"><i class="tipo fas ${ICONE_TIPO[ev.tipo]}" role="img" aria-label="${NOME_TIPO[ev.tipo]}"></i><span><strong>${esc(ev.titulo)}</strong>${(ev.tipo === 'CULTO' ? onde : [nivelDaReuniao(ev.escalas), ...onde.filter(o => o.includes(' · '))]).map(o => `<span class="sub">${esc(o)}</span>`).join('')}</span><i class="seta fas fa-arrow-right" aria-hidden="true"></i></button>`;
+                return `<button class="evento tipo-${ev.tipo}" type="button" data-chave="${esc(ev.chave)}"><i class="tipo fas ${ICONE_TIPO[ev.tipo]}" role="img" aria-label="${NOME_TIPO[ev.tipo]}"></i><span><strong>${esc(ev.titulo)}</strong>${(ev.tipo === 'CULTO' ? onde : [nivelDaReuniao(ev.escalas.concat(ev.outras)), ...onde.filter(o => o.includes(' · '))]).map(o => `<span class="sub">${esc(o)}</span>`).join('')}</span><i class="seta fas fa-arrow-right" aria-hidden="true"></i></button>`;
             }).join('') + '</div></section>';
         }).join('');
         const area = document.getElementById('areaEventos');
@@ -528,7 +535,7 @@
     // Planilha do mês aberto no calendário, em Excel (planilha.js): abre no Excel e no Google Planilhas
     function baixarPresenca() {
         const mes = `${anoExibicao}-${String(mesExibicao + 1).padStart(2, '0')}`;
-        const doMes = Object.values(eventosAgrupados).filter(ev => ev.data.startsWith(mes))
+        const doMes = Object.values(eventosAgrupados).filter(ev => ev.data.startsWith(mes) && ev.escalas.length)
             .sort((a, b) => (a.data + a.titulo).localeCompare(b.data + b.titulo));
         const hoje = new Date();
         const { linhas } = planilhaDePresenca(doMes, membrosGlobais, faltasGlobais, hoje.toLocaleDateString('sv-SE'));
@@ -555,31 +562,38 @@
     function abrirDetalheEvento(chave) {
         const ev = eventosAgrupados[chave];
         if (!ev) return;
+        const escalas = ev.escalas.concat(ev.outras);
         eventoAbertoChave = chave;
         document.getElementById('statusTitulo').innerHTML = `<i class="fas ${ICONE_TIPO[ev.tipo]}" aria-hidden="true"></i> ${esc(ev.titulo)}`;
-        document.getElementById('statusData').textContent = `${ev.data.split('-').reverse().join('/')} · ${ev.tipo === 'CULTO' ? NOME_TIPO.CULTO : resumoDaReuniao(ev.escalas, chamadosDaReuniao(membrosGlobais, ev.escalas))}`;
+        document.getElementById('statusData').textContent = `${ev.data.split('-').reverse().join('/')} · ${ev.tipo === 'CULTO' ? NOME_TIPO.CULTO : resumoDaReuniao(escalas, chamadosDaReuniao(membrosGlobais, escalas))}`;
         const conf = {};
-        ev.escalas.forEach(e => { try { Object.assign(conf, JSON.parse(e.confirmacoes || '{}')); } catch (x) {} });
+        escalas.forEach(e => { try { Object.assign(conf, JSON.parse(e.confirmacoes || '{}')); } catch (x) {} });
 
         let html = '';
-        if (ev.tipo === 'LIDERANCA') {
+        if (ev.tipo === 'CULTO') {
+            // O culto inteiro: músicas e todos os ministérios. Sem unidade (só o Frontline marcou), é o culto do Frontline
+            const unidades = [...new Set(escalas.map(e => unidadeDe(e.departamento)))], daUnidade = unidades.filter(u => u !== 'FRONTLINE');
+            html = (daUnidade.length ? daUnidade : unidades).map(u => cultoHtml(reunirCulto(escalasGlobais.concat(escalasDosOutros), ev.data, u), { louvores: louvoresGlobais, semTitulo: daUnidade.length < 2 })).join('');
+        } else if (ev.tipo === 'LIDERANCA') {
             // Uma lista por nível chamado (Frontline, Be One, Base), com a resposta de cada líder
             UNIDADES.forEach(u => {
-                const dela = ev.escalas.filter(e => unidadeDe(e.departamento) === u.chave);
+                const dela = escalas.filter(e => unidadeDe(e.departamento) === u.chave);
                 if (!dela.length) return;
                 const lideres = semRepetir(dela.flatMap(e => chamadosLideranca(membrosGlobais, e)));
                 html += `<div class="bloco-area"><h3><span class="u-${u.chave}">${esc(u.nome)}</span></h3><ul class="pessoas">`
                     + (lideres.map(l => `<li><span><b>${esc(l.nome)}</b><small>${descricaoDe(l)}</small></span>${respostaDe(conf, l.nome)}</li>`).join('') || '<li>Nenhum líder cadastrado.</li>') + '</ul></div>';
             });
         } else {
-            ev.escalas.slice().sort((a, b) => AREAS_EVENTO.indexOf(chaveNormalizada(a.departamento)) - AREAS_EVENTO.indexOf(chaveNormalizada(b.departamento))).forEach(e => {
+            escalas.sort((a, b) => AREAS_EVENTO.indexOf(chaveNormalizada(a.departamento)) - AREAS_EVENTO.indexOf(chaveNormalizada(b.departamento))).forEach(e => {
                 const k = configDe(e.departamento), pessoas = pessoasDaEquipe(e);
                 html += `<div class="bloco-area"><h3><span class="u-${k.unidade}">${esc(k.unidadeNome)}</span><span class="u-${k.unidade}">${esc(k.nome)}</span></h3><ul class="pessoas">` +
-                    (pessoas.map(p => `<li><span><b>${esc(p.nome)}</b>${p.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</span>${ev.tipo === 'EQUIPE' ? respostaDe(conf, p.nome) : ''}</li>`).join('')
-                        || `<li>${ev.tipo === 'EQUIPE' ? 'Ninguém convidado.' : 'Ninguém escalado ainda.'}</li>`) + '</ul></div>';
+                    (pessoas.map(p => `<li><span><b>${esc(p.nome)}</b>${p.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</span>${respostaDe(conf, p.nome)}</li>`).join('')
+                        || '<li>Ninguém convidado.</li>') + '</ul></div>';
             });
         }
         document.getElementById('statusListArea').innerHTML = html;
+        document.getElementById('acoesEvento').hidden = !ev.escalas.length;
+        document.getElementById('eventoDeOutro').hidden = !!ev.escalas.length;
         abrirJanela('janelaEvento');
     }
 

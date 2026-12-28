@@ -164,6 +164,10 @@
             <p class="resumo" id="resumoReunioes" aria-live="polite">Carregando…</p>
             <div id="listaReunioes"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i></div></div>
         </section>
+        <section>
+            <h2 class="sec">Próximos cultos</h2>
+            <div id="proximosCultos" style="margin-top: 16px;"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i></div></div>
+        </section>
     </div>
 
     <div id="vistaMinisterio" hidden>
@@ -321,7 +325,7 @@
     async function carregar() {
         const [indisp, louvores, escalas] = await Promise.all([
             fetch('/api/indisponibilidade').then(r => jsonOu(r, [])).catch(() => []),
-            ministerio === 'LOUVOR' ? fetch('/api/louvores').then(r => jsonOu(r, [])).catch(() => []) : Promise.resolve([]),
+            fetch('/api/louvores').then(r => jsonOu(r, [])).catch(() => []),
             buscarEscalas(),
         ]);
         const dados = await Promise.all(unidades.map(async u => {
@@ -330,6 +334,7 @@
             return { u, c, membros };
         }));
         mostrarMeus(escalas);
+        document.getElementById('proximosCultos').innerHTML = proximosCultosHtml(escalas, 'FRONTLINE', hoje, louvores);
 
         const duas = document.getElementById('duas');
         duas.innerHTML = '';

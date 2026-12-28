@@ -78,6 +78,81 @@
     return `<span class="selo-resp ${classe}"><i class="fas fa-${icone}" aria-hidden="true"></i> ${texto}</span>`;
   }
 
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const diaPorExtenso = data => { const d = new Date(data + 'T12:00'); return `${SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+  const areaDaEscala = e => chaveNormalizada(e.departamento || 'LOUVOR');
+  const cultosDa = (escalas, unidade) => escalas.filter(e => e.data && tipoEvento(e.titulo) === 'CULTO'
+    && (unidade === 'FRONTLINE' || [unidade, 'FRONTLINE'].includes(unidadeDe(areaDaEscala(e)))));
+
+  /** Tudo do culto, de todos os ministérios. Junta pelo dia e pela unidade: cada líder escreve o título do seu jeito. O do Frontline vale para as duas. */
+  function reunirCulto(escalas, data, unidade) {
+    const delas = cultosDa(escalas, unidade).filter(e => e.data === data);
+    const ordem = UNIDADES.flatMap(u => u.ministerios.map(m => u.chave + ':' + m.chave));
+    const areas = delas.map(e => {
+      const pessoas = [];
+      equipeDe(e).forEach(p => {
+        const ja = pessoas.find(x => nomeIgual(x.nome, p.nome));
+        if (ja) ja.funcoes.push(p.funcao); else pessoas.push({ nome: p.nome, funcoes: [p.funcao].filter(Boolean), resposta: respostaNaEscala(e, p.nome) });
+      });
+      return { chave: areaDaEscala(e), titulo: tituloLimpo(e.titulo), pessoas };
+    }).sort((a, b) => ordem.indexOf(a.chave) - ordem.indexOf(b.chave));
+    const louvor = delas.filter(e => ministerioDe(areaDaEscala(e)) === 'LOUVOR'), musicas = [];
+    louvor.flatMap(e => String(e.repertorio || '').split('\n')).map(l => l.trim()).filter(Boolean).forEach(l => {
+      const [, titulo, tom] = l.match(/^(.+?)\s*\(([^()]*)\)$/) || [, l, ''];
+      if (!musicas.some(x => nomeIgual(x.titulo, titulo))) musicas.push({ titulo, tom });
+    });
+    // Só o Frontline marcou: o culto é dele
+    const dona = areas.every(a => unidadeDe(a.chave) === 'FRONTLINE') ? 'FRONTLINE' : unidade;
+    const u = UNIDADES.find(x => x.chave === dona), tem = new Set(areas.map(a => ministerioDe(a.chave)));
+    return { data, unidade: dona, nome: u.nome, titulo: tituloLimpo((louvor[0] || delas[0] || {}).titulo), musicas, areas,
+      sem: u.ministerios.filter(m => !tem.has(m.chave)).map(m => m.nome) };
+  }
+
+  /** O próximo culto da unidade; na tela do Frontline, o da Be One e o da Base (o que é dos dois sai uma vez só). */
+  function proximosCultos(escalas, unidade, hoje) {
+    const cultos = (unidade === 'FRONTLINE' ? ['BEONE', 'BASE'] : [unidade]).flatMap(u => {
+      const datas = cultosDa(escalas, u).map(e => e.data).filter(d => d >= hoje).sort();
+      return datas.length ? [reunirCulto(escalas, datas[0], u)] : [];
+    });
+    return cultos.filter((c, i) => c.unidade !== 'FRONTLINE' || cultos.findIndex(x => x.unidade === 'FRONTLINE' && x.data === c.data) === i)
+      .sort((x, y) => x.data.localeCompare(y.data));
+  }
+
+  /** Lista dos próximos cultos (Início das unidades e do Frontline). */
+  const proximosCultosHtml = (escalas, unidade, hoje, louvores) => proximosCultos(escalas, unidade, hoje).map(c => cultoHtml(c, { louvores })).join('')
+    || '<p class="culto-nota">Nenhum culto marcado ainda. Quando um ministério montar a escala, ele aparece aqui.</p>';
+
+  function musicasHtml(musicas, louvores) {
+    if (!musicas.length) return '<p class="culto-nota">O Louvor ainda não definiu as músicas.</p>';
+    return `<ol class="culto-musicas">${musicas.map(({ titulo, tom }) => {
+      const l = (louvores || []).find(x => nomeIgual(x.titulo, titulo)) || {};
+      const dados = [tom && 'Tom ' + tom, l.bpm && l.bpm + ' BPM', l.compasso].filter(Boolean).join(' · ');
+      const links = [['Letra', l.linkLetra], ['Multitrack', l.linkVs], ['YouTube', l.linkYoutube]].map(([nome, url]) => [nome, linkExterno(url)]).filter(([, url]) => url)
+        .map(([nome, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${nome} de ${esc(titulo)}, abre em outra aba">${nome}</a>`);
+      if (!linkExterno(l.linkLetra)) links.unshift('<span>Sem letra</span>');
+      return `<li><div><b>${esc(titulo)}</b>${dados ? `<small>${esc(dados)}</small>` : ''}</div><div class="culto-links">${links.join('')}</div></li>`;
+    }).join('')}</ol>`;
+  }
+
+  /** menosArea: numa janela que já mostra essa área, ela não se repete (e as músicas também não, se for o Louvor). */
+  function cultoHtml(c, { louvores, menosArea, semTitulo = !!menosArea } = {}) {
+    const areas = c.areas.filter(a => a.chave !== menosArea), variasUnidades = new Set(c.areas.map(a => unidadeDe(a.chave))).size > 1;
+    const linhas = areas.map(a => {
+      const k = configDe(a.chave), n = r => a.pessoas.filter(p => p.resposta === r).length, sim = n('CONFIRMADO'), nao = n('RECUSADO'), sem = n('PENDENTE');
+      const repetida = c.areas.filter(x => x.chave === a.chave).length > 1;
+      const nome = `<b><i class="fas ${esc(k.icone)}" aria-hidden="true"></i>${esc(k.nome)}${variasUnidades ? ' ' + esc(k.unidadeNome) : ''}${repetida ? ' · ' + esc(a.titulo) : ''}</b>`;
+      if (!a.pessoas.length) return `<div class="culto-area">${nome}<span class="falta">Falta montar a equipe</span></div>`;
+      const estado = [`${a.pessoas.length} na equipe`, sim && plural(sim, 'vai', 'vão'), nao && plural(nao, 'não vai', 'não vão'), sem && `${sem} sem resposta`].filter(Boolean).join(' · ');
+      return `<details class="culto-area"><summary>${nome}<span>${estado}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><ul>${a.pessoas.map(p =>
+        `<li><div><b>${esc(p.nome)}</b>${p.funcoes.length ? `<small>${esc(p.funcoes.join(', '))}</small>` : ''}</div>${seloResposta(p.resposta)}</li>`).join('')}</ul></details>`;
+    }).join('');
+    const h = semTitulo ? 'h3' : 'h4', parte = t => `<${h} class="culto-parte">${t}</${h}>`; // na janela, o título dela já é o h2
+    const musicas = menosArea && ministerioDe(menosArea) === 'LOUVOR' ? '' : `${parte('Músicas')}${musicasHtml(c.musicas, louvores)}`;
+    return `<div class="culto">${semTitulo ? '' : `<h3 class="culto-titulo">${esc(c.titulo)}</h3><p class="culto-dia">${esc(c.nome)} · ${diaPorExtenso(c.data)}</p>`}${musicas}`
+      + `${parte(menosArea ? 'Outros ministérios' : 'Ministérios')}${linhas}${c.sem.length ? `<p class="culto-nota">Sem escala neste dia: ${esc(c.sem.join(', '))}.</p>` : ''}</div>`;
+  }
+
   /**
    * dados: { titulo, unidades: [{chave, nome, marca}], membros: {BEONE: [...]}, soLideram, porMinisterio,
    *          linhas: [{ nome, icone, resto, un: { BEONE: { pessoas, area, proximo } } }] }  (un sem a unidade = não existe lá)
@@ -199,5 +274,5 @@
     }
   }
 
-  Object.assign(window, { servem, semRepetir, dividir, linhasPorFuncao, proximoCulto, respostasHtml, seloResposta, montarPanorama });
+  Object.assign(window, { servem, semRepetir, dividir, linhasPorFuncao, proximoCulto, respostasHtml, seloResposta, montarPanorama, reunirCulto, proximosCultos, proximosCultosHtml, cultoHtml });
 })();

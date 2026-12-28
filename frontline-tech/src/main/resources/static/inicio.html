@@ -212,6 +212,11 @@
         </div>
     </div>
 
+    <section style="margin-top: 40px;">
+        <h2 style="font-size: 22px; margin-bottom: 15px; color: var(--texto);">Próximo culto</h2>
+        <div id="proximoCulto"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i></div></div>
+    </section>
+
     <div id="areaMembro" style="display: none; margin-top: 20px;">
         <div style="background: color-mix(in srgb, var(--primary) 5%, transparent); border: 1px solid var(--borda); padding: 25px; border-radius: 12px;">
             <h3 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Primeiros Passos</h3>
@@ -262,6 +267,8 @@
                 <div id="modalEscalaRepertorio">Carregando...</div>
             </div>
         </div>
+
+        <div class="detalhe-box" id="boxCulto" style="margin-bottom: 25px;" hidden></div>
 
         <div class="rsvp-area" id="rsvpAreaContainer">
             <div class="rsvp-status" id="statusPresenca">Seu status: <span style="color: var(--aviso);">PENDENTE</span></div>
@@ -444,6 +451,7 @@
                 const proximas = todasEscalas.filter(e => e.data && e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
                 const deptoDe = e => chaveNormalizada(e.departamento || 'LOUVOR');
 
+                document.getElementById('proximoCulto').innerHTML = proximosCultosHtml(todasEscalas, unidadeDe(deptAtual), hoje, louvoresGlobais);
                 compromissos = agruparCompromissos(proximas, user, deptAtual);
                 mostrarCompromissos(document.getElementById('listaCompromissos'), document.getElementById('resumoCompromissos'), compromissos,
                     { user, todas: todasEscalas, recarregar: carregarTudo, verDetalhes: (e, ev) => abrirEscalaModal(e.id, ev) });
@@ -616,6 +624,10 @@
         document.getElementById('modalEscalaData').innerText = escalaAtualAberta.data ? escalaAtualAberta.data.split('-').reverse().join('/') : 'Sem Data';
 
         const deptoDaEscala = chaveNormalizada(escalaAtualAberta.departamento || 'LOUVOR');
+        // O resto do culto: as músicas (para quem não é do Louvor) e os outros ministérios
+        const boxCulto = document.getElementById('boxCulto');
+        boxCulto.hidden = isReuniao;
+        boxCulto.innerHTML = isReuniao ? '' : cultoHtml(reunirCulto(todasEscalas, escalaAtualAberta.data, unidadeDe(deptoDaEscala)), { louvores: louvoresGlobais, menosArea: deptoDaEscala });
         const boxRepertorio = document.getElementById('boxRepertorio');
         const gridDetalhes = document.getElementById('gridDetalhesEscala');
         
