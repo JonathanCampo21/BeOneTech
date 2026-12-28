@@ -7,6 +7,7 @@
       todos: [
         ['O culto inteiro num lugar só', 'O Início mostra o próximo culto com as músicas e a equipe de todos os ministérios. Os detalhes da sua escala também.'],
         ['Músicas para a projeção', 'A Técnica vê quais louvores vão ser cantados no culto, com o link do YouTube quando tiver.'],
+        ['Eventos da sede no calendário', 'O que a sede marca para o ano aparece no Início, em Escalas e no calendário do celular.'],
       ],
       lideranca: [
         ['Relatório do culto', 'Quem lidera o SALT lança quantas pessoas foram ao culto e quem furou a escala. Fica no menu do SALT.'],
