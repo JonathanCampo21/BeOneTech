@@ -298,10 +298,6 @@
     });
 
     function ajustarAcessos() {
-        if (cargoUser === 'DEV') {
-            const linkAdmin = document.getElementById('linkAdmin');
-            if(linkAdmin) { linkAdmin.classList.remove('admin-only'); linkAdmin.style.display = 'flex'; }
-        }
         if (podeGerir) {
             document.querySelectorAll('.boss-only').forEach(el => {
                 el.classList.remove('boss-only');

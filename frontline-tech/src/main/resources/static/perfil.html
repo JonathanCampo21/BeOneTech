@@ -283,10 +283,6 @@
         if (cargoBarra) cargoBarra.innerText = user.cargo;
 
         document.getElementById('atalhosDev').hidden = cargoFormatado !== 'DEV';
-        if (cargoFormatado === 'ADMIN' || cargoFormatado === 'DEV') {
-            const linkAdmin = document.getElementById('linkAdmin');
-            if(linkAdmin) { linkAdmin.classList.remove('admin-only'); linkAdmin.style.display = 'flex'; }
-        }
     }
 
     function habilitarEdicao(id) {

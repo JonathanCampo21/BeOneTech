@@ -443,10 +443,6 @@
         document.getElementById('nomeDeptBadge').style.color = cfg.cor;
         document.getElementById('nomeDeptBadge').style.borderColor = cfg.cor;
 
-        if (cargoUser === 'DEV') {
-            const linkAdmin = document.getElementById('linkAdmin');
-            if (linkAdmin) { linkAdmin.classList.remove('admin-only'); linkAdmin.style.display = 'flex'; }
-        }
 
         let isChefiaLocal = false;
         if (['ADMIN', 'DEV', 'PASTOR'].includes(cargoUser)) {

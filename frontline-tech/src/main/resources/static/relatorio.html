@@ -186,7 +186,6 @@
     if (eu.nome) {
         $('sidebarUserName') && ($('sidebarUserName').textContent = eu.nome, $('sidebarUserRole').textContent = eu.cargo || 'Membro',
             $('sidebarAvatar').src = eu.fotoPerfil || `https://ui-avatars.com/api/?name=${encodeURIComponent(eu.nome)}&background=222&color=fff`);
-        if (['PASTOR', 'ADMIN'].includes(eu.cargo)) document.querySelectorAll('#linkPastor, #linkAdmin').forEach(a => { a.style.display = 'flex'; });
         window.addEventListener('hashchange', () => mostrar(true));
         if (unidades.length) mostrar();
     }
