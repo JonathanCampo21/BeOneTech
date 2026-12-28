@@ -3,15 +3,18 @@ package com.frontline.frontline_tech.service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.config.RegrasAvisos;
 import com.frontline.frontline_tech.config.RegrasAvisos.Aviso;
 import com.frontline.frontline_tech.model.Aparelho;
 import com.frontline.frontline_tech.model.ChaveAvisos;
 import com.frontline.frontline_tech.model.Escala;
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.AparelhoRepository;
 import com.frontline.frontline_tech.repository.ChaveAvisosRepository;
 import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.IgrejaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -50,15 +53,17 @@ public class AvisosService {
     private final ChaveAvisosRepository chaves;
     private final MembroRepository membros;
     private final EscalaRepository escalas;
+    private final IgrejaRepository igrejas;
     private final ExecutorService fila = Executors.newSingleThreadExecutor(r -> new Thread(r, "avisos"));
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private ChaveAvisos chave;
 
-    public AvisosService(AparelhoRepository aparelhos, ChaveAvisosRepository chaves, MembroRepository membros, EscalaRepository escalas) {
+    public AvisosService(AparelhoRepository aparelhos, ChaveAvisosRepository chaves, MembroRepository membros, EscalaRepository escalas, IgrejaRepository igrejas) {
         this.aparelhos = aparelhos;
         this.chaves = chaves;
         this.membros = membros;
         this.escalas = escalas;
+        this.igrejas = igrejas;
     }
 
     @PreDestroy
@@ -106,7 +111,14 @@ public class AvisosService {
     @Scheduled(cron = "0 */15 9-20 * * *", zone = "America/Sao_Paulo")
     public void lembrar() {
         int hora = LocalTime.now(BRASILIA).getHour();
-        if (hora < 9 || hora > 20) return;
+        if (hora >= 9 && hora <= 20) lembrarTodas();
+    }
+
+    public void lembrarTodas() {
+        for (Igreja i : igrejas.findAll()) IgrejaAtual.em(i.getId(), () -> { lembrarDaIgreja(); return null; });
+    }
+
+    private void lembrarDaIgreja() {
         for (LocalDate dia : List.of(hoje(), hoje().plusDays(1)))
             for (Escala e : escalas.findByData(dia.toString()))
                 // Só um servidor consegue marcar: ninguém recebe o mesmo lembrete duas vezes
@@ -116,8 +128,9 @@ public class AvisosService {
     private static LocalDate hoje() { return LocalDate.now(BRASILIA); }
 
     private void avisar(BiFunction<List<Membro>, LocalDate, Optional<Aviso>> regra) {
+        Long igreja = IgrejaAtual.atual(); // a fila é outra linha de execução: leva a igreja junto
         fila.execute(() -> {
-            try {
+            try (var escopo = IgrejaAtual.abrir(igreja)) {
                 if (aparelhos.count() == 0) return;
                 Aviso a = regra.apply(membros.findAll(), hoje()).orElse(null);
                 if (a == null) return;

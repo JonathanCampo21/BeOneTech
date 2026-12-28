@@ -11,6 +11,13 @@ jobs:
   testes:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      mysql: # banco descartável: os testes de separação entre igrejas usam o sistema inteiro
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: teste
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -pteste" --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -24,7 +31,9 @@ jobs:
           java-version: 17
           cache: maven
       - name: Testes do servidor
-        # O teste que sobe o sistema inteiro precisa de banco; os outros não
+        shell: bash # com ela, a falha do mvn não se perde no tee
+        env:
+          DB_PASS: teste
         run: mvn -B -f frontline-tech/pom.xml test -Dtest='!FrontlineTechApplicationTests' | tee mvn.log
       - name: Mostrar o que falhou
         # Vira aviso no resumo do envio, sem precisar abrir o registro inteiro

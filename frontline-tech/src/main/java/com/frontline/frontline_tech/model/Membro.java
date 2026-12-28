@@ -31,7 +31,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Entity
-public class Membro {
+public class Membro extends DaIgreja {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

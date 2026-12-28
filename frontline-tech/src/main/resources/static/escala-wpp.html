@@ -71,7 +71,7 @@
         try {
             const [resEscalas, resLouvores] = await Promise.all([
                 fetch(codigo ? `/api/escalas/link/${encodeURIComponent(codigo)}` : '/api/escalas', { headers }),
-                fetch('/api/louvores', { headers })
+                codigo ? null : fetch('/api/louvores', { headers }) // pelo código, as músicas já vêm com a escala
             ]);
 
             if (resEscalas.status === 403 || resEscalas.status === 401) {
@@ -79,10 +79,10 @@
             }
             if (!resEscalas.ok && resEscalas.status !== 404) throw new Error(resEscalas.status);
 
-            const louvoresGlobais = resLouvores.ok ? await resLouvores.json() : [];
             const escala = resEscalas.status === 404 ? null : codigo ? await resEscalas.json() : (await resEscalas.json()).find(e => e.id == idEscala);
 
             if (!escala) { mostrarErro("Escala removida ou inexistente."); return; }
+            const louvoresGlobais = codigo ? escala.louvores : resLouvores.ok ? await resLouvores.json() : [];
 
             // Cor, letra e nome da marca
             const dept = chaveNormalizada(escala.departamento || 'LOUVOR');

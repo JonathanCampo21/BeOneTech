@@ -21,6 +21,10 @@ public interface MembroRepository extends JpaRepository<Membro, Long> {
     @Query("update Membro m set m.ultimaAtividade = :agora where m.id = :id")
     int registrarAcesso(Long id, LocalDateTime agora);
 
+    /** De qual igreja é a ficha; vazio = ficha não existe. */
+    @Query("select m.igrejaId from Membro m where m.id = :id")
+    Optional<Long> igrejaDe(Long id);
+
     // O método antigo que o sistema já usava (NÃO PODEMOS APAGAR)
     Optional<Membro> findByNome(String nome);
 

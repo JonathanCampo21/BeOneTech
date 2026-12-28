@@ -131,8 +131,9 @@ class NomeEAcessoTest {
 
     @Test
     void registrarOAcessoNaoRegravaAFicha() throws Exception {
-        when(membros.registrarAcesso(eq(1L), any())).thenReturn(1);
+        when(membros.igrejaDe(1L)).thenReturn(Optional.of(1L));
         assertTrue(entra(1));
+        verify(membros).registrarAcesso(eq(1L), any());
         verify(membros, never()).save(any());
         assertFalse(entra(50));
     }

@@ -453,6 +453,7 @@ class FrontlineUnidadesTest {
         EscalaController ec = new EscalaController();
         ReflectionTestUtils.setField(ec, "escalaRepository", escalas);
         ReflectionTestUtils.setField(ec, "avisos", avisos);
+        ReflectionTestUtils.setField(ec, "louvorRepository", mock(com.frontline.frontline_tech.repository.LouvorRepository.class));
         Escala culto = new Escala();
         culto.setTitulo("Culto");
         culto.setEquipe("Ana (Vocal)");

@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
@@ -53,11 +54,11 @@ public class AgendaController {
 
     @GetMapping("/{id}/{chave}.ics")
     public ResponseEntity<String> calendario(@PathVariable Long id, @PathVariable String chave) {
-        return membroRepository.findById(id)
+        return IgrejaAtual.emTodas(() -> membroRepository.findById(id))
                 .filter(m -> AgendaPessoal.chaveValida(segredo, id, m.getVersaoAgenda(), chave))
                 .map(m -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType("text/calendar; charset=utf-8"))
-                        .body(AgendaPessoal.ics(m, escalaRepository.findAll(), LocalDate.now(ZoneId.of("America/Sao_Paulo")))))
+                        .body(AgendaPessoal.ics(m, IgrejaAtual.em(m.getIgrejaId(), escalaRepository::findAll), LocalDate.now(ZoneId.of("America/Sao_Paulo")))))
                 .orElse(ResponseEntity.notFound().build());
     }
 }

@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @DynamicUpdate // salvar a escala não pode desfazer a marca do lembrete, gravada por fora
-public class Escala {
+public class Escala extends DaIgreja {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

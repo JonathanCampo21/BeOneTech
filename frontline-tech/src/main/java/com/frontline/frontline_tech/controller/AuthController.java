@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.controller;
 
+import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.security.TokenService;
@@ -42,8 +43,9 @@ public class AuthController {
         String nome = normalizar(dadosLogin.get("nome"));
         String senha = dadosLogin.getOrDefault("senha", "");
 
+        // Em todas as igrejas: antes do login não se sabe de qual a pessoa é
         // Nome sem diferenciar maiúsculas, acentos e espaços; com nomes repetidos, vale o de senha certa
-        List<Membro> candidatos = membroRepository.findAll().stream()
+        List<Membro> candidatos = IgrejaAtual.emTodas(membroRepository::findAll).stream()
                 .filter(m -> normalizar(m.getNome()).equals(nome)).toList();
         if (nome.isEmpty() || candidatos.isEmpty()) {
             return ResponseEntity.status(401).body("Usuário não encontrado!");

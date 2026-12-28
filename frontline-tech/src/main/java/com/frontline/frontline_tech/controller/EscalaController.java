@@ -1,6 +1,7 @@
 package com.frontline.frontline_tech.controller;
 
 import com.frontline.frontline_tech.config.CatalogoUnidades;
+import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.config.PermissaoArea;
 import com.frontline.frontline_tech.config.PermissaoFicha.Retrato;
 import com.frontline.frontline_tech.config.RegrasAvisos;
@@ -10,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.frontline.frontline_tech.model.Escala;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.LouvorRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import com.frontline.frontline_tech.service.AvisosService;
 import com.frontline.frontline_tech.service.PdfService;
@@ -26,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -38,6 +41,9 @@ public class EscalaController {
 
     @Autowired
     private MembroRepository membroRepository;
+
+    @Autowired
+    private LouvorRepository louvorRepository;
 
     @Autowired
     private PdfService pdfService;
@@ -55,15 +61,25 @@ public class EscalaController {
     }
 
     /** O que a folha do link do WhatsApp mostra; sem as respostas de presença. */
-    public record EscalaDoLink(String titulo, String data, String departamento, String equipe, String repertorio) {}
+    public record EscalaDoLink(String titulo, String data, String departamento, String equipe, String repertorio, List<MusicaDoLink> louvores) {}
+    public record MusicaDoLink(String titulo, Integer bpm, String compasso) {}
 
     // Única leitura sem login. Reunião não vai por link.
     @GetMapping("/link/{codigo}")
     public ResponseEntity<EscalaDoLink> abrirPeloLink(@PathVariable String codigo) {
-        return escalaRepository.findByCodigoLink(codigo)
+        return IgrejaAtual.emTodas(() -> escalaRepository.findByCodigoLink(codigo))
                 .filter(e -> !PdfService.ehReuniao(e.getTitulo()))
-                .map(e -> ResponseEntity.ok(new EscalaDoLink(e.getTitulo(), e.getData(), e.getDepartamento(), e.getEquipe(), e.getRepertorio())))
+                .map(e -> ResponseEntity.ok(new EscalaDoLink(e.getTitulo(), e.getData(), e.getDepartamento(), e.getEquipe(), e.getRepertorio(), musicasDe(e))))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** Só as músicas do repertório desta escala, sem a lista da igreja. */
+    private List<MusicaDoLink> musicasDe(Escala e) {
+        Set<String> titulos = String.valueOf(e.getRepertorio()).lines()
+                .map(l -> (l.contains("(") ? l.substring(0, l.lastIndexOf('(')) : l).trim().toLowerCase()).collect(Collectors.toSet());
+        return IgrejaAtual.em(e.getIgrejaId(), louvorRepository::findAll).stream()
+                .filter(l -> l.getTitulo() != null && titulos.contains(l.getTitulo().trim().toLowerCase()))
+                .map(l -> new MusicaDoLink(l.getTitulo(), l.getBpm(), l.getCompasso())).toList();
     }
 
     @PostMapping

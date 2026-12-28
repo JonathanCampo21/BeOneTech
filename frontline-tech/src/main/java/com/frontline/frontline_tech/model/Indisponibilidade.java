@@ -3,7 +3,7 @@ package com.frontline.frontline_tech.model;
 import jakarta.persistence.*;
 
 @Entity
-public class Indisponibilidade {
+public class Indisponibilidade extends DaIgreja {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

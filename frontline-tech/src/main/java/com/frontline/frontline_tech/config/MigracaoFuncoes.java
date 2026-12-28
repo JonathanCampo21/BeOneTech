@@ -1,14 +1,15 @@
 package com.frontline.frontline_tech.config;
 
 import com.frontline.frontline_tech.model.Escala;
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
+import com.frontline.frontline_tech.repository.IgrejaRepository;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -26,15 +27,20 @@ public class MigracaoFuncoes implements CommandLineRunner {
 
     private final MembroRepository repository;
     private final EscalaRepository escalas;
+    private final IgrejaRepository igrejas;
 
-    public MigracaoFuncoes(MembroRepository repository, EscalaRepository escalas) {
+    public MigracaoFuncoes(MembroRepository repository, EscalaRepository escalas, IgrejaRepository igrejas) {
         this.repository = repository;
         this.escalas = escalas;
+        this.igrejas = igrejas;
     }
 
     @Override
-    @Transactional
     public void run(String... args) {
+        for (Igreja i : igrejas.findAll()) IgrejaAtual.em(i.getId(), () -> { migrarIgreja(); return null; });
+    }
+
+    private void migrarIgreja() {
         int migrados = 0;
         int senhas = 0;
         int unidades = 0;

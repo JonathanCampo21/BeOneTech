@@ -1,15 +1,20 @@
 package com.frontline.frontline_tech;
 
+import com.frontline.frontline_tech.config.IgrejaAtual;
+import com.frontline.frontline_tech.config.IgrejaInicial;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.MembroRepository;
+import com.frontline.frontline_tech.repository.RepositorioDaIgreja;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableJpaRepositories(repositoryBaseClass = RepositorioDaIgreja.class)
 @EnableScheduling // lembretes das escalas (AvisosService)
 public class FrontlineTechApplication {
 
@@ -19,7 +24,7 @@ public class FrontlineTechApplication {
 
 	@Bean
 	public CommandLineRunner initDatabase(MembroRepository repository, @Value("${app.senha-inicial}") String senhaInicial) {
-		return args -> {
+		return args -> { try (var escopo = IgrejaAtual.abrir(IgrejaInicial.ID)) {
 			System.out.println(">>> Verificando banco de dados...");
 			if (repository.count() == 0 && senhaInicial.isBlank()) {
 				System.out.println(">>> Banco vazio: defina SENHA_INICIAL e reinicie para criar o primeiro usuário.");
@@ -37,6 +42,6 @@ public class FrontlineTechApplication {
 			} else {
 				System.out.println(">>> O banco já tem " + repository.count() + " membros.");
 			}
-		};
+		} };
 	}
 }
