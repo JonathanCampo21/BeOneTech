@@ -1,6 +1,7 @@
 package com.frontline.frontline_tech.security;
 
 import com.frontline.frontline_tech.config.IgrejaAtual;
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.repository.MembroRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,9 +34,9 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (token != null) {
             var subject = tokenService.validarToken(token);
 
-            // A igreja vem da ficha, nunca do pedido; sem ficha com esse id, não há login
+            // A igreja vem da ficha, nunca do pedido; sem ficha com esse id, ou com a igreja desativada, não há login
             Long id = subject.matches("\\d+") ? Long.valueOf(subject) : null;
-            if (id != null) igreja = IgrejaAtual.emTodas(() -> membroRepository.igrejaDe(id)).orElse(null);
+            if (id != null) igreja = IgrejaAtual.emTodas(() -> membroRepository.igrejaDe(id)).map(Igreja::getId).orElse(null);
             if (igreja != null) {
                 IgrejaAtual.em(igreja, () -> membroRepository.registrarAcesso(id, LocalDateTime.now())); // o radar
                 var authentication = new UsernamePasswordAuthenticationToken(subject, null, Collections.emptyList());

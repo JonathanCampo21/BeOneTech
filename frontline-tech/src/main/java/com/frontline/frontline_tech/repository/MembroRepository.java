@@ -1,5 +1,6 @@
 package com.frontline.frontline_tech.repository;
 
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.model.Membro;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -21,9 +22,20 @@ public interface MembroRepository extends JpaRepository<Membro, Long> {
     @Query("update Membro m set m.ultimaAtividade = :agora where m.id = :id")
     int registrarAcesso(Long id, LocalDateTime agora);
 
-    /** De qual igreja é a ficha; vazio = ficha não existe. */
-    @Query("select m.igrejaId from Membro m where m.id = :id")
-    Optional<Long> igrejaDe(Long id);
+    /** De qual igreja é a ficha; vazio = ficha não existe ou a igreja está desativada. */
+    @Query("select i from Igreja i, Membro m where m.id = :id and i.id = m.igrejaId and (i.ativa is null or i.ativa = true)")
+    Optional<Igreja> igrejaDe(Long id);
+
+    /** [igreja, quantas pessoas]. O Dev mantém o sistema, não é membro. */
+    @Query("select m.igrejaId, count(m) from Membro m where coalesce(upper(m.cargo), '') <> 'DEV' group by m.igrejaId")
+    List<Object[]> pessoasPorIgreja();
+
+    @Query("select m.igrejaId, m.nome from Membro m where upper(m.cargo) = 'PASTOR' order by m.nome")
+    List<Object[]> pastoresPorIgreja();
+
+    /** [id da pessoa, área]: uma linha por ministério em que ela está. */
+    @Query("select m.id, d from Membro m join m.departamentos d where coalesce(upper(m.cargo), '') <> 'DEV'")
+    List<Object[]> areasDasPessoas();
 
     // O método antigo que o sistema já usava (NÃO PODEMOS APAGAR)
     Optional<Membro> findByNome(String nome);

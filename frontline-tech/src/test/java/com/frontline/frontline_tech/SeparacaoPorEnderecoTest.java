@@ -214,7 +214,9 @@ class SeparacaoPorEnderecoTest {
                 "GET /api/louvores", "POST /api/louvores", "PUT /api/louvores/{id}", "DELETE /api/louvores/{id}",
                 "GET /api/membros", "GET /api/membros/buscar-por-nome", "POST /api/membros", "PUT /api/membros/{id}", "DELETE /api/membros/{id}",
                 "POST /api/membros/lideranca-frontline", "DELETE /api/membros/{id}/lideranca-frontline",
-                "POST /api/membros/lideranca-unidade", "DELETE /api/membros/{id}/lideranca-unidade")), atuais);
+                "POST /api/membros/lideranca-unidade", "DELETE /api/membros/{id}/lideranca-unidade",
+                // Atravessam as igrejas de propósito, só para o Dev: CadastroDeIgrejasTest
+                "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso")), atuais);
 
         // Aparelho segue a igreja do membro; ChaveAvisos é do site inteiro
         assertEquals(Set.of("Aparelho", "ChaveAvisos", "Igreja"), tabelas.getMetamodel().getEntities().stream()

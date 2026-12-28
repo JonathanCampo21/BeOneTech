@@ -2,6 +2,7 @@ package com.frontline.frontline_tech;
 
 import com.frontline.frontline_tech.controller.MembroController;
 import com.frontline.frontline_tech.model.Escala;
+import com.frontline.frontline_tech.model.Igreja;
 import com.frontline.frontline_tech.model.Indisponibilidade;
 import com.frontline.frontline_tech.model.Membro;
 import com.frontline.frontline_tech.repository.EscalaRepository;
@@ -131,7 +132,9 @@ class NomeEAcessoTest {
 
     @Test
     void registrarOAcessoNaoRegravaAFicha() throws Exception {
-        when(membros.igrejaDe(1L)).thenReturn(Optional.of(1L));
+        Igreja igreja = new Igreja("Teste", Igreja.Tipo.REGIONAL);
+        ReflectionTestUtils.setField(igreja, "id", 1L);
+        when(membros.igrejaDe(1L)).thenReturn(Optional.of(igreja));
         assertTrue(entra(1));
         verify(membros).registrarAcesso(eq(1L), any());
         verify(membros, never()).save(any());

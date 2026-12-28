@@ -20,6 +20,9 @@ public interface EscalaRepository extends JpaRepository<Escala, Long> {
 
     List<Escala> findByData(String data);
 
+    @Query("select e.departamento from Escala e where e.data >= :dia")
+    List<String> areasAPartirDe(String dia);
+
     /** 1 = marcou agora; 0 = o lembrete deste dia já tinha saído. */
     @Transactional
     @Modifying
