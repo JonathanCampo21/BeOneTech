@@ -22,7 +22,7 @@ public final class SaudeIgreja {
     public static final int DIAS_LIDOS = 120;
 
     static final int RECENTES = 3, ANTERIORES = 8, MINIMO_ANTES = 3, SEGUIDOS_AJUDA = 4, DIAS_PARADO = 60, DIAS_PROXIMO = 7, SEMANAS = 8;
-    static final double QUEDA_ATENCAO = .10, SEM_LIDER_AJUDA = .30, FUROS_ATENCAO = .20;
+    static final double QUEDA_ATENCAO = .10, FUROS_ATENCAO = .20;
     private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
 
     public record Ficha(String nome, String cargo, String liderDe, Set<String> areas) {}
@@ -33,7 +33,7 @@ public final class SaudeIgreja {
     public record Numeros(Integer publico, Integer antes, Integer servindo, Integer furamDeCem, Integer porVoluntario) {}
     public record Semana(String data, Map<String, Integer> pessoas) {}
     public record Furo(String area, int quantos) {}
-    /** situacao: AJUDA, ATENCAO, JUNTANDO (poucos cultos lançados) ou BEM. */
+    /** situacao: AJUDA, ATENCAO, JUNTANDO (poucos cultos lançados) ou BEM. semLider: a tela destaca, mas não é aviso nem muda a situação. */
     public record Saude(String situacao, List<Alerta> alertas, List<String> unidades, Map<String, Numeros> numeros, List<Semana> semanas,
                         List<Furo> furos, List<String> semLider, int voluntarios, int parados) {}
     public record Servo(String area, String nome, String funcao, String situacao) {}
@@ -80,8 +80,6 @@ public final class SaudeIgreja {
         List<String> areas = ministerios(d.desligadas()), semLider = areas.stream().filter(a -> !temLider(a)).toList();
         List<Alerta> alertas = new ArrayList<>();
         publico(cultos, alertas);
-        if (!semLider.isEmpty())
-            alertas.add(new Alerta(semLider.size() >= SEM_LIDER_AJUDA * areas.size() ? "AJUDA" : "ATENCAO", textoSemLider(semLider)));
         for (String u : unidades) {
             Integer furam = numeros.get(u).furamDeCem();
             if (cultos.get(u).size() >= RECENTES && furam != null && furam >= FUROS_ATENCAO * 100)
@@ -280,13 +278,6 @@ public final class SaudeIgreja {
 
     private static String doOuDa(String unidade) { return unidade.equals("BASE") ? "da Base" : "do Be One"; }
 
-    /** "Sem líder no Be One: JOIN e Kids. Na Base: Técnica." */
-    private String textoSemLider(List<String> areas) {
-        String texto = unidades.stream().filter(u -> areas.stream().anyMatch(a -> a.startsWith(u + ":")))
-                .map(u -> (u.equals("BASE") ? "Na Base: " : "No Be One: ") + juntar(areas.stream().filter(a -> a.startsWith(u + ":")).map(CatalogoUnidades::ministerio).toList()) + ".")
-                .collect(Collectors.joining(" "));
-        return "Sem líder " + texto.substring(0, 1).toLowerCase() + texto.substring(1);
-    }
 
     private static String juntar(List<String> nomes) {
         return nomes.size() < 2 ? String.join("", nomes) : String.join(", ", nomes.subList(0, nomes.size() - 1)) + " e " + nomes.get(nomes.size() - 1);
