@@ -98,7 +98,7 @@
     function cartao(i) {
         const e = estadoDaIgreja(i.saude), n = i.saude.numeros.FRONTLINE, v = (x, fim = '') => x === null ? '–' : x.toLocaleString('pt-BR') + fim;
         return `<a class="quadro igreja" href="#${i.id}"><div><h2>${esc(i.nome)}</h2><p class="suave">${pastores(i)} · ${unidadesDe(i)}</p>
-            <span class="estado ${i.saude.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i>${e.texto}</span></div>
+            <span class="estado ${i.saude.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i>${e.texto}</span>${i.saude.semanas.length ? ultimoCulto(i.saude) : ''}</div>
             <dl class="numeros"><div><dt>pessoas por semana</dt><dd class="num">${v(n.publico)}</dd></div><div><dt>servem por semana</dt><dd class="num">${v(n.servindo)}</dd></div><div><dt>furam a escala</dt><dd class="num">${v(n.furamDeCem, '%')}</dd></div></dl></a>`;
     }
 
