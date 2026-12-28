@@ -75,6 +75,9 @@ assert.strictEqual(acha({ regional: 1 }), '1,2');
 assert.strictEqual(acha({ regional: 1, tipo: 'FILHA' }), '2');
 assert.strictEqual(acha({ regiao: 'Sudeste' }), '1,2,5');
 assert.strictEqual(acha({ regiao: 'Sudeste', regional: 3 }), '');
+todas.forEach((i, n) => { i.saude = { situacao: n < 2 ? 'AJUDA' : 'BEM' }; });
+assert.strictEqual(acha({ situacao: 'AJUDA' }), '1,2');
+assert.strictEqual(acha({ situacao: 'BEM', tipo: 'REGIONAL' }), '3');
 assert.strictEqual(Object.values(window.REGIOES).flat().length, 27);
 
 console.log('ok');

@@ -99,9 +99,9 @@
   }
 
   /** Barra de pesquisa do Frontline Global: cada palavra precisa estar no nome, no pastor ou no estado. A regional vem junto com as filiais dela. */
-  function filtrarIgrejas(igrejas, { busca, tipo, regional, regiao }) {
+  function filtrarIgrejas(igrejas, { busca, situacao, tipo, regional, regiao }) {
     const palavras = nomeLimpo(busca).split(' ').filter(Boolean);
-    return igrejas.filter(i => (!tipo || i.tipo === tipo) && (!regional || i.id === regional || i.regionalId === regional)
+    return igrejas.filter(i => (!situacao || i.saude.situacao === situacao) && (!tipo || i.tipo === tipo) && (!regional || i.id === regional || i.regionalId === regional)
       && (!regiao || (REGIOES[regiao] || []).includes(i.estado)) && palavras.every(p => nomeLimpo([i.nome, ...i.pastores, i.estado].join(' ')).includes(p)));
   }
 

@@ -37,7 +37,7 @@
         html.marca-frontline #sidebar.barra-f a.active { background: #2546e0; color: #fff; } #sidebar.barra-f a.active i { color: #fff; }
         #sidebar.barra-f a.volta { margin-bottom: 14px; border: 2px solid #f4f1e8; border-radius: 8px; }
         #sidebar.barra-f a span { min-width: 0; overflow-wrap: anywhere; }
-        html.marca-frontline #sidebar.barra-f a:not(.active) i.alerta { color: #ff8a75; } #sidebar.barra-f a i.alerta { margin-left: auto; }
+        html.marca-frontline #sidebar.barra-f a:not(.active) i.alerta { color: #ff8a75; } #navSituacao i { flex: none; } #sidebar.barra-f .conta { flex: none; font-variant-numeric: tabular-nums; }
         #sidebar.barra-f .btn-sair i { color: #ff8a75; }
         #sidebar.barra-f a:focus-visible { outline-color: #9fb0ff; }
         .pesquisa label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
@@ -62,9 +62,7 @@
     <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline <span class="tag-global">global</span></div>
     <div class="quem"><strong id="quemNome"></strong><span id="quemCargo"></span></div>
     <a class="volta" id="volta" href="painel_pastor.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Minha igreja</span></a>
-    <a href="#" data-igreja=""><i class="fas fa-list" aria-hidden="true"></i> <span>Todas as igrejas</span></a>
-    <p class="grupo">Igrejas</p>
-    <nav id="navIgrejas" aria-label="Igrejas"></nav>
+    <nav id="navSituacao" aria-label="Igrejas por situação"></nav>
     <a href="javascript:void(0)" onclick="sair()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
 </aside>
 
@@ -80,7 +78,8 @@
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
     if (!usuario || !localStorage.getItem('token')) location.replace('login.html');
     const $ = id => document.getElementById(id), hoje = new Date().toLocaleDateString('sv-SE');
-    const GRAVIDADE = ['AJUDA', 'ATENCAO', 'JUNTANDO', 'BEM'];
+    const SITUACOES = { AJUDA: ['Precisam de ajuda', 'fa-circle-exclamation'], ATENCAO: ['Com atenção', 'fa-triangle-exclamation'], JUNTANDO: ['Juntando dados', 'fa-hourglass-half'], BEM: ['Vão bem', 'fa-circle-check'] };
+    const GRAVIDADE = Object.keys(SITUACOES);
     let igrejas = [];
 
     const sair = () => { const modo = localStorage.getItem('modoPortal'); localStorage.clear(); if (modo) localStorage.setItem('modoPortal', modo); location.href = 'login.html'; };
@@ -111,14 +110,14 @@
     }
 
     // Endereços: #?busca=...&regiao=Sul (a lista com a pesquisa), #7 (uma igreja), #7/dias. Voltar e recarregar funcionam
-    const CAMPOS = ['busca', 'tipo', 'regional', 'regiao'];
+    const CAMPOS = ['busca', 'situacao', 'tipo', 'regional', 'regiao'];
     function lista() {
         titular('Frontline Global');
         if (!igrejas.length) return void ($('tela').innerHTML = `<p class="linha suave">${SO_VER}</p><section class="quadro"><p class="suave">Nenhuma igreja para acompanhar ainda. Elas aparecem aqui quando forem cadastradas.</p></section>`);
         const tem = t => igrejas.some(i => i.tipo === t), regionais = igrejas.filter(i => i.tipo === 'REGIONAL').sort((a, b) => a.nome.localeCompare(b.nome));
         const regioes = Object.keys(REGIOES).filter(r => igrejas.some(i => REGIOES[r].includes(i.estado)));
         const escolha = (id, nome, opcoes) => opcoes.length ? `<div><label for="${id}">${nome}</label><select id="${id}" name="${id}"><option value="">Todas</option>${opcoes.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></div>` : '';
-        const filtros = escolha('tipo', 'Tipo', tem('REGIONAL') && tem('FILHA') ? [['REGIONAL', 'Regionais'], ['FILHA', 'Filiais']] : [])
+        const filtros = escolha('situacao', 'Situação', GRAVIDADE.map(s => [s, SITUACOES[s][0]])) + escolha('tipo', 'Tipo', tem('REGIONAL') && tem('FILHA') ? [['REGIONAL', 'Regionais'], ['FILHA', 'Filiais']] : [])
             + escolha('regional', 'Regional e filiais dela', regionais.map(r => [r.id, r.nome])) + escolha('regiao', 'Região do país', regioes.map(r => [r, r]));
         $('tela').innerHTML = `<form class="quadro pesquisa" id="pesquisa" role="search" onsubmit="event.preventDefault()">
             <label for="busca">Pesquisar igreja</label><div class="busca"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="busca" name="busca" autocomplete="off" spellcheck="false" placeholder="Nome, pastor ou estado…"></div>
@@ -136,6 +135,7 @@
         history.replaceState(null, '', Object.keys(f).length ? '#?' + new URLSearchParams(f) : '#');
         const vistas = filtrarIgrejas(igrejas, { ...f, regional: Number(f.regional) })
             .sort((a, b) => GRAVIDADE.indexOf(a.saude.situacao) - GRAVIDADE.indexOf(b.saude.situacao) || a.nome.localeCompare(b.nome));
+        marcar(f.situacao || '');
         $('limpar').hidden = !Object.keys(f).length;
         $('quantas').textContent = `${vistas.length === igrejas.length ? '' : vistas.length + ' de '}${igrejas.length} ${igrejas.length === 1 ? 'igreja' : 'igrejas'}`;
         $('achadas').innerHTML = vistas.map(cartao).join('') || '<section class="quadro"><p>Nenhuma igreja encontrada. Tente outro nome ou tire um dos filtros.</p></section>';
@@ -154,13 +154,18 @@
             + (dias ? diasHtml(i.dias, hoje, i.saude.unidades) : saudeHtml(i.saude));
     }
 
-    async function mostrar(focar) {
-        const [, id, dias] = location.hash.match(/^#(\d+)(\/dias)?$/) || [];
-        document.querySelectorAll('#sidebar [data-igreja]').forEach(a => {
-            const aqui = a.dataset.igreja === (id || '');
+    /** Item aceso na barra: '' = todas; null = dentro de uma igreja, nenhum. */
+    function marcar(situacao) {
+        document.querySelectorAll('#navSituacao a').forEach(a => {
+            const aqui = a.dataset.situacao === situacao;
             a.classList.toggle('active', aqui);
             if (aqui) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
+    }
+
+    async function mostrar(focar) {
+        const [, id, dias] = location.hash.match(/^#(\d+)(\/dias)?$/) || [];
+        marcar(null);
         if ($('sidebar').classList.contains('active')) toggleMenu();
         try { if (id) await igreja(Number(id), !!dias); else lista(); }
         catch (e) { falhou(e); }
@@ -174,10 +179,10 @@
 
     async function iniciar() {
         try { igrejas = await api('/api/saude/igrejas'); } catch (e) { return falhou(e); }
-        $('navIgrejas').innerHTML = [...igrejas].sort((a, b) => a.nome.localeCompare(b.nome)).map(i => {
-            const alerta = ['AJUDA', 'ATENCAO'].includes(i.saude.situacao) ? `<i class="fas fa-circle-exclamation alerta" role="img" aria-label="${estadoDaIgreja(i.saude).texto}"></i>` : '';
-            return `<a href="#${i.id}" data-igreja="${i.id}"><i class="fas fa-church" aria-hidden="true"></i> <span>${esc(i.nome)}</span>${alerta}</a>`;
-        }).join('');
+        // Tamanho fixo: não cresce com as igrejas, só os números mudam
+        const item = (situacao, nome, icone, n) => `<a href="#${situacao && '?situacao=' + situacao}" data-situacao="${situacao}"><i class="fas ${icone}${situacao === 'AJUDA' && n ? ' alerta' : ''}" aria-hidden="true"></i> <span>${nome}</span> <span class="conta">${n}</span></a>`;
+        $('navSituacao').innerHTML = item('', 'Todas as igrejas', 'fa-list', igrejas.length) + '<p class="grupo">Como estão</p>'
+            + GRAVIDADE.map(s => item(s, ...SITUACOES[s], igrejas.filter(i => i.saude.situacao === s).length)).join('');
         mostrar();
     }
 
