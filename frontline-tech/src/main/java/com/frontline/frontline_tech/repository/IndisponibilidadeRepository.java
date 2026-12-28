@@ -12,6 +12,8 @@ public interface IndisponibilidadeRepository extends JpaRepository<Indisponibili
     // Mágica: O Java vai buscar todas as faltas de um dia específico!
     List<Indisponibilidade> findByData(String data);
 
+    List<Indisponibilidade> findByDataGreaterThanEqual(String dia);
+
     // Mágica: O Java vai buscar todos os dias que um membro específico marcou
     List<Indisponibilidade> findByNomeMembro(String nomeMembro);
 }

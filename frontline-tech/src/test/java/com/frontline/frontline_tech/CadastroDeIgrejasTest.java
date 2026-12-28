@@ -112,7 +112,7 @@ class CadastroDeIgrejasTest {
         assertEquals("Filha Um", ficha.path("nome").asText());
         assertEquals(minha, ficha.path("regionalId").asLong());
         assertEquals(1, ficha.path("pessoas").asInt());
-        assertEquals("[\"Pastor Novo\"]", ficha.path("pastores").toString());
+        assertEquals(List.of("Pastor Novo"), ficha.path("pastores").findValuesAsText("nome"));
         assertTrue(ficha.path("ativa").asBoolean());
     }
 

@@ -218,7 +218,9 @@ class SeparacaoPorEnderecoTest {
                 // RelatorioCultoTest
                 "GET /api/relatorios/{unidade}", "GET /api/relatorios/{unidade}/{data}", "PUT /api/relatorios/{unidade}/{data}",
                 // Atravessam as igrejas de propósito, só para o Dev: CadastroDeIgrejasTest
-                "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso")), atuais);
+                "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso", "PUT /api/igrejas/{id}/global",
+                // Só leitura de outra igreja, só para quem o Dev marcou: FrontlineGlobalTest
+                "GET /api/saude", "GET /api/saude/igrejas", "GET /api/saude/igrejas/{id}")), atuais);
 
         // Aparelho segue a igreja do membro; ChaveAvisos é do site inteiro
         assertEquals(Set.of("Aparelho", "ChaveAvisos", "Igreja"), tabelas.getMetamodel().getEntities().stream()

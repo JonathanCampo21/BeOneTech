@@ -30,8 +30,13 @@ public interface MembroRepository extends JpaRepository<Membro, Long> {
     @Query("select m.igrejaId, count(m) from Membro m where coalesce(upper(m.cargo), '') <> 'DEV' group by m.igrejaId")
     List<Object[]> pessoasPorIgreja();
 
-    @Query("select m.igrejaId, m.nome from Membro m where upper(m.cargo) = 'PASTOR' order by m.nome")
+    /** [igreja, id, nome, acompanha as filhas?] */
+    @Query("select m.igrejaId, m.id, m.nome, m.veFilhas from Membro m where upper(m.cargo) = 'PASTOR' order by m.nome")
     List<Object[]> pastoresPorIgreja();
+
+    /** [id, nome, cargo, o que lidera]: o que outra igreja pode saber de alguém; contato e foto ficam de fora. */
+    @Query("select m.id, m.nome, coalesce(upper(m.cargo), 'MEMBRO'), m.liderDe from Membro m")
+    List<Object[]> nomesECargos();
 
     /** [id da pessoa, área]: uma linha por ministério em que ela está. */
     @Query("select m.id, d from Membro m join m.departamentos d where coalesce(upper(m.cargo), '') <> 'DEV'")

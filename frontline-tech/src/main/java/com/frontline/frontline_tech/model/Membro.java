@@ -79,6 +79,10 @@ public class Membro extends DaIgreja {
     private String liderDaUnidade;
     private String gestorDe;
 
+    // Pastor que acompanha outras igrejas (Frontline Global). Só o Dev marca, no cadastro das igrejas; a ficha de membro não muda isto
+    @JsonIgnore
+    private Boolean veFilhas;
+
     // =====================================
     // LISTA DE DEPARTAMENTOS DO MEMBRO
     // =====================================
@@ -218,4 +222,9 @@ public class Membro extends DaIgreja {
 
     public String getGestorDe() { return gestorDe; }
     public void setGestorDe(String gestorDe) { this.gestorDe = gestorDe; }
+
+    /** Vai no JSON para o menu; quem deixa de ser pastor deixa de ver. */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isFrontlineGlobal() { return Boolean.TRUE.equals(veFilhas) && "PASTOR".equalsIgnoreCase(cargo); }
+    public void marcarVeFilhas(boolean ve) { this.veFilhas = ve; }
 }

@@ -35,7 +35,10 @@ public class IgrejaController {
     }
     public record Dados(String nome, Tipo tipo, Long regionalId, Boolean ativa, List<String> areasDesligadas, Pastor pastor) {}
     public record Ficha(Long id, String nome, Tipo tipo, Long regionalId, boolean ativa, List<String> areasDesligadas,
-                        long pessoas, List<String> pastores, boolean minha) {}
+                        long pessoas, List<PastorDela> pastores, boolean minha) {}
+    /** veFilhas: abre o Frontline Global (só na sede e nas regionais). */
+    public record PastorDela(Long id, String nome, boolean veFilhas) {}
+    public record Marca(Long membroId, boolean ve) {}
     public record Uso(long pessoas, long escalas) {}
 
     @GetMapping
@@ -47,8 +50,8 @@ public class IgrejaController {
         Long minha = IgrejaAtual.atual();
         return IgrejaAtual.emTodas(() -> {
             Map<Long, Long> pessoas = membros.pessoasPorIgreja().stream().collect(Collectors.toMap(l -> (Long) l[0], l -> (Long) l[1]));
-            Map<Long, List<String>> pastores = membros.pastoresPorIgreja().stream()
-                    .collect(Collectors.groupingBy(l -> (Long) l[0], Collectors.mapping(l -> (String) l[1], Collectors.toList())));
+            Map<Long, List<PastorDela>> pastores = membros.pastoresPorIgreja().stream()
+                    .collect(Collectors.groupingBy(l -> (Long) l[0], Collectors.mapping(l -> new PastorDela((Long) l[1], (String) l[2], Boolean.TRUE.equals(l[3])), Collectors.toList())));
             return igrejas.findAll().stream().map(i -> new Ficha(i.getId(), i.getNome(), i.getTipo(), i.getRegionalId(), i.isAtiva(), i.getAreasDesligadas(),
                     pessoas.getOrDefault(i.getId(), 0L), pastores.getOrDefault(i.getId(), List.of()), i.getId().equals(minha))).toList();
         });
@@ -80,6 +83,22 @@ public class IgrejaController {
         if (!ehDev(quem)) return recusar(SO_DEV);
         Igreja igreja = igrejas.findById(id).orElse(null);
         return igreja == null ? ResponseEntity.notFound().build() : salvar(igreja, dados);
+    }
+
+    /** Pastor por pastor: quem acompanha as outras igrejas. */
+    @PutMapping("/{id}/global")
+    public ResponseEntity<?> marcarGlobal(@PathVariable Long id, @RequestBody Marca marca, Authentication quem) {
+        if (!ehDev(quem)) return recusar(SO_DEV);
+        Igreja igreja = igrejas.findById(id).orElse(null);
+        if (igreja == null || marca.membroId() == null) return ResponseEntity.notFound().build();
+        if (marca.ve() && igreja.getTipo() == Tipo.FILHA) return recusar("Uma igreja filha não acompanha outras.");
+        return IgrejaAtual.em(id, () -> {
+            Membro pastor = membros.findById(marca.membroId()).filter(m -> "PASTOR".equalsIgnoreCase(m.getCargo())).orElse(null);
+            if (pastor == null) return recusar("Esta pessoa não é pastor desta igreja.");
+            pastor.marcarVeFilhas(marca.ve());
+            membros.save(pastor);
+            return ResponseEntity.ok(new PastorDela(pastor.getId(), pastor.getNome(), marca.ve()));
+        });
     }
 
     private ResponseEntity<?> salvar(Igreja atual, Dados d) {
