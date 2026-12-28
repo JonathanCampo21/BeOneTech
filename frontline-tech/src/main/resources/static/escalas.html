@@ -386,7 +386,7 @@
     const noFrontline = unidadeDe(deptAtual) === 'FRONTLINE'; // culto do Frontline: gente das duas unidades
     document.getElementById('avisoCiente').hidden = noFrontline;
     let funcaoAtiva = null, convidados = new Set(), deFora = [], idReuniaoEditada = null;
-    let faltasDB = [], todasEscalas = [], escalasDB = [], membrosDB = [], louvoresDB = [];
+    let semResposta = false, faltasDB = [], todasEscalas = [], escalasDB = [], membrosDB = [], louvoresDB = [];
     let equipeSel = [], louvorSel = [], idEscalaSendoEditada = null;
 
     const DEFAULT_IMG = "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80";
@@ -497,11 +497,13 @@
             if(resE.ok) todasEscalas = await resE.json() || [];
             escalasDB = todasEscalas.filter(e => chaveNormalizada(e.departamento || 'LOUVOR') === deptAtual);
             if(resM.ok) membrosDB = await resM.json() || [];
+            semResposta = !resM.ok;
             if(resL.ok) {
                 louvoresDB = await resL.json() || [];
                 renderizarLouvores();
             }
-        } catch(e) { console.error("Erro na conexão", e); }
+        } catch(e) { semResposta = true; console.error("Erro na conexão", e); }
+        renderizarMembros();
     }
 
     function mudarMes(dir) {
@@ -576,7 +578,7 @@
         || !(['PASTOR', 'CONVIDADO'].includes(String(m.cargo).toUpperCase()) || ehLiderFrontline(m, deptAtual)));
     /** No Frontline, de onde a pessoa é: "Be One e Base". */
     const unidadesDe = m => UNIDADES.filter(u => u.chave !== 'FRONTLINE' && (m.departamentos || []).map(chaveNormalizada).includes(u.chave + ':' + ministerioDe(deptAtual))).map(u => u.nome).join(' e ');
-    const funcoesDe = m => separar(m.funcao).length ? separar(m.funcao) : ['Equipe'];
+    const semFuncao = m => !separar(m.funcao).length;
 
     /** Escalas de outras áreas em que a pessoa já está nesse dia. */
     const outrasNoDia = (nome, data) => todasEscalas.filter(e => e.data === data && tipoEvento(e.titulo) === 'CULTO'
@@ -589,14 +591,15 @@
         const montada = equipeDe({ equipe: equipeSel.join('\n') });
 
         // Funções do ministério, mais as que só existem nas fichas ou nesta escala
-        const funcoes = [...new Set([...configDe(deptAtual).funcoes, ...pessoas.flatMap(funcoesDe), ...montada.map(p => p.funcao).filter(Boolean)])];
+        const funcoes = [...new Set([...configDe(deptAtual).funcoes, ...pessoas.flatMap(m => separar(m.funcao)), ...montada.map(p => p.funcao).filter(Boolean)])];
         if (!funcoes.includes(funcaoAtiva)) funcaoAtiva = funcoes[0] || 'Equipe';
         document.getElementById('funcoesEscala').innerHTML = funcoes.map(f => {
             const n = montada.filter(p => p.funcao === f).length;
             return `<button type="button" class="chip ${n ? 'tem' : ''}" data-funcao="${esc(f)}" aria-pressed="${f === funcaoAtiva}">${esc(f)} <b aria-label="${n} ${n === 1 ? 'escalado' : 'escalados'}">${n}</b></button>`;
         }).join('');
 
-        const daFuncao = pessoas.filter(m => funcoesDe(m).includes(funcaoAtiva)).sort((a, b) => a.nome.localeCompare(b.nome));
+        // Quem ainda não tem função marcada aparece em todas, depois de quem tem
+        const daFuncao = pessoas.filter(m => semFuncao(m) || separar(m.funcao).includes(funcaoAtiva)).sort((a, b) => semFuncao(a) - semFuncao(b) || a.nome.localeCompare(b.nome));
         const livres = daFuncao.filter(m => !faltaNoDia(m.nome, data));
         const fora = daFuncao.filter(m => faltaNoDia(m.nome, data));
         const dia = data ? new Date(data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
@@ -609,14 +612,14 @@
             const nota = !livre ? '<small class="alerta">Avisou que não pode nesse dia</small>'
                 : outras.length ? `<small class="alerta">Já escalado nesse dia em ${esc(outras.join(', '))}</small>`
                 : aqui.length ? `<small>Nesta escala também: ${esc(aqui.join(', '))}</small>`
-                : noFrontline ? `<small>${esc(unidadesDe(m))}</small>` : '';
+                : noFrontline || semFuncao(m) ? `<small>${esc([noFrontline && unidadesDe(m), semFuncao(m) && 'Sem função marcada'].filter(Boolean).join(' · '))}</small>` : '';
             return `<button type="button" class="pessoa-op" data-iden="${esc(iden)}" aria-pressed="${sel}" ${!livre && !sel ? 'disabled' : ''}>
                 <span class="nome">${esc(m.nome)}${fazTudo(m.funcao, deptAtual) ? ' <span class="selo-tudo"><i class="fas fa-star" aria-hidden="true"></i> Todas as funções</span>' : ''}</span>
                 ${nota}<span class="marca-op" aria-hidden="true"><i class="fas fa-check"></i></span></button>`;
         };
         const passa = m => m.nome.toLowerCase().includes(busca);
         document.getElementById('listaMembros').innerHTML = livres.filter(passa).map(m => linha(m, true)).join('') + fora.filter(passa).map(m => linha(m, false)).join('')
-            || `<p style="padding: 14px; color: var(--texto-suave); font-size: 14px;">${daFuncao.length ? 'Ninguém com esse nome.' : `Ninguém do ministério tem a função ${esc(funcaoAtiva)}. Marque na tela Membros.`}</p>`;
+            || `<p style="padding: 14px; color: var(--texto-suave); font-size: 14px;">${semResposta ? 'Não foi possível carregar as pessoas. Confira a internet e atualize a página.' : daFuncao.length ? 'Ninguém com esse nome.' : !pessoas.length ? 'Ninguém cadastrado neste ministério ainda. Cadastre na tela Membros.' : `Ninguém do ministério tem a função ${esc(funcaoAtiva)}. Marque na tela Membros.`}</p>`;
 
         document.getElementById('equipeMontada').innerHTML = equipeSel.map(i => {
             const [p] = equipeDe({ equipe: i });
