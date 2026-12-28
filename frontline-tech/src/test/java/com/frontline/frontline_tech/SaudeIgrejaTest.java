@@ -95,8 +95,27 @@ class SaudeIgrejaTest {
         publico("BEONE", SABADO, 100, 100, 100, 80, 80, 80); // 20%
         publico("BASE", SEXTA, 100, 100, 100, 91, 91, 91); // 9%: normal
         s = saude();
-        assertEquals("AJUDA", s.situacao());
-        assertEquals(List.of("AJUDA O Be One caiu de 100 para 80 pessoas por culto."), textos(s));
+        assertEquals("ATENCAO", s.situacao(), "queda grande, mas só há 3 cultos");
+        assertEquals(List.of("ATENCAO O Be One caiu de 100 para 80 pessoas por culto."), textos(s));
+    }
+
+    @Test
+    void precisaDeAjudaSoDepoisDeQuatroCultosSeguidosAbaixoDaMedia() {
+        todosComLider();
+        publico("BEONE", SABADO, 100, 100, 100, 98, 95, 97, 96);
+        assertEquals(List.of("AJUDA O Be One está há 4 cultos seguidos abaixo da média de público."), textos(saude()));
+        relatorios.clear();
+        publico("BEONE", SABADO, 100, 100, 100, 98, 100, 97, 96); // um deles ficou na média
+        assertEquals(List.of(), textos(saude()));
+    }
+
+    @Test
+    void frontlineAbaixoQuatroSemanasAvisaMesmoComAtencaoNumaUnidade() {
+        todosComLider();
+        publico("BEONE", SABADO, 100, 100, 100, 101, 70, 70, 70); // o culto de 4 semanas atrás foi bom
+        publico("BASE", SEXTA, 50, 50, 50, 40, 51, 50, 50);
+        assertEquals(List.of("AJUDA O Frontline está há 4 semanas seguidas abaixo da média de público.",
+                "ATENCAO O Be One caiu de 100 para 70 pessoas por culto."), textos(saude()));
     }
 
     @Test

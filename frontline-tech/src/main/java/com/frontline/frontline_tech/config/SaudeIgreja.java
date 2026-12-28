@@ -21,8 +21,8 @@ public final class SaudeIgreja {
     /** Até onde olhar para trás ao buscar escalas e relatórios. */
     public static final int DIAS_LIDOS = 120;
 
-    static final int RECENTES = 3, ANTERIORES = 8, MINIMO_ANTES = 3, DIAS_PARADO = 60, DIAS_PROXIMO = 7, SEMANAS = 8;
-    static final double QUEDA_ATENCAO = .10, QUEDA_AJUDA = .20, SEM_LIDER_AJUDA = .30, FUROS_ATENCAO = .20;
+    static final int RECENTES = 3, ANTERIORES = 8, MINIMO_ANTES = 3, SEGUIDOS_AJUDA = 4, DIAS_PARADO = 60, DIAS_PROXIMO = 7, SEMANAS = 8;
+    static final double QUEDA_ATENCAO = .10, SEM_LIDER_AJUDA = .30, FUROS_ATENCAO = .20;
     private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
 
     public record Ficha(String nome, String cargo, String liderDe, Set<String> areas) {}
@@ -155,15 +155,27 @@ public final class SaudeIgreja {
 
     private static void publico(Map<String, List<Culto>> cultos, List<Alerta> alertas) {
         List<String> ordem = new ArrayList<>(cultos.keySet());
-        ordem.sort(Comparator.comparing("FRONTLINE"::equals)); // o Frontline só avisa se nenhuma unidade já disse
+        ordem.sort(Comparator.comparing("FRONTLINE"::equals)); // o Frontline só avisa se nenhuma unidade já disse algo tão grave
         for (String u : ordem) {
             List<Culto> c = cultos.get(u), antes = antes(c);
-            if (antes.size() < MINIMO_ANTES || u.equals("FRONTLINE") && !alertas.isEmpty()) continue;
+            boolean geral = u.equals("FRONTLINE");
+            if (seguidosAbaixo(c)) {
+                if (geral && alertas.stream().anyMatch(a -> a.nivel().equals("AJUDA"))) continue;
+                alertas.add(new Alerta("AJUDA", (u.equals("BASE") ? "A " : "O ") + nome(u) + " está há " + SEGUIDOS_AJUDA + (geral ? " semanas seguidas" : " cultos seguidos") + " abaixo da média de público."));
+                continue;
+            }
+            if (antes.size() < MINIMO_ANTES || geral && !alertas.isEmpty()) continue;
             double era = media(antes), agora = media(ultimos(c, RECENTES)), queda = era == 0 ? 0 : (era - agora) / era + 1e-9;
             if (queda < QUEDA_ATENCAO) continue;
-            alertas.add(new Alerta(queda >= QUEDA_AJUDA ? "AJUDA" : "ATENCAO", (u.equals("BASE") ? "A " : "O ") + nome(u) + " caiu de " + inteiro(era)
-                    + " para " + inteiro(agora) + (u.equals("FRONTLINE") ? " pessoas por semana." : " pessoas por culto.")));
+            alertas.add(new Alerta("ATENCAO", (u.equals("BASE") ? "A " : "O ") + nome(u) + " caiu de " + inteiro(era)
+                    + " para " + inteiro(agora) + (geral ? " pessoas por semana." : " pessoas por culto.")));
         }
+    }
+
+    /** Os últimos 4, todos abaixo da média dos 8 antes deles: um culto fraco sozinho não pede ajuda. */
+    private static boolean seguidosAbaixo(List<Culto> c) {
+        List<Culto> antes = ultimos(c.subList(0, Math.max(0, c.size() - SEGUIDOS_AJUDA)), ANTERIORES);
+        return antes.size() >= MINIMO_ANTES && ultimos(c, SEGUIDOS_AJUDA).stream().allMatch(x -> x.pessoas() < media(antes));
     }
 
     private List<Semana> semanas() {
