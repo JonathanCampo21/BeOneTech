@@ -92,6 +92,12 @@
                 </div>
             </fieldset>
 
+            <fieldset class="grupo-form" id="campoGlobal">
+                <legend>Frontline Global</legend>
+                <p class="ajuda" id="ajudaGlobal"></p>
+                <div id="pastoresGlobal"></div>
+            </fieldset>
+
             <div id="campoAtiva">
                 <label class="chave"><input type="checkbox" id="ativa"> Igreja ativa</label>
                 <p class="ajuda">Desativada, ninguém dela entra no site. Nada é apagado.</p>
@@ -130,7 +136,7 @@
         const ordem = [...de('SEDE'), ...de('REGIONAL').flatMap(r => [r, ...de('FILHA').filter(f => f.regionalId === r.id)]), ...de('FILHA').filter(f => !f.regionalId)];
         $('lista').innerHTML = ordem.map(i => `<li class="${i.regionalId ? 'filha' : ''}${atual?.id === i.id ? ' aberta' : ''}"><strong>${esc(i.nome)}</strong>
             ${[TIPOS[i.tipo], i.minha && 'Sua igreja', !i.ativa && 'Desativada'].filter(Boolean).map(t => `<span class="onde-tag">${t}</span>`).join(' ')}
-            <p>${contar(i.pessoas, 'pessoa', 'pessoas')}${i.pastores.length ? ` · ${i.pastores.length > 1 ? 'Pastores' : 'Pastor'}: ${esc(juntar(i.pastores))}` : ' · sem pastor cadastrado'}</p>
+            <p>${contar(i.pessoas, 'pessoa', 'pessoas')}${i.pastores.length ? ` · ${i.pastores.length > 1 ? 'Pastores' : 'Pastor'}: ${esc(juntar(i.pastores.map(p => p.nome)))}` : ' · sem pastor cadastrado'}</p>
             ${i.areasDesligadas.length ? `<p>Não tem: ${esc(juntar(i.areasDesligadas.map(nomeDaArea)))}</p>` : ''}
             <div class="acoes"><button class="botao" type="button" data-id="${i.id}" aria-label="Editar ${esc(i.nome)}">Editar</button></div></li>`).join('');
     }
@@ -151,6 +157,7 @@
         $('campoAtiva').hidden = !igreja || igreja.minha;
         avisar('');
         desenharTipo();
+        desenharGlobal();
         desenharAreas();
         listar();
         if (!focar) return;
@@ -164,7 +171,15 @@
         $('regional').innerHTML = '<option value="">A sede, direto</option>' + igrejas.filter(i => i.tipo === 'REGIONAL' && i.id !== atual?.id).map(i => `<option value="${i.id}">${esc(i.nome)}</option>`).join('');
         $('regional').value = String(atual?.regionalId || '');
     }
-    $('tipos').addEventListener('change', e => { tipo = e.target.value; $('campoRegional').hidden = tipo !== 'FILHA'; });
+    $('tipos').addEventListener('change', e => { tipo = e.target.value; $('campoRegional').hidden = tipo !== 'FILHA'; desenharGlobal(); });
+
+    /** Quais pastores acompanham as outras igrejas. Só na sede e nas regionais. */
+    function desenharGlobal() {
+        const pastores = atual?.pastores || [];
+        $('campoGlobal').hidden = !pastores.length || tipo === 'FILHA';
+        $('ajudaGlobal').textContent = `Quem você marcar vê, sem poder mudar nada, os números e os cultos ${tipo === 'SEDE' ? 'de todas as igrejas' : 'das igrejas filhas desta regional'}.`;
+        $('pastoresGlobal').innerHTML = pastores.map(p => `<label class="chave"><input type="checkbox" data-pastor="${p.id}" ${p.veFilhas ? 'checked' : ''}> ${esc(p.nome)}</label>`).join('');
+    }
 
     function desenharAreas() {
         $('areas').innerHTML = unidadesTodas.map(u => `<fieldset class="unidade ${u.chave}"><legend>${esc(u.nome)}</legend>
@@ -209,6 +224,8 @@
             }
             const salva = await api('/api/igrejas' + (atual ? '/' + atual.id : ''), { method: atual ? 'PUT' : 'POST',
                 body: JSON.stringify({ nome, tipo, regionalId: tipo === 'FILHA' ? Number($('regional').value) || null : null, ativa, areasDesligadas, pastor: pastor.nome ? pastor : null }) });
+            const mudaram = tipo === 'FILHA' ? [] : (atual?.pastores || []).filter(p => document.querySelector(`[data-pastor="${p.id}"]`).checked !== p.veFilhas);
+            for (const p of mudaram) await api(`/api/igrejas/${atual.id}/global`, { method: 'PUT', body: JSON.stringify({ membroId: p.id, ve: !p.veFilhas }) });
             notificar(atual ? `“${salva.nome}” foi salva.` : `“${salva.nome}” foi cadastrada. ${pastor.nome} já pode entrar.`);
             igrejas = await api('/api/igrejas');
             abrir(null);
