@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="marca-frontline">
+<head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#f4f1e8">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontline Global</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="marcas.css">
+    <script src="modo.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="saude.css">
+    <script src="/unidades.js"></script>
+    <script src="saude.js"></script>
+    <script src="ui.js" defer></script>
+    <style>
+        body { margin: 0; min-height: 100dvh; font-family: var(--fonte-texto); }
+        main { position: relative; max-width: 920px; margin: 0 auto; padding-bottom: 64px; container-type: inline-size; }
+        h1 { margin: 4px 0 0; font-size: min(58px, calc((100cqi - 24px) / (var(--n, 9) * .9))); line-height: .95; letter-spacing: -.03em; overflow-wrap: anywhere; }
+        h1:focus { outline: none; }
+        h1 .bloco { display: inline-block; margin-top: .12em; padding: 2px 10px 0; background: var(--primary); color: #fff; }
+        .no-canto { position: absolute; top: 22px; right: 24px; z-index: 1; }
+        .mobile-header { gap: 10px; padding: 0 16px; background: var(--superficie); border-bottom: 2px solid var(--borda); }
+        .mobile-header .btn-modo { margin-left: auto; }
+        .tag-global { padding: 4px 7px; background: #2546e0; color: #fff; font-size: 13px; line-height: 1; }
+        @media (max-width: 850px) { .no-canto { display: none; } }
+        /* Barra preta, nos dois modos: outro lugar, separado da própria igreja */
+        #sidebar.barra-f { --superficie: #111; --superficie-2: #2a2a28; --texto: #f4f1e8; --texto-suave: #b9b5a8; --borda: #f4f1e8; --perigo: #ff8a75; border-right-color: #111; color: #f4f1e8; }
+        html.modo-escuro #sidebar.barra-f { border-right-color: var(--borda); }
+        #sidebar.barra-f .f-marca { background: #f4f1e8; color: #111; }
+        #sidebar.barra-f .marca-f { gap: 8px; margin-right: 0; }
+        #sidebar.barra-f a i, html.modo-escuro.marca-frontline #sidebar a:not(.active) i { color: #f4f1e8; }
+        html.marca-frontline #sidebar.barra-f a.active { background: #2546e0; color: #fff; } #sidebar.barra-f a.active i { color: #fff; }
+        #sidebar.barra-f a.volta { margin-bottom: 14px; border: 2px solid #f4f1e8; border-radius: 8px; }
+        #sidebar.barra-f a span { min-width: 0; overflow-wrap: anywhere; }
+        html.marca-frontline #sidebar.barra-f a:not(.active) i.alerta { color: #ff8a75; } #sidebar.barra-f a i.alerta { margin-left: auto; }
+        #sidebar.barra-f .btn-sair i { color: #ff8a75; }
+        #sidebar.barra-f a:focus-visible { outline-color: #9fb0ff; }
+    </style>
+</head>
+<body>
+<div class="menu-overlay" id="overlay" onclick="toggleMenu()"></div>
+<header class="mobile-header">
+    <button class="hamburger-btn" onclick="toggleMenu()" aria-label="Abrir menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    <span class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline <span class="tag-global">global</span></span>
+    <button class="btn-modo" type="button"></button>
+</header>
+
+<aside class="sidebar barra-f" id="sidebar">
+    <div class="marca-f"><span class="f-marca" aria-hidden="true">F</span>frontline <span class="tag-global">global</span></div>
+    <div class="quem"><strong id="quemNome"></strong><span id="quemCargo"></span></div>
+    <a class="volta" id="volta" href="painel_pastor.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Minha igreja</span></a>
+    <a href="#" data-igreja=""><i class="fas fa-list" aria-hidden="true"></i> <span>Todas as igrejas</span></a>
+    <p class="grupo">Igrejas</p>
+    <nav id="navIgrejas" aria-label="Igrejas"></nav>
+    <a href="javascript:void(0)" onclick="sair()" class="btn-sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
+</aside>
+
+<div class="main-content">
+<button class="btn-modo no-canto" type="button"></button>
+<main class="sd">
+    <h1 tabindex="-1" id="titulo">Frontline<br><span class="bloco">Global</span></h1>
+    <div id="tela" aria-live="polite"><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 136px; margin-top: 22px"><i></i><i></i></div></div>
+</main>
+</div>
+
+<script>
+    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    if (!usuario || !localStorage.getItem('token')) location.replace('login.html');
+    const $ = id => document.getElementById(id), hoje = new Date().toLocaleDateString('sv-SE');
+    const GRAVIDADE = ['AJUDA', 'ATENCAO', 'JUNTANDO', 'BEM'];
+    let igrejas = [];
+
+    const sair = () => { const modo = localStorage.getItem('modoPortal'); localStorage.clear(); if (modo) localStorage.setItem('modoPortal', modo); location.href = 'login.html'; };
+    function toggleMenu() { $('sidebar').classList.toggle('active'); $('overlay').classList.toggle('active'); }
+    const api = async url => {
+        const r = await fetch(url, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+        if (r.status === 401 || r.status === 403) { sair(); throw new Error('Entre de novo.'); }
+        if (!r.ok) throw Object.assign(new Error(await r.text()), { recusa: r.status === 409 });
+        return r.json();
+    };
+
+    /** O nome em duas linhas, como nas outras telas: a última palavra no bloco azul. */
+    function titular(nome) {
+        const p = nome.trim().split(/\s+/), fim = p.pop(), inicio = p.join(' ');
+        $('titulo').style.setProperty('--n', Math.max(9, inicio.length, fim.length));
+        $('titulo').innerHTML = `${inicio ? esc(inicio) + '<br>' : ''}<span class="bloco">${esc(fim)}</span>`;
+        document.title = nome === 'Frontline Global' ? nome : `${nome} - Frontline Global`;
+    }
+    const SO_VER = '<span class="so-ver"><i class="fas fa-eye" aria-hidden="true"></i> Só para acompanhar</span>';
+    const pastores = i => i.pastores.length ? esc(i.pastores.join(' e ')) : 'Sem pastor cadastrado';
+    const unidadesDe = i => i.saude.unidades.length > 1 ? 'Be One e Base' : 'só ' + nomeDaUnidade(i.saude.unidades[0]);
+
+    function cartao(i) {
+        const e = estadoDaIgreja(i.saude), n = i.saude.numeros.FRONTLINE, v = (x, fim = '') => x === null ? '–' : x.toLocaleString('pt-BR') + fim;
+        return `<a class="quadro igreja" href="#${i.id}"><div><h2>${esc(i.nome)}</h2><p class="suave">${pastores(i)} · ${unidadesDe(i)}</p>
+            <span class="estado ${i.saude.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i>${e.texto}</span></div>
+            <dl class="numeros"><div><dt>pessoas por semana</dt><dd class="num">${v(n.publico)}</dd></div><div><dt>servem por semana</dt><dd class="num">${v(n.servindo)}</dd></div><div><dt>furam a escala</dt><dd class="num">${v(n.furamDeCem, '%')}</dd></div></dl></a>`;
+    }
+
+    // Endereços: # (todas), #r5 (uma regional), #7 (uma igreja), #7/dias. Voltar e recarregar funcionam
+    function lista(regional) {
+        titular('Frontline Global');
+        const regionais = igrejas.filter(i => i.tipo === 'REGIONAL');
+        const vistas = igrejas.filter(i => !regional || i.id === regional || i.regionalId === regional)
+            .sort((a, b) => GRAVIDADE.indexOf(a.saude.situacao) - GRAVIDADE.indexOf(b.saude.situacao) || a.nome.localeCompare(b.nome));
+        const filtro = !regionais.length ? '' : `<nav class="botoes" aria-label="Filtrar por regional"><a href="#" ${regional ? '' : 'aria-current="true"'}>Todas</a>${regionais.map(r => `<a href="#r${r.id}" ${regional === r.id ? 'aria-current="true"' : ''}>${esc(r.nome)}</a>`).join('')}</nav>`;
+        $('tela').innerHTML = `<p class="linha suave">${vistas.length} ${vistas.length === 1 ? 'igreja' : 'igrejas'} ${SO_VER}</p>${filtro}`
+            + (vistas.map(cartao).join('') || '<section class="quadro"><p class="suave">Nenhuma igreja para acompanhar ainda. Elas aparecem aqui quando forem cadastradas.</p></section>');
+    }
+
+    async function igreja(id, dias) {
+        const daLista = igrejas.find(i => i.id === id);
+        if (daLista) titular(daLista.nome);
+        if (!$('tela').querySelector('.partes-tela')) $('tela').innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 136px; margin-top: 22px"><i></i><i></i></div>';
+        const daqui = location.hash, i = await api('/api/saude/igrejas/' + id);
+        if (location.hash !== daqui) return; // já foi para outra
+        titular(i.nome);
+        const aba = (href, texto, atual) => `<a href="${href}" ${atual ? 'aria-current="page"' : ''}>${texto}</a>`;
+        $('tela').innerHTML = `<p class="linha suave">${pastores(i)} · ${i.saude.voluntarios} ${i.saude.voluntarios === 1 ? 'voluntário' : 'voluntários'} ${SO_VER}</p>
+            <nav class="partes-tela" aria-label="Partes desta igreja">${aba('#' + id, 'Como está', !dias)}${aba(`#${id}/dias`, 'Dias de culto', dias)}</nav>`
+            + (dias ? diasHtml(i.dias, hoje, i.saude.unidades) : saudeHtml(i.saude));
+    }
+
+    async function mostrar(focar) {
+        const [, r, id, dias] = location.hash.match(/^#(?:r(\d+)|(\d+)(\/dias)?)$/) || [];
+        document.querySelectorAll('#sidebar [data-igreja]').forEach(a => {
+            const aqui = a.dataset.igreja === (id || '');
+            a.classList.toggle('active', aqui);
+            if (aqui) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+        if ($('sidebar').classList.contains('active')) toggleMenu();
+        try { if (id) await igreja(Number(id), !!dias); else lista(r ? Number(r) : null); }
+        catch (e) { falhou(e); }
+        if (focar) { document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 0, behavior: 'instant' }); $('titulo').focus({ preventScroll: true }); }
+    }
+
+    function falhou(e) {
+        $('tela').innerHTML = `<section class="quadro"><p>${esc(e.recusa ? e.message : 'Não foi possível carregar. Confira a internet e tente de novo.')}</p><div class="botoes">
+            ${e.recusa ? `<a href="${$('volta').getAttribute('href')}">Voltar para a minha igreja</a>` : '<button class="bt" type="button" onclick="iniciar()">Tentar de novo</button>'}</div></section>`;
+    }
+
+    async function iniciar() {
+        try { igrejas = await api('/api/saude/igrejas'); } catch (e) { return falhou(e); }
+        $('navIgrejas').innerHTML = [...igrejas].sort((a, b) => a.nome.localeCompare(b.nome)).map(i => {
+            const alerta = ['AJUDA', 'ATENCAO'].includes(i.saude.situacao) ? `<i class="fas fa-circle-exclamation alerta" role="img" aria-label="${estadoDaIgreja(i.saude).texto}"></i>` : '';
+            return `<a href="#${i.id}" data-igreja="${i.id}"><i class="fas fa-church" aria-hidden="true"></i> <span>${esc(i.nome)}</span>${alerta}</a>`;
+        }).join('');
+        mostrar();
+    }
+
+    if (usuario) {
+        $('quemNome').textContent = usuario.nome || '';
+        $('quemCargo').textContent = usuario.cargo || '';
+        window.addEventListener('hashchange', () => mostrar(true));
+        iniciar();
+    }
+</script>
+</body>
+</html>

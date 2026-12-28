@@ -438,6 +438,12 @@
         escalar.href = 'escalas.html';
         escalar.innerHTML = '<i class="fas fa-calendar-plus" aria-hidden="true"></i><span>Escalas e reuniões</span>';
         navU.append(escalar);
+        if (ministerio === 'SALT' && unidadesDoRelatorio(usuario).length) {
+            const relatorio = document.createElement('a');
+            relatorio.href = 'relatorio.html';
+            relatorio.innerHTML = '<i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Relatório do culto</span>';
+            navU.append(relatorio);
+        }
         if (['ADMIN', 'DEV', 'PASTOR'].includes(String(usuario.cargo).toUpperCase())) { // liderança do Frontline: só a chefia escolhe
             const cadastro = document.createElement('a');
             cadastro.href = 'lideranca_frontline.html?area=' + encodeURIComponent(chave);
@@ -459,7 +465,7 @@
             if (document.getElementById('sidebar').classList.contains('active')) toggleMenu();
         }));
     }
-    if (usuario) { montarBarra(); mostrarVista(); carregar(); }
+    if (usuario) { montarBarra(); itemGlobal(document.getElementById('sidebar'), usuario); mostrarVista(); carregar(); }
 </script>
 </body>
 </html>
