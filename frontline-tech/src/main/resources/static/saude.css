@@ -57,6 +57,11 @@ html .sd .resposta h2 { font-size: 25px; line-height: 1.15; text-transform: none
 .sd .partes i.parados { background: var(--claro); color: var(--texto); }
 .sd .quadro > .suave:not(:first-child) { margin-top: 12px; }
 
+.sd .sem-lider { border-color: var(--perigo); }
+.sd .sem-lider div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 12px; align-items: baseline; margin-top: 14px; }
+.sd .sem-lider ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sd .sem-lider li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 6px; background: var(--ruim); color: var(--no-ruim); font-size: 15px; font-weight: 700; }
+
 /* Lista das igrejas */
 .sd .linha { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; }
 .sd .so-ver { display: inline-flex; gap: 8px; align-items: center; padding: 6px 11px; border-radius: 6px; background: var(--superficie-2); color: var(--texto); font-size: 14px; font-weight: 600; }

@@ -20,7 +20,7 @@
     const e = estado(s), falta = semBase(s) && '<p>O público entra na conta quando cada unidade tiver 6 cultos com relatório do SALT.</p>';
     const pontos = s.alertas.length > 1 ? `<ul>${s.alertas.map(a => `<li>${esc(a.texto)}</li>`).join('')}</ul>` : s.alertas.map(a => `<p>${esc(a.texto)}</p>`).join('');
     return `<section class="resposta ${s.situacao}"><i class="fas ${e.icone}" aria-hidden="true"></i><div><h2>${e.texto}</h2>${pontos}${falta || ''}`
-      + `${s.situacao === 'BEM' ? '<p>O público está na média, os ministérios têm líder e as escalas estão em dia.</p>' : ''}</div></section>`;
+      + `${s.situacao === 'BEM' ? '<p>O público está na média e as escalas estão em dia.</p>' : ''}</div></section>`;
   }
 
   function publico(s) {
@@ -61,8 +61,15 @@
     return `<section class="quadro"><h3>Quem está servindo</h3>${s.voluntarios ? `<div class="partes" aria-hidden="true">${sim ? `<i style="flex:${sim}">${sim}</i>` : ''}${s.parados ? `<i class="parados" style="flex:${s.parados}">${s.parados}</i>` : ''}</div>` : ''}<p class="suave">${texto}</p></section>`;
   }
 
+  /** Só destaque: não é aviso nem muda a situação da igreja. */
+  function semLider(s) {
+    if (!s.semLider.length) return '';
+    const daUnidade = u => s.semLider.filter(a => unidadeDe(a) === u).map(a => `<li><i class="fas fa-user-slash" aria-hidden="true"></i>${esc(configDe(a).nome)}</li>`).join('');
+    return `<section class="quadro sem-lider"><h3>${plural(s.semLider.length, 'ministério', 'ministérios')} sem líder</h3>${s.unidades.filter(daUnidade).map(u => `<div>${marca(u)}<ul>${daUnidade(u)}</ul></div>`).join('')}</section>`;
+  }
+
   /** Sem nenhum relatório, a tabela só teria traços. */
-  const saudeHtml = s => resposta(s) + publico(s) + (s.semanas.length ? tabela(s) : '') + `<div class="dois">${furos(s)}${servindo(s)}</div>`;
+  const saudeHtml = s => resposta(s) + publico(s) + (s.semanas.length ? tabela(s) : '') + semLider(s) + `<div class="dois">${furos(s)}${servindo(s)}</div>`;
 
   const SIT = { SERVIU: ['Serviu', 'fa-check'], FUROU: ['Furou', 'fa-xmark'], RECUSADO: ['Avisou que não ia', 'fa-comment'], CONFIRMADO: ['Vai', 'fa-check'], PENDENTE: ['Sem resposta', 'fa-clock'], SEM_RELATORIO: ['Sem relatório', 'fa-clock'] };
 
