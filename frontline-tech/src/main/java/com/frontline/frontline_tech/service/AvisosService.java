@@ -3,6 +3,7 @@ package com.frontline.frontline_tech.service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frontline.frontline_tech.config.AreasLigadas;
 import com.frontline.frontline_tech.config.IgrejaAtual;
 import com.frontline.frontline_tech.config.RegrasAvisos;
 import com.frontline.frontline_tech.config.RegrasAvisos.Aviso;
@@ -115,14 +116,14 @@ public class AvisosService {
     }
 
     public void lembrarTodas() {
-        for (Igreja i : igrejas.findAll()) IgrejaAtual.em(i.getId(), () -> { lembrarDaIgreja(); return null; });
+        for (Igreja i : igrejas.findAll()) IgrejaAtual.em(i.getId(), () -> { lembrarDaIgreja(i); return null; });
     }
 
-    private void lembrarDaIgreja() {
+    private void lembrarDaIgreja(Igreja igreja) {
         for (LocalDate dia : List.of(hoje(), hoje().plusDays(1)))
             for (Escala e : escalas.findByData(dia.toString()))
                 // Só um servidor consegue marcar: ninguém recebe o mesmo lembrete duas vezes
-                if (escalas.marcarLembrete(e.getId(), e.getData()) == 1) avisar((fichas, hoje) -> RegrasAvisos.lembrete(e, fichas, hoje));
+                if (AreasLigadas.ligada(igreja, e.getDepartamento()) && escalas.marcarLembrete(e.getId(), e.getData()) == 1) avisar((fichas, hoje) -> RegrasAvisos.lembrete(e, fichas, hoje));
     }
 
     private static LocalDate hoje() { return LocalDate.now(BRASILIA); }

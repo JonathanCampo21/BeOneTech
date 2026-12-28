@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -36,8 +38,11 @@ public class SecurityFilter extends OncePerRequestFilter {
 
             // A igreja vem da ficha, nunca do pedido; sem ficha com esse id, ou com a igreja desativada, não há login
             Long id = subject.matches("\\d+") ? Long.valueOf(subject) : null;
-            if (id != null) igreja = IgrejaAtual.emTodas(() -> membroRepository.igrejaDe(id)).map(Igreja::getId).orElse(null);
-            if (igreja != null) {
+            Igreja dela = id == null ? null : IgrejaAtual.emTodas(() -> membroRepository.igrejaDe(id)).orElse(null);
+            if (dela != null) {
+                igreja = dela.getId();
+                // A tela esconde estas áreas; em toda resposta, para quem já estava com login saber da mudança
+                response.setHeader("X-Areas-Desligadas", URLEncoder.encode(String.join(",", dela.getAreasDesligadas()), StandardCharsets.UTF_8));
                 IgrejaAtual.em(igreja, () -> membroRepository.registrarAcesso(id, LocalDateTime.now())); // o radar
                 var authentication = new UsernamePasswordAuthenticationToken(subject, null, Collections.emptyList());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
