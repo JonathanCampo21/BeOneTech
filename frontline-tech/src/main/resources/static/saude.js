@@ -98,5 +98,12 @@
     return parte('Próximos', dias.filter(d => !passou(d)).reverse(), 'Nenhum culto com escala marcada.') + parte('Já aconteceram', dias.filter(passou), 'Nenhum culto nas últimas 8 semanas.');
   }
 
-  Object.assign(window, { saudeHtml, ultimoCulto, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
+  /** Barra de pesquisa do Frontline Global: cada palavra precisa estar no nome, no pastor ou no estado. A regional vem junto com as filiais dela. */
+  function filtrarIgrejas(igrejas, { busca, tipo, regional, regiao }) {
+    const palavras = nomeLimpo(busca).split(' ').filter(Boolean);
+    return igrejas.filter(i => (!tipo || i.tipo === tipo) && (!regional || i.id === regional || i.regionalId === regional)
+      && (!regiao || (REGIOES[regiao] || []).includes(i.estado)) && palavras.every(p => nomeLimpo([i.nome, ...i.pastores, i.estado].join(' ')).includes(p)));
+  }
+
+  Object.assign(window, { saudeHtml, filtrarIgrejas, ultimoCulto, diasHtml, estadoDaIgreja: estado, nomeDaUnidade: u => UN[u] });
 })();

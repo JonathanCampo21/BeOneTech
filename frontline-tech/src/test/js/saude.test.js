@@ -62,4 +62,19 @@ assert(dias.includes('2 escalados') && dias.includes('1 vai · 1 sem resposta'))
 assert(dias.includes('120 pessoas no culto') && dias.includes('1 serviu · 1 furou a escala'));
 assert(dias.includes('ainda não foi lançado') && !dias.includes('<i>Leo'));
 
+// Barra de pesquisa do Frontline Global
+const ig = (id, nome, tipo, regionalId, estado, ...pastores) => ({ id, nome, tipo, regionalId, estado, pastores });
+const todas = [ig(1, 'Atitude Petrópolis', 'REGIONAL', null, 'RJ', 'Zé Átila'), ig(2, 'Norte', 'FILHA', 1, 'RJ'), ig(3, 'Atitude Recife', 'REGIONAL', null, 'PE'), ig(4, 'Sul', 'FILHA', 3, null), ig(5, 'Solta', 'FILHA', null, 'SP')];
+const acha = f => window.filtrarIgrejas(todas, f).map(i => i.id).join();
+assert.strictEqual(acha({}), '1,2,3,4,5');
+assert.strictEqual(acha({ busca: ' petropolis ' }), '1'); // sem acento
+assert.strictEqual(acha({ busca: 'atila atitude' }), '1'); // pastor e nome, em qualquer ordem
+assert.strictEqual(acha({ busca: 'rj' }), '1,2');
+assert.strictEqual(acha({ tipo: 'FILHA' }), '2,4,5');
+assert.strictEqual(acha({ regional: 1 }), '1,2');
+assert.strictEqual(acha({ regional: 1, tipo: 'FILHA' }), '2');
+assert.strictEqual(acha({ regiao: 'Sudeste' }), '1,2,5');
+assert.strictEqual(acha({ regiao: 'Sudeste', regional: 3 }), '');
+assert.strictEqual(Object.values(window.REGIOES).flat().length, 27);
+
 console.log('ok');

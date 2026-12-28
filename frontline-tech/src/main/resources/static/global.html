@@ -40,6 +40,14 @@
         html.marca-frontline #sidebar.barra-f a:not(.active) i.alerta { color: #ff8a75; } #sidebar.barra-f a i.alerta { margin-left: auto; }
         #sidebar.barra-f .btn-sair i { color: #ff8a75; }
         #sidebar.barra-f a:focus-visible { outline-color: #9fb0ff; }
+        .pesquisa label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
+        .pesquisa :is(input, select) { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
+        .pesquisa :is(input, select):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .pesquisa .busca { position: relative; } .pesquisa .busca i { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--texto-suave); pointer-events: none; }
+        .pesquisa .busca input { padding-left: 44px; } .pesquisa input::placeholder { color: var(--texto-suave); opacity: 1; }
+        .pesquisa .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; align-items: end; margin-top: 16px; }
+        .limpar { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--texto); font: 800 14px/1 var(--fonte-texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .limpar[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -102,15 +110,35 @@
             <dl class="numeros"><div><dt>pessoas por semana</dt><dd class="num">${v(n.publico)}</dd></div><div><dt>servem por semana</dt><dd class="num">${v(n.servindo)}</dd></div><div><dt>furam a escala por culto</dt><dd class="num">${v(n.furamPorCulto)}</dd></div></dl></a>`;
     }
 
-    // Endereços: # (todas), #r5 (uma regional), #7 (uma igreja), #7/dias. Voltar e recarregar funcionam
-    function lista(regional) {
+    // Endereços: #?busca=...&regiao=Sul (a lista com a pesquisa), #7 (uma igreja), #7/dias. Voltar e recarregar funcionam
+    const CAMPOS = ['busca', 'tipo', 'regional', 'regiao'];
+    function lista() {
         titular('Frontline Global');
-        const regionais = igrejas.filter(i => i.tipo === 'REGIONAL');
-        const vistas = igrejas.filter(i => !regional || i.id === regional || i.regionalId === regional)
+        if (!igrejas.length) return void ($('tela').innerHTML = `<p class="linha suave">${SO_VER}</p><section class="quadro"><p class="suave">Nenhuma igreja para acompanhar ainda. Elas aparecem aqui quando forem cadastradas.</p></section>`);
+        const tem = t => igrejas.some(i => i.tipo === t), regionais = igrejas.filter(i => i.tipo === 'REGIONAL').sort((a, b) => a.nome.localeCompare(b.nome));
+        const regioes = Object.keys(REGIOES).filter(r => igrejas.some(i => REGIOES[r].includes(i.estado)));
+        const escolha = (id, nome, opcoes) => opcoes.length ? `<div><label for="${id}">${nome}</label><select id="${id}" name="${id}"><option value="">Todas</option>${opcoes.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></div>` : '';
+        const filtros = escolha('tipo', 'Tipo', tem('REGIONAL') && tem('FILHA') ? [['REGIONAL', 'Regionais'], ['FILHA', 'Filiais']] : [])
+            + escolha('regional', 'Regional e filiais dela', regionais.map(r => [r.id, r.nome])) + escolha('regiao', 'Região do país', regioes.map(r => [r, r]));
+        $('tela').innerHTML = `<form class="quadro pesquisa" id="pesquisa" role="search" onsubmit="event.preventDefault()">
+            <label for="busca">Pesquisar igreja</label><div class="busca"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="busca" name="busca" autocomplete="off" spellcheck="false" placeholder="Nome, pastor ou estado…"></div>
+            ${filtros ? `<div class="filtros">${filtros}</div>` : ''}</form>
+            <div class="linha suave"><span id="quantas" role="status"></span> ${SO_VER} <button class="limpar" id="limpar" type="button">Limpar pesquisa</button></div><div id="achadas" aria-live="off"></div>`;
+        const pedido = new URLSearchParams(location.hash.slice(2));
+        CAMPOS.forEach(c => { if ($(c)) $(c).value = pedido.get(c) || ''; });
+        $('pesquisa').addEventListener('input', pesquisar);
+        $('limpar').addEventListener('click', () => { $('pesquisa').reset(); pesquisar(); $('busca').focus(); });
+        pesquisar();
+    }
+
+    function pesquisar() {
+        const f = Object.fromEntries(CAMPOS.map(c => [c, $(c)?.value.trim()]).filter(([, v]) => v));
+        history.replaceState(null, '', Object.keys(f).length ? '#?' + new URLSearchParams(f) : '#');
+        const vistas = filtrarIgrejas(igrejas, { ...f, regional: Number(f.regional) })
             .sort((a, b) => GRAVIDADE.indexOf(a.saude.situacao) - GRAVIDADE.indexOf(b.saude.situacao) || a.nome.localeCompare(b.nome));
-        const filtro = !regionais.length ? '' : `<nav class="botoes" aria-label="Filtrar por regional"><a href="#" ${regional ? '' : 'aria-current="true"'}>Todas</a>${regionais.map(r => `<a href="#r${r.id}" ${regional === r.id ? 'aria-current="true"' : ''}>${esc(r.nome)}</a>`).join('')}</nav>`;
-        $('tela').innerHTML = `<p class="linha suave">${vistas.length} ${vistas.length === 1 ? 'igreja' : 'igrejas'} ${SO_VER}</p>${filtro}`
-            + (vistas.map(cartao).join('') || '<section class="quadro"><p class="suave">Nenhuma igreja para acompanhar ainda. Elas aparecem aqui quando forem cadastradas.</p></section>');
+        $('limpar').hidden = !Object.keys(f).length;
+        $('quantas').textContent = `${vistas.length === igrejas.length ? '' : vistas.length + ' de '}${igrejas.length} ${igrejas.length === 1 ? 'igreja' : 'igrejas'}`;
+        $('achadas').innerHTML = vistas.map(cartao).join('') || '<section class="quadro"><p>Nenhuma igreja encontrada. Tente outro nome ou tire um dos filtros.</p></section>';
     }
 
     async function igreja(id, dias) {
@@ -127,14 +155,14 @@
     }
 
     async function mostrar(focar) {
-        const [, r, id, dias] = location.hash.match(/^#(?:r(\d+)|(\d+)(\/dias)?)$/) || [];
+        const [, id, dias] = location.hash.match(/^#(\d+)(\/dias)?$/) || [];
         document.querySelectorAll('#sidebar [data-igreja]').forEach(a => {
             const aqui = a.dataset.igreja === (id || '');
             a.classList.toggle('active', aqui);
             if (aqui) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
         if ($('sidebar').classList.contains('active')) toggleMenu();
-        try { if (id) await igreja(Number(id), !!dias); else lista(r ? Number(r) : null); }
+        try { if (id) await igreja(Number(id), !!dias); else lista(); }
         catch (e) { falhou(e); }
         if (focar) { document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 0, behavior: 'instant' }); $('titulo').focus({ preventScroll: true }); }
     }
