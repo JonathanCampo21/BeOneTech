@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="marca-frontline">
+<head>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#f4f1e8">
+    <link rel="icon" type="image/png" href="/img/icone-192.png">
+    <link rel="apple-touch-icon" href="/img/icone-180.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontline - Igrejas</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="marcas.css">
+    <script src="modo.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="/unidades.js"></script>
+    <script src="ui.js" defer></script>
+    <link rel="stylesheet" href="cadastro.css">
+    <style>
+        h1 { margin-bottom: 26px; }
+        .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+        @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+        .cabeca-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+        .cabeca-lista h2 { margin: 0; }
+        .lideres strong { overflow-wrap: anywhere; }
+        .lideres li.filha { padding-left: 22px; }
+        .lideres li.aberta { margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; border-top-color: transparent; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+        .lideres li.filha.aberta { padding-left: 32px; }
+        .campo select { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--borda); border-radius: 8px; background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
+        .ajuda { margin: 6px 0 0; color: var(--texto-suave); font-size: 14px; line-height: 1.45; }
+        .grupo-form { margin: 26px 0 14px; padding: 0; border: 0; min-width: 0; }
+        .grupo-form > legend { padding: 0; margin-bottom: 10px; font-weight: 800; font-size: 16px; }
+        .grupo-form > .ajuda { margin: 0 0 14px; }
+        .chave { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+        .chave input { width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
+        .unidade .chave { clear: both; }
+        .unidade .chave input { accent-color: var(--forte); }
+        .unidade .opcoes { margin-top: 10px; }
+        .unidade button[aria-pressed="false"] { text-decoration: line-through; }
+    </style>
+</head>
+<body>
+<div class="pagina">
+    <header class="topo">
+        <span class="f-marca" aria-hidden="true">F</span><strong>frontline</strong>
+        <a class="botao" href="portal.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar</a>
+        <button class="btn-modo" type="button"></button>
+    </header>
+
+    <main>
+    <h1 style="--n: 9">Cadastro<br><span class="bloco">Igrejas</span></h1>
+
+    <div class="layout">
+        <section class="caixa" aria-labelledby="tLista">
+            <div class="cabeca-lista">
+                <h2 id="tLista">Cadastradas</h2>
+                <button class="botao" type="button" onclick="abrir(null, true)"><i class="fas fa-plus" aria-hidden="true"></i> Nova igreja</button>
+            </div>
+            <ul class="lideres" id="lista"><li><div class="esqueleto" role="status" aria-label="Carregando" style="--alto: 96px"><i></i><i></i></div></li></ul>
+        </section>
+
+        <form class="caixa" id="ficha" onsubmit="salvar(event)" novalidate>
+            <h2 id="tituloFicha" tabindex="-1">Nova igreja</h2>
+            <div class="campo">
+                <label for="nome">Nome da igreja</label>
+                <input type="text" id="nome" autocomplete="off" maxlength="120">
+            </div>
+            <fieldset class="onde">
+                <legend>Tipo</legend>
+                <div class="opcoes-onde" id="tipos"></div>
+            </fieldset>
+            <div class="campo" id="campoRegional">
+                <label for="regional">Quem cuida dela</label>
+                <select id="regional"></select>
+            </div>
+
+            <fieldset class="grupo-form">
+                <legend>O que esta igreja tem</legend>
+                <p class="ajuda">O que ficar de fora não aparece para ninguém dela. Os dados ficam guardados e voltam quando você ligar de novo.</p>
+                <div id="areas"></div>
+            </fieldset>
+
+            <fieldset class="grupo-form">
+                <legend id="tituloPastor">Primeiro pastor</legend>
+                <p class="ajuda" id="ajudaPastor"></p>
+                <div class="campo">
+                    <label for="pastorNome">Nome (é com ele que a pessoa entra)</label>
+                    <input type="text" id="pastorNome" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="pastorSenha">Senha para o primeiro acesso</label>
+                    <input type="text" id="pastorSenha" autocomplete="off" autocapitalize="none" spellcheck="false">
+                </div>
+            </fieldset>
+
+            <div id="campoAtiva">
+                <label class="chave"><input type="checkbox" id="ativa"> Igreja ativa</label>
+                <p class="ajuda">Desativada, ninguém dela entra no site. Nada é apagado.</p>
+            </div>
+
+            <div class="acoes"><button class="botao cheio" id="btnSalvar" type="submit">Cadastrar igreja</button></div>
+            <p class="recado" id="recado" role="alert"></p>
+        </form>
+    </div>
+    </main>
+</div>
+
+<script>
+    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const ehDev = !!usuario && String(usuario.cargo).toUpperCase().trim() === 'DEV'; // o servidor também recusa os outros
+    if (!ehDev) window.location.replace(usuario ? 'portal.html' : 'login.html');
+
+    const $ = id => document.getElementById(id);
+    const TIPOS = { SEDE: 'Sede', REGIONAL: 'Regional', FILHA: 'Filha' };
+    const api = async (url, op = {}) => {
+        const r = await fetch(url, { ...op, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') } });
+        if (r.status === 401 || r.status === 403) { window.location.href = 'login.html'; throw new Error('Entre de novo.'); }
+        if (!r.ok) throw new Error(await r.text() || 'Não deu certo. Tente de novo.');
+        return r.json();
+    };
+
+    let igrejas = [], atual = null, tipo = 'FILHA', fora = new Set(); // fora: "BASE" ou "BEONE:KIDS"
+    const unidadesTodas = catalogoCompleto().filter(u => u.chave !== 'FRONTLINE');
+    const nomeDaArea = a => { const [u, m] = a.split(':'), un = unidadesTodas.find(x => x.chave === u); return m ? `${un.ministerios.find(x => x.chave === m)?.nome || m} ${u === 'BASE' ? 'da Base' : 'do Be One'}` : un.nome; };
+    const juntar = nomes => nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+    const contar = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+    function listar() {
+        // Sede, depois cada regional com as filhas dela, depois as filhas que respondem direto à sede
+        const porNome = (a, b) => a.nome.localeCompare(b.nome), de = t => igrejas.filter(i => i.tipo === t).sort(porNome);
+        const ordem = [...de('SEDE'), ...de('REGIONAL').flatMap(r => [r, ...de('FILHA').filter(f => f.regionalId === r.id)]), ...de('FILHA').filter(f => !f.regionalId)];
+        $('lista').innerHTML = ordem.map(i => `<li class="${i.regionalId ? 'filha' : ''}${atual?.id === i.id ? ' aberta' : ''}"><strong>${esc(i.nome)}</strong>
+            ${[TIPOS[i.tipo], i.minha && 'Sua igreja', !i.ativa && 'Desativada'].filter(Boolean).map(t => `<span class="onde-tag">${t}</span>`).join(' ')}
+            <p>${contar(i.pessoas, 'pessoa', 'pessoas')}${i.pastores.length ? ` · ${i.pastores.length > 1 ? 'Pastores' : 'Pastor'}: ${esc(juntar(i.pastores))}` : ' · sem pastor cadastrado'}</p>
+            ${i.areasDesligadas.length ? `<p>Não tem: ${esc(juntar(i.areasDesligadas.map(nomeDaArea)))}</p>` : ''}
+            <div class="acoes"><button class="botao" type="button" data-id="${i.id}" aria-label="Editar ${esc(i.nome)}">Editar</button></div></li>`).join('');
+    }
+    $('lista').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) abrir(igrejas.find(i => i.id == b.dataset.id), true); });
+
+    /** null = igreja nova. */
+    function abrir(igreja, focar) {
+        atual = igreja;
+        tipo = igreja ? igreja.tipo : 'FILHA';
+        fora = new Set(igreja ? igreja.areasDesligadas : []);
+        $('tituloFicha').textContent = igreja ? 'Editar igreja' : 'Nova igreja';
+        $('btnSalvar').textContent = igreja ? 'Salvar mudanças' : 'Cadastrar igreja';
+        $('nome').value = igreja ? igreja.nome : '';
+        $('pastorNome').value = $('pastorSenha').value = '';
+        $('tituloPastor').textContent = igreja ? 'Acesso de pastor (opcional)' : 'Primeiro pastor';
+        $('ajudaPastor').textContent = igreja ? 'Preencha só para criar outro pastor ou dar uma senha nova a um que já existe.' : 'É quem vai cadastrar as outras pessoas da igreja. Depois de entrar, ele troca a senha no perfil.';
+        $('ativa').checked = igreja ? igreja.ativa : true;
+        $('campoAtiva').hidden = !igreja || igreja.minha;
+        avisar('');
+        desenharTipo();
+        desenharAreas();
+        listar();
+        if (!focar) return;
+        $('ficha').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        $('tituloFicha').focus({ preventScroll: true });
+    }
+
+    function desenharTipo() {
+        $('tipos').innerHTML = Object.entries(TIPOS).map(([v, nome]) => `<label class="botao"><input type="radio" name="tipo" value="${v}" ${v === tipo ? 'checked' : ''}> ${nome}</label>`).join('');
+        $('campoRegional').hidden = tipo !== 'FILHA';
+        $('regional').innerHTML = '<option value="">A sede, direto</option>' + igrejas.filter(i => i.tipo === 'REGIONAL' && i.id !== atual?.id).map(i => `<option value="${i.id}">${esc(i.nome)}</option>`).join('');
+        $('regional').value = String(atual?.regionalId || '');
+    }
+    $('tipos').addEventListener('change', e => { tipo = e.target.value; $('campoRegional').hidden = tipo !== 'FILHA'; });
+
+    function desenharAreas() {
+        $('areas').innerHTML = unidadesTodas.map(u => `<fieldset class="unidade ${u.chave}"><legend>${esc(u.nome)}</legend>
+            <label class="chave"><input type="checkbox" data-area="${u.chave}" ${fora.has(u.chave) ? '' : 'checked'}> ${u.chave === 'BASE' ? 'Tem a Base' : 'Tem o Be One'}</label>
+            ${fora.has(u.chave) ? '' : `<div class="opcoes" role="group" aria-label="Ministérios ${u.chave === 'BASE' ? 'da Base' : 'do Be One'}">${u.ministerios.map(m => `<button type="button" data-area="${esc(u.chave + ':' + m.chave)}" aria-pressed="${!fora.has(u.chave + ':' + m.chave)}">${esc(m.nome)}</button>`).join('')}</div>`}</fieldset>`).join('');
+    }
+    const alternar = e => {
+        const a = e.target.closest('[data-area]')?.dataset.area;
+        if (!a || (e.type === 'click') !== a.includes(':')) return; // caixa muda no change; botão, no clique
+        fora.delete(a) || fora.add(a);
+        desenharAreas();
+        document.querySelector(`#areas [data-area="${CSS.escape(a)}"]`).focus();
+    };
+    $('areas').addEventListener('click', alternar);
+    $('areas').addEventListener('change', alternar);
+
+    function avisar(texto, campo) {
+        $('recado').textContent = texto;
+        $('recado').className = 'recado erro';
+        if (campo) $(campo).focus();
+    }
+
+    async function salvar(ev) {
+        ev.preventDefault();
+        const nome = $('nome').value.trim(), pastor = { nome: $('pastorNome').value.trim(), senha: $('pastorSenha').value.trim() };
+        if (!nome) return avisar('Escreva o nome da igreja.', 'nome');
+        if ((!atual || pastor.senha) && !pastor.nome) return avisar('Escreva o nome do pastor.', 'pastorNome');
+        if (pastor.nome && !pastor.senha) return avisar('Crie uma senha para o pastor.', 'pastorSenha');
+        // Unidade desligada já leva os ministérios dela
+        const areasDesligadas = [...fora].filter(a => !a.includes(':') || !fora.has(a.split(':')[0]));
+        const ativa = $('ativa').checked, btn = $('btnSalvar');
+        avisar('');
+        btn.disabled = true;
+        try {
+            if (atual) {
+                const uso = await api(`/api/igrejas/${atual.id}/uso?areas=${encodeURIComponent(areasDesligadas.join(','))}`);
+                if (uso.pessoas + uso.escalas > 0 && !await perguntar({ titulo: `Desligar em ${atual.nome}?`,
+                    texto: `${contar(uso.pessoas, 'pessoa serve', 'pessoas servem')} no que você desligou${uso.escalas ? `, com ${contar(uso.escalas, 'escala marcada', 'escalas marcadas')} de hoje em diante` : ''}. Tudo some das telas e volta igual quando você ligar de novo.`,
+                    sim: 'Desligar', nao: 'Manter ligado' })) return;
+                if (atual.ativa && !ativa && !await perguntar({ titulo: `Desativar ${atual.nome}?`,
+                    texto: `${contar(atual.pessoas, 'pessoa perde', 'pessoas perdem')} o acesso na hora. Nada é apagado, e você pode ativar de novo.`, sim: 'Desativar igreja', nao: 'Manter ativa' })) return;
+            }
+            const salva = await api('/api/igrejas' + (atual ? '/' + atual.id : ''), { method: atual ? 'PUT' : 'POST',
+                body: JSON.stringify({ nome, tipo, regionalId: tipo === 'FILHA' ? Number($('regional').value) || null : null, ativa, areasDesligadas, pastor: pastor.nome ? pastor : null }) });
+            notificar(atual ? `“${salva.nome}” foi salva.` : `“${salva.nome}” foi cadastrada. ${pastor.nome} já pode entrar.`);
+            igrejas = await api('/api/igrejas');
+            abrir(null);
+        } catch (erro) { avisar(erro.message); }
+        finally { btn.disabled = false; }
+    }
+
+    if (ehDev) api('/api/igrejas').then(r => { igrejas = r; abrir(null); }).catch(erro => { $('lista').innerHTML = `<li class="vazio">${esc(erro.message)}</li>`; });
+</script>
+</body>
+</html>
