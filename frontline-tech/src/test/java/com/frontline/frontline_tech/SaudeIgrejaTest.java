@@ -84,6 +84,20 @@ class SaudeIgrejaTest {
     }
 
     @Test
+    void oPrimeiroRelatorioDeUmaUnidadeApareceNaHora() {
+        publico("BASE", SEXTA.minusWeeks(1), 40);
+        Saude s = saude();
+        assertEquals(Map.of("BASE", new Ultimo(SEXTA.minusWeeks(1).toString(), 40)), s.ultimos());
+        assertEquals(40, s.numeros().get("BASE").publico());
+        assertEquals(40, s.numeros().get("FRONTLINE").publico());
+        publico("BEONE", SABADO, 100); // semanas diferentes: nenhuma completa ainda
+        s = saude();
+        assertEquals(new Ultimo(SABADO.toString(), 100), s.ultimos().get("BEONE"));
+        assertEquals(70, s.numeros().get("FRONTLINE").publico(), "sem semana completa, usa as que já têm número");
+        assertEquals(2, s.semanas().size());
+    }
+
+    @Test
     void quedaDoPublicoDizDeQuemE() {
         todosComLider();
         publico("BEONE", SABADO, 100, 100, 100, 100, 100, 100);

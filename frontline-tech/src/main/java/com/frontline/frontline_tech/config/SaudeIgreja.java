@@ -31,10 +31,12 @@ public final class SaudeIgreja {
     public record Alerta(String nivel, String texto) {}
     /** publico e servindo: média dos últimos 3 cultos; antes: média dos 8 anteriores; furamDeCem: nos últimos 8. null = ainda sem dados. */
     public record Numeros(Integer publico, Integer antes, Integer servindo, Integer furamDeCem, Integer porVoluntario) {}
+    /** O culto mais recente com relatório de uma unidade. */
+    public record Ultimo(String data, int pessoas) {}
     public record Semana(String data, Map<String, Integer> pessoas) {}
     public record Furo(String area, int quantos) {}
     /** situacao: AJUDA, ATENCAO, JUNTANDO (poucos cultos lançados) ou BEM. semLider: a tela destaca, mas não é aviso nem muda a situação. */
-    public record Saude(String situacao, List<Alerta> alertas, List<String> unidades, Map<String, Numeros> numeros, List<Semana> semanas,
+    public record Saude(String situacao, List<Alerta> alertas, List<String> unidades, Map<String, Numeros> numeros, Map<String, Ultimo> ultimos, List<Semana> semanas,
                         List<Furo> furos, List<String> semLider, int voluntarios, int parados) {}
     public record Servo(String area, String nome, String funcao, String situacao) {}
     public record Dia(String data, Map<String, Integer> pessoas, List<Servo> equipe) {}
@@ -72,10 +74,14 @@ public final class SaudeIgreja {
 
     private Saude saude() {
         Map<String, List<Culto>> cultos = new LinkedHashMap<>();
-        cultos.put("FRONTLINE", semanasDoFrontline());
+        cultos.put("FRONTLINE", semanasDoFrontline(true));
         unidades.forEach(u -> cultos.put(u, relatorios(u).stream().map(r -> culto(LocalDate.parse(r.getData()), List.of(r))).toList()));
         Map<String, Numeros> numeros = new LinkedHashMap<>();
         cultos.forEach((u, c) -> numeros.put(u, numeros(c)));
+        // Sem nenhuma semana completa, o total mostra o que já foi lançado; os avisos continuam esperando as completas
+        if (cultos.get("FRONTLINE").isEmpty()) numeros.put("FRONTLINE", numeros(semanasDoFrontline(false)));
+        Map<String, Ultimo> ultimos = new LinkedHashMap<>();
+        for (String u : unidades) ultimos(relatorios(u), 1).forEach(r -> ultimos.put(u, new Ultimo(r.getData(), r.getPessoas())));
 
         List<String> areas = ministerios(d.desligadas()), semLider = areas.stream().filter(a -> !temLider(a)).toList();
         List<Alerta> alertas = new ArrayList<>();
@@ -94,7 +100,7 @@ public final class SaudeIgreja {
         List<String> voluntarios = voluntarios(areas);
         Set<String> servindo = d.escalas().stream().filter(e -> ehCulto(e) && !dia(e).isBefore(hoje.minusDays(DIAS_PARADO)))
                 .flatMap(e -> equipe(e).stream()).map(p -> RegrasAvisos.limpo(p.nome())).collect(Collectors.toSet());
-        return new Saude(situacao, alertas, unidades, numeros, semanas(), furos(), semLider,
+        return new Saude(situacao, alertas, unidades, numeros, ultimos, semanas(), furos(), semLider,
                 voluntarios.size(), (int) voluntarios.stream().filter(v -> !servindo.contains(v)).count());
     }
 
@@ -104,11 +110,11 @@ public final class SaudeIgreja {
         return d.relatorios().stream().filter(r -> r.getUnidade().equals(unidade)).sorted(Comparator.comparing(RelatorioCulto::getData)).toList();
     }
 
-    /** O sábado do Be One e a sexta da Base são da mesma semana. Só entram as semanas completas, para uma unidade sem relatório não parecer queda. */
-    private List<Culto> semanasDoFrontline() {
+    /** O sábado do Be One e a sexta da Base são da mesma semana. Completas: só as semanas com todas as unidades, para uma unidade sem relatório não parecer queda. */
+    private List<Culto> semanasDoFrontline(boolean completas) {
         List<String> lancam = unidades.stream().filter(u -> !relatorios(u).isEmpty()).toList();
         return porSemana().values().stream()
-                .filter(rs -> rs.stream().map(RelatorioCulto::getUnidade).collect(Collectors.toSet()).containsAll(lancam))
+                .filter(rs -> !completas || rs.stream().map(RelatorioCulto::getUnidade).collect(Collectors.toSet()).containsAll(lancam))
                 .map(rs -> culto(LocalDate.parse(rs.get(rs.size() - 1).getData()), rs)).toList();
     }
 
