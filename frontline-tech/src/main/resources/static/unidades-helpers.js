@@ -13,12 +13,25 @@
   const unidadeDe = chave => chaveNormalizada(chave).split(':')[0];
   const ministerioDe = chave => chaveNormalizada(chave).split(':').slice(1).join(':');
 
-  const unidade = u => (window.UNIDADES || []).find(x => x.chave === u);
+  // Cada igreja pode ter áreas desligadas ("BASE" ou "BEONE:KIDS"): UNIDADES fica só com as ligadas.
+  // O Frontline segue as unidades: um ministério dele existe enquanto alguma delas o tiver
+  const CATALOGO = window.UNIDADES || [];
+  const areasDesligadas = () => (typeof localStorage === 'undefined' ? null : localStorage.getItem('areasDesligadas')) || '';
+  function ligarAreas() {
+    const fora = new Set(areasDesligadas().split(',').filter(Boolean));
+    const sobra = CATALOGO.filter(u => !fora.has(u.chave)).map(u => ({ ...u, ministerios: u.ministerios.filter(m => !fora.has(u.chave + ':' + m.chave)) }));
+    const nasUnidades = new Set(sobra.filter(u => u.chave !== 'FRONTLINE').flatMap(u => u.ministerios.map(m => m.chave)));
+    window.UNIDADES = !fora.size ? CATALOGO : sobra.map(u => u.chave !== 'FRONTLINE' ? u : { ...u, ministerios: u.ministerios.filter(m => nasUnidades.has(m.chave)) });
+  }
+  const guardarAreas = lista => { localStorage.setItem('areasDesligadas', lista); ligarAreas(); };
+  ligarAreas();
+
+  const unidade = u => window.UNIDADES.find(x => x.chave === u);
   const existe = chave => !!(unidade(unidadeDe(chave)) || { ministerios: [] }).ministerios
     .some(m => m.chave === ministerioDe(chave));
 
   function configDe(chave) {
-    const c = chaveNormalizada(chave), u = unidade(unidadeDe(c)), min = ministerioDe(c);
+    const c = chaveNormalizada(chave), u = CATALOGO.find(x => x.chave === unidadeDe(c)), min = ministerioDe(c);
     const m = u && u.ministerios.find(x => x.chave === min);
     if (!m) return { chave: c, unidade: unidadeDe(c), unidadeNome: u ? u.nome : '', marca: 'marca-frontline', cor: '#2546e0',
                      ministerio: min, nome: min, icone: 'fa-users', funcoes: [] };
@@ -37,7 +50,7 @@
 
   // Líder e Gestor do Be One e da Base: a unidade inteira. O Líder cuida de todos os ministérios dela;
   // o Gestor monta e muda escalas e traz pessoas para eles, sem marcar reunião
-  const unidadesDo = (user, campo) => String((user && user[campo]) || '').split(',').map(x => x.trim().toUpperCase()).filter(u => u === 'BEONE' || u === 'BASE');
+  const unidadesDo = (user, campo) => String((user && user[campo]) || '').split(',').map(x => x.trim().toUpperCase()).filter(u => u !== 'FRONTLINE' && unidade(u));
   const gestao = user => unidadesDo(user, 'gestorDe');
   const lideraUnidade = user => unidadesDo(user, 'liderDaUnidade');
   const ehGestorDe = (user, chave) => gestao(user).includes(unidadeDe(chave));
@@ -244,5 +257,5 @@
   }
 
   Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, montarBarraFrontline, planilhaDePresenca });
 })();

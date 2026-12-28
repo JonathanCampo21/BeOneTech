@@ -30,6 +30,13 @@ window.fetch = async function() {
     if (response.status === 401 || response.status === 403) {
         sair();
     }
+
+    // O Dev ligou ou desligou uma área desta igreja: a tela recomeça já certa
+    const desligadas = response.headers.get('X-Areas-Desligadas');
+    if (desligadas !== null && decodeURIComponent(desligadas) !== areasDesligadas()) {
+        guardarAreas(decodeURIComponent(desligadas));
+        window.location.reload();
+    }
     return response;
 };
 

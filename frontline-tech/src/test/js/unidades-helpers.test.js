@@ -216,4 +216,21 @@ assert.strictEqual(h.linkExterno('site.com:8080/x'), 'https://site.com:8080/x');
 for (const ruim of ['', null, 'javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x']) assert.strictEqual(h.linkExterno(ruim), '');
 assert.strictEqual(h.esc(`<b>"D'Ávila"</b>`), '&#60;b&#62;&#34;D&#39;Ávila&#34;&#60;/b&#62;');
 
+// área desligada na igreja: some das listas e do portal, em qualquer cargo; o nome dela continua legível
+const guardado = {};
+ctx.localStorage = { getItem: k => guardado[k] ?? null, setItem: (k, v) => { guardado[k] = v; } };
+const areas = () => h.UNIDADES.flatMap(u => u.ministerios.map(x => u.chave + ':' + x.chave)).join(' ');
+const todas = areas(), filha = { cargo: 'LIDER', departamentos: ['BASE:LOUVOR', 'BEONE:LOUVOR'], liderDe: 'FRONTLINE:LOUVOR', liderDaUnidade: 'BASE' };
+h.guardarAreas('BASE,BEONE:KIDS');
+assert.strictEqual(areas(), 'FRONTLINE:LOUVOR FRONTLINE:COMUNICAÇÃO BEONE:LOUVOR BEONE:COMUNICAÇÃO');
+assert.strictEqual(h.cardsDoPortal({ cargo: 'PASTOR' }).join(' '), areas());
+assert.strictEqual(h.cardsDoPortal(filha).join(' '), 'FRONTLINE:LOUVOR BEONE:LOUVOR');
+assert.strictEqual(h.lideraUnidade(filha).length, 0);
+assert.strictEqual(h.existe('BASE:LOUVOR'), false);
+assert.strictEqual(h.configDe('BASE:LOUVOR').unidadeNome, 'Base');
+assert.strictEqual(h.areasDesligadas(), 'BASE,BEONE:KIDS');
+h.guardarAreas(''); // religada: volta tudo
+assert.strictEqual(areas(), todas);
+assert.strictEqual(h.lideraUnidade(filha).join(), 'BASE');
+
 console.log('ok');
