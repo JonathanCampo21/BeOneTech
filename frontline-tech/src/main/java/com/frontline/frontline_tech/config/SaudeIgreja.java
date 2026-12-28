@@ -81,7 +81,7 @@ public final class SaudeIgreja {
         List<Alerta> alertas = new ArrayList<>();
         publico(cultos, alertas);
         if (!semLider.isEmpty())
-            alertas.add(new Alerta(semLider.size() >= SEM_LIDER_AJUDA * areas.size() ? "AJUDA" : "ATENCAO", "Sem líder: " + juntar(semLider.stream().map(SaudeIgreja::comUnidade).toList()) + "."));
+            alertas.add(new Alerta(semLider.size() >= SEM_LIDER_AJUDA * areas.size() ? "AJUDA" : "ATENCAO", textoSemLider(semLider)));
         for (String u : unidades) {
             Integer furam = numeros.get(u).furamDeCem();
             if (cultos.get(u).size() >= RECENTES && furam != null && furam >= FUROS_ATENCAO * 100)
@@ -268,7 +268,13 @@ public final class SaudeIgreja {
 
     private static String doOuDa(String unidade) { return unidade.equals("BASE") ? "da Base" : "do Be One"; }
 
-    private static String comUnidade(String area) { return CatalogoUnidades.ministerio(area) + " " + doOuDa(area.substring(0, area.indexOf(':'))); }
+    /** "Sem líder no Be One: JOIN e Kids. Na Base: Técnica." */
+    private String textoSemLider(List<String> areas) {
+        String texto = unidades.stream().filter(u -> areas.stream().anyMatch(a -> a.startsWith(u + ":")))
+                .map(u -> (u.equals("BASE") ? "Na Base: " : "No Be One: ") + juntar(areas.stream().filter(a -> a.startsWith(u + ":")).map(CatalogoUnidades::ministerio).toList()) + ".")
+                .collect(Collectors.joining(" "));
+        return "Sem líder " + texto.substring(0, 1).toLowerCase() + texto.substring(1);
+    }
 
     private static String juntar(List<String> nomes) {
         return nomes.size() < 2 ? String.join("", nomes) : String.join(", ", nomes.subList(0, nomes.size() - 1)) + " e " + nomes.get(nomes.size() - 1);

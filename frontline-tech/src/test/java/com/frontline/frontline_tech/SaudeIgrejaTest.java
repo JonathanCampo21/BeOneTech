@@ -119,7 +119,9 @@ class SaudeIgrejaTest {
     void ministerioSemLider() {
         List<String> todos = SaudeIgreja.ministerios(List.of());
         pessoas.add(new Ficha("Lu", "LIDER", todos.stream().filter(a -> !a.equals("BASE:TECNICA")).collect(Collectors.joining(",")), Set.of()));
-        assertEquals(List.of("ATENCAO Sem líder: Técnica da Base."), textos(saude()));
+        assertEquals(List.of("ATENCAO Sem líder na Base: Técnica."), textos(saude()));
+        pessoas.set(0, new Ficha("Lu", "LIDER", todos.stream().filter(a -> !Set.of("BASE:TECNICA", "BEONE:KIDS", "BEONE:JOIN").contains(a)).collect(Collectors.joining(",")), Set.of()));
+        assertEquals(List.of("ATENCAO Sem líder no Be One: JOIN e Kids. Na Base: Técnica."), textos(saude()));
         pessoas.set(0, new Ficha("Lu", "LIDER", "FRONTLINE:TECNICA," + String.join(",", todos.subList(0, 8)), Set.of()));
         assertEquals(1, saude().alertas().size());
         assertEquals("AJUDA", saude().situacao(), "3 em cada 10 ou mais");
