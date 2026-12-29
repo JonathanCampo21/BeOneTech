@@ -118,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (location.pathname.endsWith('/perfil.html')) perfil.classList.add('active');
             ultimo.after(perfil);
         }
+        itemAgenda(barra, userLogado);
         const cargo = String(userLogado.cargo).toUpperCase().trim();
         if (['DEV', 'ADMIN', 'PASTOR'].includes(cargo)) barra.querySelectorAll('#linkPastor, #linkAdmin').forEach(el => { el.classList.remove('admin-only'); el.style.display = 'flex'; });
         if (cargo === 'DEV') {

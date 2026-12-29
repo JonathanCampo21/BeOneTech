@@ -250,6 +250,7 @@
           if (ve) barra.querySelector('a').insertAdjacentHTML('afterend', '<a href="global.html" data-global><i class="fas fa-globe" aria-hidden="true"></i> <span>Frontline Global</span></a>');
       };
       mostrar(cargo === 'DEV' || cargo === 'PASTOR' && usuario.frontlineGlobal);
+      itemAgenda(barra, usuario);
       if (cargo !== 'PASTOR') return;
       try {
           const r = await fetch('/api/membros/buscar-por-nome?nome=' + encodeURIComponent(usuario.nome), { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
@@ -257,6 +258,25 @@
           if (!ficha || ficha.id !== usuario.id || !!ficha.frontlineGlobal === !!usuario.frontlineGlobal) return;
           localStorage.setItem('usuario', JSON.stringify({ ...JSON.parse(localStorage.getItem('usuario')), frontlineGlobal: ficha.frontlineGlobal }));
           mostrar(ficha.frontlineGlobal);
+      } catch (e) { /* sem internet: fica como estava */ }
+  }
+
+  /** "Agenda global" no menu de quem o pastor da sede escolheu; o próprio pastor e o Dev entram pelo Frontline Global. */
+  async function itemAgenda(barra, usuario) {
+      if (['DEV', 'CONVIDADO'].includes(String(usuario.cargo).toUpperCase())) return;
+      const mostrar = pode => {
+          barra.querySelector('[data-agenda]')?.remove();
+          if (pode) (barra.querySelector(':scope > a[href="inicio.html"]') || barra.querySelector('a'))
+              .insertAdjacentHTML('afterend', '<a href="global.html#agenda" data-agenda><i class="fas fa-calendar-days" aria-hidden="true"></i> <span>Agenda global</span></a>');
+      };
+      mostrar(usuario.marcaAgenda);
+      try {
+          const r = await fetch('/api/agenda-global', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+          if (!r.ok) return;
+          const { podeEditar, podeDelegar } = await r.json(), pode = podeEditar && !podeDelegar;
+          if (pode === !!usuario.marcaAgenda) return;
+          localStorage.setItem('usuario', JSON.stringify({ ...JSON.parse(localStorage.getItem('usuario')), marcaAgenda: pode }));
+          mostrar(pode);
       } catch (e) { /* sem internet: fica como estava */ }
   }
 
@@ -298,5 +318,5 @@
   }
 
   Object.assign(window, { esc, linkExterno, tipoEvento, tituloLimpo, prefixoDe, separarHora, comHora, nomeLimpo, nomeIgual, REGIOES, equipeDe, funcoesNoEvento, papelNoEvento, respostaNaEscala, chamadosLideranca, mesmaReuniao, linhasDeAreas, chamadosDaReuniao, nivelDaReuniao, resumoDaReuniao, fazTudo, ehLiderFrontline,
-                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, unidadesDoRelatorio, itemGlobal, montarBarraFrontline, planilhaDePresenca });
+                          chaveNormalizada, unidadeDe, ministerioDe, configDe, existe, areasDesligadas, guardarAreas, catalogoCompleto, lideranca, ehLiderDe, gestao, ehGestorDe, lideraUnidade, ehLiderDaUnidade, cardsDoPortal, areaDeEntrada, ministeriosDasUnidades, unidadesDoRelatorio, itemGlobal, itemAgenda, montarBarraFrontline, planilhaDePresenca });
 })();
