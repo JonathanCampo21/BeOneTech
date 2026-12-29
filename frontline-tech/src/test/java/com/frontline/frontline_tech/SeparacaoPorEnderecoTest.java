@@ -221,6 +221,7 @@ class SeparacaoPorEnderecoTest {
                 "GET /api/igrejas", "POST /api/igrejas", "PUT /api/igrejas/{id}", "GET /api/igrejas/{id}/uso", "PUT /api/igrejas/{id}/global",
                 // De todas as igrejas de propósito, sem dado de pessoa; só a sede e o Dev mudam: AgendaGlobalTest
                 "GET /api/agenda-global", "POST /api/agenda-global", "PUT /api/agenda-global/{id}", "DELETE /api/agenda-global/{id}",
+                "GET /api/agenda-global/equipe", "PUT /api/agenda-global/equipe/{id}",
                 // Só leitura de outra igreja, só para quem o Dev marcou: FrontlineGlobalTest
                 "GET /api/saude", "GET /api/saude/igrejas", "GET /api/saude/igrejas/{id}")), atuais);
 

@@ -106,6 +106,38 @@ class AgendaGlobalTest {
     }
 
     @Test
+    void oPastorDaSedeDelegaParaAlguemDaIgrejaDele() throws Exception {
+        String equipe = URL + "/equipe";
+        Membro bia = em(pastorSede.getIgrejaId(), () -> membros.save(TravaDeIgrejaTest.membro("Bia Sede")));
+        em(pastorSede.getIgrejaId(), () -> { Membro d = TravaDeIgrejaTest.membro("Dev da Sede"); d.setCargo("DEV"); return membros.save(d); });
+        assertTrue(agenda(pastorSede).get("podeDelegar").asBoolean());
+        assertEquals("[{\"id\":" + bia.getId() + ",\"nome\":\"Bia Sede\",\"marca\":false},{\"id\":" + outroDaSede.getId() + ",\"nome\":\"Outro Pastor\",\"marca\":false}]",
+                pedir(pastorSede, "GET", equipe, null).getContentAsString(), "só a própria igreja, sem ele e sem o Dev");
+        assertEquals(409, pedir(bia, "POST", URL, evento("Congresso", DIA, null)).getStatus());
+
+        assertEquals(200, pedir(pastorSede, "PUT", equipe + "/" + bia.getId(), "{\"marca\":true}").getStatus());
+        assertTrue(agenda(bia).get("podeEditar").asBoolean());
+        assertEquals(200, pedir(bia, "POST", URL, evento("Congresso", DIA, null)).getStatus());
+        assertEquals(409, pedir(bia, "GET", "/api/saude/igrejas", null).getStatus(), "só a agenda, não os números das igrejas");
+
+        // Só ele delega, e só para quem é da igreja dele; ninguém se marca pela própria ficha
+        assertFalse(agenda(bia).get("podeDelegar").asBoolean());
+        for (Membro m : List.of(bia, outroDaSede, pastorRegional, voluntaria, dev)) {
+            assertEquals(409, pedir(m, "GET", equipe, null).getStatus(), m.getNome());
+            assertEquals(409, pedir(m, "PUT", equipe + "/" + outroDaSede.getId(), "{\"marca\":true}").getStatus(), m.getNome());
+        }
+        assertEquals(409, pedir(pastorSede, "PUT", equipe + "/" + voluntaria.getId(), "{\"marca\":true}").getStatus());
+        pedir(outroDaSede, "PUT", "/api/membros/" + outroDaSede.getId(), "{\"nome\":\"Outro Pastor\",\"cargo\":\"PASTOR\",\"marcaAgenda\":true}");
+        assertFalse(agenda(outroDaSede).get("podeEditar").asBoolean());
+
+        // Mudar a ficha dela não tira a função; o pastor tira quando quiser
+        assertEquals(200, pedir(pastorSede, "PUT", "/api/membros/" + bia.getId(), "{\"nome\":\"Bia Sede\",\"cargo\":\"LIDER\"}").getStatus());
+        assertTrue(agenda(bia).get("podeEditar").asBoolean());
+        assertEquals(200, pedir(pastorSede, "PUT", equipe + "/" + bia.getId(), "{\"marca\":false}").getStatus());
+        assertFalse(agenda(bia).get("podeEditar").asBoolean());
+    }
+
+    @Test
     void recusaEventoIncompletoOuComDataTrocada() throws Exception {
         for (String ruim : List.of(evento("  ", DIA, null), evento("Congresso", FIM, DIA), evento("Congresso", "9026-01-10", null),
                 evento("x".repeat(121), DIA, null), "{\"nome\":\"Sem data\"}"))

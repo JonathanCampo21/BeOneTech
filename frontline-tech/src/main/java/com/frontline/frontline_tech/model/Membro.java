@@ -83,6 +83,10 @@ public class Membro extends DaIgreja {
     @JsonIgnore
     private Boolean veFilhas;
 
+    // O pastor da sede delegou: marca eventos na Agenda global. Só muda por AgendaGlobalController
+    @JsonIgnore
+    private Boolean marcaAgenda;
+
     // =====================================
     // LISTA DE DEPARTAMENTOS DO MEMBRO
     // =====================================
@@ -227,4 +231,8 @@ public class Membro extends DaIgreja {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public boolean isFrontlineGlobal() { return Boolean.TRUE.equals(veFilhas) && "PASTOR".equalsIgnoreCase(cargo); }
     public void marcarVeFilhas(boolean ve) { this.veFilhas = ve; }
+
+    // Nomes fora do padrão get/set de propósito: assim não entram nem saem no JSON da ficha
+    public boolean marcaAgendaGlobal() { return Boolean.TRUE.equals(marcaAgenda); }
+    public void delegarAgendaGlobal(boolean marca) { this.marcaAgenda = marca; }
 }
