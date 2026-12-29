@@ -55,6 +55,9 @@
         #formEvento h2 { margin-bottom: 18px; } #formEvento textarea { min-height: 84px; resize: vertical; } #formEvento small { font-weight: 400; color: var(--texto-suave); }
         #formEvento .filtros { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
         #anoAgenda h3 { margin: 22px 0 10px; font-size: 15px; } #anoAgenda li { background: var(--fundo); } #anoAgenda li.aberto { border-color: var(--primary); }
+        .sd .pessoas { margin: 14px 0 0; padding: 0; list-style: none; } .sd .pessoas:empty { display: none; }
+        .sd .pessoas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1.5px solid var(--fio); font-size: 16px; font-weight: 600; } .sd .pessoas span { min-width: 0; overflow-wrap: anywhere; } .sd .pessoas .bt { flex: none; }
+        #quemMarca h2 + p { margin: 8px 0 0; } #quemMarca label { margin-top: 20px; }
         .eventos-sede li > .botoes { flex: none; min-width: 0; margin: 0; }
     </style>
 </head>
@@ -88,7 +91,7 @@
     const $ = id => document.getElementById(id), hoje = new Date().toLocaleDateString('sv-SE');
     const SITUACOES = { AJUDA: ['Precisam de ajuda', 'fa-circle-exclamation'], ATENCAO: ['Com atenção', 'fa-triangle-exclamation'], JUNTANDO: ['Juntando dados', 'fa-hourglass-half'], BEM: ['Vão bem', 'fa-circle-check'] };
     const GRAVIDADE = Object.keys(SITUACOES);
-    let igrejas = [];
+    let igrejas = [], soAgenda = false;
 
     const sair = () => { const modo = localStorage.getItem('modoPortal'); localStorage.clear(); if (modo) localStorage.setItem('modoPortal', modo); location.href = 'login.html'; };
     function toggleMenu() { $('sidebar').classList.toggle('active'); $('overlay').classList.toggle('active'); }
@@ -170,7 +173,10 @@
                 <button class="cal-nav" type="button" data-mes="-1" aria-label="Mês anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button><h2 id="mesAgenda" aria-live="polite"></h2>
                 <button class="cal-nav" type="button" data-mes="1" aria-label="Próximo mês"><i class="fas fa-chevron-right" aria-hidden="true"></i></button></div>
                 <div class="calendario" id="gradeAgenda"></div>${edita ? '<p class="suave">Toque num dia livre para marcar um evento.</p>' : ''}</section>
-            <section class="quadro" id="anoAgenda"></section>`;
+            <section class="quadro" id="anoAgenda"></section>${agendaDaSede.podeDelegar ? `<section class="quadro pesquisa" id="quemMarca"><h2>Quem marca os eventos</h2>
+                <p class="suave">Você e quem você escolher aqui. A pessoa só vê a Agenda global, não os números das igrejas.</p><ul class="pessoas" id="escolhidos"></ul>
+                <label for="buscaPessoa">Escolher alguém da sua igreja</label><div class="busca"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscaPessoa" autocomplete="off" spellcheck="false" placeholder="Nome da pessoa…"></div>
+                <div id="achados" aria-live="polite"></div></section>` : ''}`;
         document.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => {
             const [a, m] = mesAgenda.split('-').map(Number);
             mesAgenda = new Date(a, m - 1 + Number(b.dataset.mes), 1, 12).toLocaleDateString('sv-SE').slice(0, 7);
@@ -182,6 +188,36 @@
             $('formEvento').onsubmit = ev => { ev.preventDefault(); salvarEvento(); };
         }
         desenharAgenda();
+        if (agendaDaSede.podeDelegar) quemMarca();
+    }
+
+    /** O pastor da sede escolhe quem mais marca os eventos. */
+    async function quemMarca() {
+        let pessoas;
+        try { pessoas = await api('/api/agenda-global/equipe'); }
+        catch (e) { if ($('achados')) $('achados').innerHTML = '<p class="suave">Não foi possível carregar as pessoas. Atualize a página.</p>'; return; }
+        if (!$('quemMarca')) return; // já foi para outra
+        const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const linha = (p, acao) => `<li><span>${esc(p.nome)}</span><button class="bt" type="button" data-pessoa="${p.id}" aria-label="${acao} ${esc(p.nome)}">${acao}</button></li>`;
+        const desenhar = () => {
+            const busca = simples($('buscaPessoa').value), achados = busca ? pessoas.filter(p => !p.marca && simples(p.nome).includes(busca)) : [];
+            $('escolhidos').innerHTML = pessoas.filter(p => p.marca).map(p => linha(p, 'Tirar')).join('');
+            $('achados').innerHTML = !busca ? '' : !achados.length ? '<p class="suave">Ninguém encontrado com esse nome.</p>'
+                : `<ul class="pessoas">${achados.slice(0, 6).map(p => linha(p, 'Escolher')).join('')}</ul>${achados.length > 6 ? `<p class="suave">Mais ${achados.length - 6}. Escreva mais do nome.</p>` : ''}`;
+        };
+        const marcarPessoa = async (p, marca) => {
+            try {
+                Object.assign(p, await api('/api/agenda-global/equipe/' + p.id, 'PUT', { marca }));
+                if (!$('quemMarca')) return;
+                if (marca) $('buscaPessoa').value = '';
+                desenhar();
+                $('buscaPessoa').focus({ preventScroll: true });
+                notificar(marca ? `${p.nome} já pode marcar eventos.` : `${p.nome} não marca mais eventos.`, marca ? {} : { desfazer: () => marcarPessoa(p, true) });
+            } catch (e) { notificar(e.recusa ? e.message : 'Não foi possível salvar. Confira a internet e tente de novo.', { erro: true }); }
+        };
+        $('buscaPessoa').oninput = desenhar;
+        $('quemMarca').onclick = ev => { const b = ev.target.closest('[data-pessoa]'), p = b && pessoas.find(x => x.id === Number(b.dataset.pessoa)); if (p) { b.disabled = true; marcarPessoa(p, !p.marca).then(() => { b.disabled = false; }); } };
+        desenhar();
     }
 
     function desenharAgenda() {
@@ -268,6 +304,7 @@
     }
 
     async function mostrar(focar) {
+        if (soAgenda && location.hash !== '#agenda') history.replaceState(null, '', '#agenda');
         const [, id, dias] = location.hash.match(/^#(\d+)(\/dias)?$/) || [];
         marcar(null);
         if ($('sidebar').classList.contains('active')) toggleMenu();
@@ -282,11 +319,18 @@
     }
 
     async function iniciar() {
-        try { igrejas = await api('/api/saude/igrejas'); } catch (e) { return falhou(e); }
+        try { igrejas = await api('/api/saude/igrejas'); }
+        catch (e) {
+            // Quem recebeu do pastor da sede a função de marcar eventos: só a Agenda global
+            soAgenda = !!e.recusa && await api('/api/agenda-global').then(a => a.podeEditar).catch(() => false);
+            if (!soAgenda) return falhou(e);
+            $('volta').href = 'portal.html';
+        }
         // Tamanho fixo: não cresce com as igrejas, só os números mudam
         const item = (situacao, nome, icone, n) => `<a href="#${situacao && '?situacao=' + situacao}" data-situacao="${situacao}"><i class="fas ${icone}${situacao === 'AJUDA' && n ? ' alerta' : ''}" aria-hidden="true"></i> <span>${nome}</span> <span class="conta">${n}</span></a>`;
-        $('navSituacao').innerHTML = item('', 'Todas as igrejas', 'fa-list', igrejas.length)
-            + '<a href="#agenda" data-situacao="agenda"><i class="fas fa-calendar-days" aria-hidden="true"></i> <span>Agenda global</span></a><p class="grupo">Como estão</p>'
+        const linkAgenda = '<a href="#agenda" data-situacao="agenda"><i class="fas fa-calendar-days" aria-hidden="true"></i> <span>Agenda global</span></a>';
+        $('navSituacao').innerHTML = soAgenda ? linkAgenda : item('', 'Todas as igrejas', 'fa-list', igrejas.length)
+            + linkAgenda + '<p class="grupo">Como estão</p>'
             + GRAVIDADE.map(s => item(s, ...SITUACOES[s], igrejas.filter(i => i.saude.situacao === s).length)).join('');
         mostrar();
     }
